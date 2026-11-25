@@ -1,0 +1,6 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Không gian riêng"; ViewData["BodyClass"] = "login-page"; }
+<main class="login-shell"><a class="wordmark" href="/">tú<span>✳</span><small>SPACE</small></a><section class="login-card"><span class="section-index">CHỈ DÀNH CHO BẠN</span><h1>Về lại<br/><em>không gian mình.</em></h1><p>Lịch học, ý tưởng và những điều đang lớn lên mỗi ngày.</p>
+@if(!Model.HasOwner){<div class="notice">Chưa có tài khoản chủ sở hữu. Trong thư mục TuSpace.Web, chạy <code>dotnet run -- --setup-owner</code> để tạo tài khoản trên máy của bạn.</div>}
+<form method="post"><div asp-validation-summary="All" class="form-error" role="alert"></div><label>Tên đăng nhập<input asp-for="Username" autocomplete="username" required maxlength="60" autofocus/></label><label>Mật khẩu<input asp-for="Password" type="password" autocomplete="current-password" required maxlength="1024"/></label><button class="button button-blue" type="submit" disabled="@(!Model.HasOwner)">Mở không gian của tôi <span>↗</span></button></form><a class="back-link" href="/">← Về trang công khai</a></section><span class="login-flower" aria-hidden="true">✳</span></main>

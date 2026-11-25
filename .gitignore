@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/App_Data/
+.vs/
+*.user
+*.zip
+**/appsettings.Local.json
+**/node_modules/
+**/wwwroot/qa-ui/
+package.json
+preview.mjs
