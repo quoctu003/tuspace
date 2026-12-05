@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tú Space">
+  <defs>
+    <linearGradient id="ts-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10193f"/>
+      <stop offset="0.55" stop-color="#070b1e"/>
+      <stop offset="1" stop-color="#040612"/>
+    </linearGradient>
+    <linearGradient id="ts-rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6ee7ff"/>
+      <stop offset="0.5" stop-color="#9b7bff"/>
+      <stop offset="1" stop-color="#ff7ad9"/>
+    </linearGradient>
+    <linearGradient id="ts-t" x1="18" y1="16" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#dff6ff"/>
+      <stop offset="1" stop-color="#7ce8ff"/>
+    </linearGradient>
+    <linearGradient id="ts-orbit" x1="8" y1="44" x2="56" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6ee7ff"/>
+      <stop offset="0.52" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#ff7ad9"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ts-bg)" stroke="url(#ts-rim)" stroke-width="2"/>
+  <polygon points="32,9 51,20 51,44 32,55 13,44 13,20" fill="#6ee7ff" fill-opacity="0.06" stroke="#7ce8ff" stroke-opacity="0.2" stroke-width="1"/>
+  <path d="M11.5 41.5 A23.5 8.6 -24 0 1 52.5 24.5" fill="none" stroke="url(#ts-orbit)" stroke-width="2.4" stroke-opacity="0.42" stroke-linecap="round"/>
+  <path d="M17.5 18.5 H46.5 L43.8 24.8 H35.6 V47.2 L28.4 49.4 V24.8 H15.2 Z" fill="url(#ts-t)"/>
+  <path d="M35.6 24.8 H38.2 V46.4 L35.6 47.2 Z" fill="#38bdf8" fill-opacity="0.45"/>
+  <path d="M52.5 24.5 A23.5 8.6 -24 0 1 11.5 41.5" fill="none" stroke="url(#ts-orbit)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48.5 9.5 L50.1 13.4 L54 15 L50.1 16.6 L48.5 20.5 L46.9 16.6 L43 15 L46.9 13.4 Z" fill="#7ce8ff"/>
+  <circle cx="17" cy="39.5" r="2.1" fill="#ffffff"/>
+</svg>

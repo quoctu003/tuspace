@@ -1,0 +1,310 @@
+import {applySiteSettings} from './site-appearance.js';
+import {startMotion} from './portfolio-motion.js?v=3d34';
+import {startFx} from './portfolio-fx.js?v=3d34';
+import {initRoyalDeck} from './royal-deck.js?v=3d34';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d34';
+// Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
+try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
+try{startFx();}catch{}
+try{initRoyalDeck();}catch{}
+try{initPublicAiWidget();}catch{}
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const put=(selector,text)=>all(selector).forEach(el=>el.textContent=text||'');
+const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
+function safeLink(value,local=false){try{if(typeof value!=='string'||!value)return null;const url=new URL(value,location.href);if(url.username||url.password)return null;if(url.protocol==='https:'||local&&url.origin===location.origin&&value.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\'))return url.href;}catch{}return null;}
+function link(selector,value,local=false,fallback=''){all(selector).forEach(el=>{const url=safeLink(value,local)||(fallback?safeLink(fallback,false):null);el.hidden=!url;if(url)el.href=url;});}
+async function request(path,options){const response=await fetch(path,{headers:{Accept:'application/json',...(options?.headers||{})},...options});let result;try{result=await response.json();}catch{throw new Error('Website chưa kết nối được máy chủ. Hãy tải lại hoặc thử sau.');}if(!response.ok)throw new Error(result.error||'Chưa xử lý được yêu cầu.');return result;}
+
+const I18N={
+ vi:{
+  navHome:'Trang chủ',navAbout:'Giới thiệu',navSkills:'Kỹ năng',navProjects:'Dự án',navJourney:'Hành trình',navContact:'Mạng xã hội',navResume:'CV',navLogin:'Đăng nhập',navRegister:'Đăng ký',navLogout:'Đăng xuất',navMySpace:'Không gian của tôi',navInbox:'Phòng Chat & Tiện ích',
+  heroHi:'Xin chào, mình là',heroBtnProjects:'Khám phá dự án',heroBtnCv:'CV ↗',heroBtnSocial:'Kết nối mạng xã hội',heroBtnWorkspace:'Đăng nhập không gian',heroBtnWorkspaceOpen:'Không gian làm việc',wsGateLocked:'🔒 Đăng nhập',wsGateOpen:'✓ Đã mở',
+  deckPlayBtn:'♠ Chơi Joker 21',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
+  cardAceBack:'Ẩn Số I',cardAceBtn:'♠ Mở Bí Ẩn',
+  cardKingBack:'Ẩn Số II',cardKingBtn:'♚ Mở Bí Ẩn',
+  cardQueenBack:'Ẩn Số III',cardQueenBtn:'♥ Mở Bí Ẩn',
+  cardJackBack:'Ẩn Số IV',cardJackBtn:'♦ Mở Bí Ẩn',
+  cardJokerBack:'Ẩn Số V',cardJokerBtn:'★ Mở Bí Ẩn',
+  aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
+  val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
+  val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
+  statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
+  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',
+  skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
+  projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Di chuột hoặc chạm vào từng dải dự án để mở rộng không gian xem trước trực tiếp.',
+  journeyKicker:'04 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
+  wsKicker:'05 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
+  wsLoungeTitle:'Phòng chat',wsLoungeDesc:'Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.',
+  wsAiLabTitle:'AI Lab',wsAiLabDesc:'Tạo Flashcard 3D, phản biện 4 góc nhìn, luyện phỏng vấn & soát code.',
+  wsBrainTitle:'Bộ não số',wsBrainDesc:'Liên kết ghi chú thành sơ đồ trực quan và tổng hợp ý chính.',
+  wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Theo dõi cột mốc phát triển, cấp độ RPG và dự phóng tài chính.',
+  wsVaultTitle:'Két mật AES-256',wsVaultDesc:'Mã hóa đầu-cuối nhật ký và thông tin nhạy cảm bằng mật khẩu riêng.',
+  wsDropTitle:'Tú Drop',wsDropDesc:'Chuyển ảnh gốc, tệp và văn bản giữa các thiết bị qua PIN 6 số.',
+  wsStudioTitle:'Bảng trắng & Code',wsStudioDesc:'Vẽ sơ đồ xuất ảnh PNG và thử giao diện HTML/CSS trực tiếp.',
+  wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
+  wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'Chia tiền nhóm, tính GPA, nén ảnh, tạo QR, Regex & nhạc tập trung.',
+  contactKicker:'06 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
+  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
+ },
+ en:{
+  navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
+  heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
+  deckPlayBtn:'♠ Play Joker 21',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
+  cardAceBack:'Mystery I',cardAceBtn:'♠ Reveal',
+  cardKingBack:'Mystery II',cardKingBtn:'♚ Reveal',
+  cardQueenBack:'Mystery III',cardQueenBtn:'♥ Reveal',
+  cardJackBack:'Mystery IV',cardJackBtn:'♦ Reveal',
+  cardJokerBack:'Mystery V',cardJokerBtn:'★ Reveal',
+  aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
+  val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
+  val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
+  statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
+  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',
+  skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
+  projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Hover or tap any vertical project slice to expand its interactive preview.',
+  journeyKicker:'04 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
+  wsKicker:'05 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
+  wsLoungeTitle:'Live Lounge',wsLoungeDesc:'Community channels, 1-on-1 direct chat, and quick code sharing.',
+  wsAiLabTitle:'AI Lab',wsAiLabDesc:'3D flashcards, 4-angle analysis, mock interviews & code review.',
+  wsBrainTitle:'Digital Brain',wsBrainDesc:'Visual note graph with automatic topic links and summaries.',
+  wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Milestone commits, RPG progress, and 10-year financial projection.',
+  wsVaultTitle:'AES-256 Vault',wsVaultDesc:'Client-side encrypted diary and private notes protected by passphrase.',
+  wsDropTitle:'Tú Drop',wsDropDesc:'Send original photos, files, and snippets across devices via 6-digit PIN.',
+  wsStudioTitle:'Whiteboard & Code',wsStudioDesc:'Draw diagrams with PNG export and preview HTML/CSS live.',
+  wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
+  wsToolsTitle:'Quick Tools',wsToolsDesc:'Split bills, GPA calculator, image compressor, QR, Regex & Lofi.',
+  contactKicker:'06 · CONNECT',contactTitle:'Personal Socials',
+  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',allCat:'All',viewDetail:'Explore ↗'
+ }
+};
+let currentLang='vi',signedInUser=false,sessionCsrf='',cachedSettings=null,typeTimer=null;
+try{if(localStorage.getItem('tuspace-home-lang')==='en')currentLang='en';}catch{}
+function applyLang(lang){
+ currentLang=lang==='en'?'en':'vi';
+ document.documentElement.lang=currentLang;
+ const dict=I18N[currentLang];
+ all('[data-i18n]').forEach(el=>{
+  const k=el.dataset.i18n;
+  if(k==='navLogin'&&signedInUser){el.textContent=dict.navMySpace;return;}
+  if(k==='heroBtnWorkspace'&&signedInUser){el.textContent=dict.heroBtnWorkspaceOpen;return;}
+  if(k==='wsGateLocked'){el.textContent=signedInUser?dict.wsGateOpen:dict.wsGateLocked;el.classList.toggle('open',signedInUser);return;}
+  if(dict[k])el.textContent=dict[k];
+ });
+ all('#lang-toggle [data-lang]').forEach(el=>el.classList.toggle('on',el.dataset.lang===currentLang));
+ const allBtn=$('#filters button[data-is-all="1"]');if(allBtn)allBtn.textContent=dict.allCat;
+ all('.proj-cta-label').forEach(el=>el.textContent=dict.viewDetail);
+ const openBtn=$('#project-open');
+ if(openBtn&&!openBtn.hidden){const isGh=/^https:\/\/(www\.)?github\.com\//i.test(openBtn.href||'');openBtn.textContent=isGh?(currentLang==='en'?'View on GitHub ↗':'Xem trên GitHub ↗'):dict.modalOpen;}
+}
+function syncAuthNav(session){
+ signedInUser=Boolean(session?.user);
+ sessionCsrf=session?.csrf||'';
+ const loginBtn=$('[data-login-link]'),regBtn=$('[data-registration-link]'),logoutBtn=$('[data-logout-btn]'),wsCta=$('[data-workspace-cta]');
+ if(loginBtn)loginBtn.href=signedInUser?'app.html':'app.html?auth=login';
+ if(wsCta)wsCta.href=signedInUser?'app.html':'app.html?auth=login';
+ if(regBtn)regBtn.hidden=signedInUser||cachedSettings?.registrationOpen===false;
+ if(logoutBtn)logoutBtn.hidden=!signedInUser;
+ applyLang(currentLang);
+}
+$('[data-logout-btn]')?.addEventListener('click',async e=>{
+ const btn=e.currentTarget;btn.disabled=true;
+ try{await fetch('/api/logout',{method:'POST',headers:{'X-CSRF-TOKEN':sessionCsrf}});}catch{}
+ let fresh=null;try{fresh=await request('/api/session');}catch{}
+ btn.disabled=false;
+ syncAuthNav(fresh);
+ try{window.dispatchEvent(new CustomEvent('tuspace:auth-changed'));}catch{}
+});
+$('#lang-toggle')?.addEventListener('click',()=>{
+ const next=currentLang==='vi'?'en':'vi';
+ try{localStorage.setItem('tuspace-home-lang',next);}catch{}
+ applyLang(next);
+});
+
+const SKILL_ICONS=[
+ ['M8 9l-4 3 4 3','M16 9l4 3-4 3','M13.5 6l-3 12'],
+ ['M12 2l9 5v10l-9 5-9-5V7z','M12 22V12','M21 7l-9 5-9-5'],
+ ['M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z','M19 4v3','M17.5 5.5h3'],
+ ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z','M9 12l2 2 4-4']
+];
+function makeSvgIcon(paths){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ for(const d of paths){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}
+ return svg;
+}
+
+const PROJECT_PALETTES=[
+ ['#6ee7ff','#9b7bff','linear-gradient(135deg,#0c2338 0%,#1d133b 55%,#070919 100%)'],
+ ['#ff9f43','#6ee7ff','linear-gradient(135deg,#2b1810 0%,#0f1a2c 55%,#070b18 100%)'],
+ ['#5effa8','#3ad0ff','linear-gradient(135deg,#0b2b24 0%,#0e1e38 55%,#060a16 100%)'],
+ ['#ff7ad9','#9b7bff','linear-gradient(135deg,#2e122c 0%,#18143a 55%,#080818 100%)'],
+ ['#ffd84d','#ff7a59','linear-gradient(135deg,#2c220e 0%,#29131d 55%,#090916 100%)'],
+ ['#38bdf8','#34d399','linear-gradient(135deg,#092434 0%,#0c2c24 55%,#060b16 100%)']
+];
+
+let projectRows=[],lastFocus=null;
+function fixMojibake(s){if(typeof s!=='string'||!/[\u2500-\u257f]/.test(s))return s;const cp437={'\u00c7':128,'\u00fc':129,'\u00e9':130,'\u00e2':131,'\u00e4':132,'\u00e0':133,'\u00e5':134,'\u00e7':135,'\u00ea':136,'\u00eb':137,'\u00e8':138,'\u00ef':139,'\u00ee':140,'\u00ec':141,'\u00c4':142,'\u00c5':143,'\u00c9':144,'\u00e6':145,'\u00c6':146,'\u00f4':147,'\u00f6':148,'\u00f2':149,'\u00fb':150,'\u00f9':151,'\u00ff':152,'\u00d6':153,'\u00dc':154,'\u00a2':155,'\u00a3':156,'\u00a5':157,'\u20a7':158,'\u0192':159,'\u00e1':160,'\u00ed':161,'\u00f3':162,'\u00fa':163,'\u00f1':164,'\u00d1':165,'\u00aa':166,'\u00ba':167,'\u00bf':168,'\u2310':169,'\u00ac':170,'\u00bd':171,'\u00bc':172,'\u00a1':173,'\u00ab':174,'\u00bb':175,'\u2591':176,'\u2592':177,'\u2593':178,'\u2502':179,'\u2524':180,'\u2561':181,'\u2562':182,'\u2556':183,'\u2555':184,'\u2563':185,'\u2551':186,'\u2557':187,'\u255d':188,'\u255c':189,'\u255b':190,'\u2510':191,'\u2514':192,'\u2534':193,'\u252c':194,'\u251c':195,'\u2500':196,'\u253c':197,'\u255e':198,'\u255f':199,'\u255a':200,'\u2554':201,'\u2569':202,'\u2566':203,'\u2560':204,'\u2550':205,'\u256c':206,'\u2567':207,'\u2568':208,'\u2564':209,'\u2565':210,'\u2559':211,'\u2558':212,'\u2552':213,'\u2553':214,'\u256b':215,'\u256a':216,'\u2518':217,'\u250c':218,'\u2588':219,'\u2584':220,'\u258c':221,'\u2590':222,'\u2580':223,'\u03b1':224,'\u00df':225,'\u0393':226,'\u03c0':227,'\u03a3':228,'\u03c3':229,'\u00b5':230,'\u03c4':231,'\u03a6':232,'\u0398':233,'\u03a9':234,'\u03b4':235,'\u221e':236,'\u03c6':237,'\u03b5':238,'\u2229':239,'\u2261':240,'\u00b1':241,'\u2265':242,'\u2264':243,'\u2320':244,'\u2321':245,'\u00f7':246,'\u2248':247,'\u00b0':248,'\u2219':249,'\u00b7':250,'\u221a':251,'\u207f':252,'\u00b2':253,'\u25a0':254,'\u00a0':255};try{const bytes=new Uint8Array([...s].map(ch=>{const code=ch.charCodeAt(0);if(code<128)return code;if(cp437[ch]!==undefined)return cp437[ch];throw 0;}));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return s;}}
+
+export function renderProfile(rawProfile){
+ const p={...rawProfile,name:fixMojibake(rawProfile.name),headline:fixMojibake(rawProfile.headline),bio:fixMojibake(rawProfile.bio)};
+ put('[data-profile-name],[data-profile-name-all]',p.name);put('[data-profile-bio],[data-profile-bio-all]',p.bio);put('[data-profile-headline]',p.headline);document.title=p.name+' | Tú Space';
+ for(const key of ['headline','location','languages']){const row=$('[data-fact="'+key+'"]');if(row){row.hidden=!p[key];put('[data-fact-value="'+key+'"]',p[key]);}}
+ const validPhoto=/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(p.photo||'');
+ const photo=$('[data-profile-photo]');if(photo){photo.hidden=!validPhoto;if(validPhoto){photo.src=p.photo;photo.alt='Ảnh đại diện '+p.name;}else photo.removeAttribute('src');}
+ const heroWrap=$('[data-hero-avatar-wrap]'),heroImg=$('[data-profile-photo-hero]');if(heroWrap&&heroImg){heroWrap.hidden=!validPhoto;if(validPhoto){heroImg.src=p.photo;heroImg.alt='Ảnh đại diện '+p.name;}else heroImg.removeAttribute('src');}
+ const cardImg=$('[data-profile-photo-card]'),aceSym=$('[data-ace-crest-sym]');if(cardImg){cardImg.hidden=!validPhoto;if(aceSym)aceSym.hidden=validPhoto;if(validPhoto){cardImg.src=p.photo;cardImg.alt='Ảnh đại diện '+p.name;}else cardImg.removeAttribute('src');}
+ put('[data-profile-initials]',(p.name||'QT').trim().split(/\s+/).slice(-2).map(x=>x[0]||'').join('').toUpperCase()||'QT');
+ all('[data-profile-email],[data-profile-email-btn]').forEach(el=>{el.hidden=!p.email;if(p.email)el.href='mailto:'+p.email;});
+ link('[data-profile-github],[data-profile-github-btn],[data-profile-github-showcase]',p.github);
+ if(p.github){const ghLabel=p.github.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/+$/,'');put('[data-github-handle]',ghLabel+' ↗');}
+ link('[data-profile-linkedin],[data-profile-linkedin-btn]',p.linkedIn);
+ link('[data-profile-tiktok]',p.tikTok,false,'https://www.tiktok.com');
+ link('[data-profile-instagram]',p.instagram,false,'https://www.instagram.com');
+ link('[data-profile-facebook]',p.facebook,false,'https://www.facebook.com');
+
+ // 1) Bento Skills & Technologies Grid.
+ const groups=p.skillGroups||[],plain=(p.skills||'').split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean),skillRoot=$('#skills');skillRoot.replaceChildren();
+ groups.forEach((group,gIdx)=>{
+  const section=node('article',null,'sk glass bento-card');
+  const head=node('div',null,'sk-head'),badgeEl=node('span',null,'sk-icon');
+  badgeEl.append(makeSvgIcon(SKILL_ICONS[gIdx%SKILL_ICONS.length]));
+  head.append(badgeEl,node('h3',group.title));
+  section.append(head);
+  const items=group.items||[],hasLevels=items.some(it=>Number.isInteger(it.level));
+  if(hasLevels){
+   for(const item of items){
+    const row=node('div',null,'row'),title=node('p',item.name);
+    if(Number.isInteger(item.level)){
+     title.append(node('span',item.level+'%'));
+     const track=node('div',null,'track'),bar=node('i');
+     bar.style.width=Math.max(0,Math.min(100,item.level))+'%';track.append(bar);row.append(title,track);
+    }else row.append(title);
+    section.append(row);
+   }
+  }else{
+   const pillWrap=node('div',null,'bento-pills');
+   for(const item of items){if(item?.name)pillWrap.append(node('span',item.name,'tech-pill'));}
+   section.append(pillWrap);
+  }
+  skillRoot.append(section);
+ });
+ if(!groups.length&&plain.length){
+  const card=node('div',null,'sk glass skill-chips bento-card');
+  plain.forEach(s=>card.append(node('span',s,'tech-pill')));
+  skillRoot.append(card);
+ }
+ $('#ky-nang').hidden=!skillRoot.childElementCount;
+ const skills=[...new Set(groups.length?groups.flatMap(g=>(g.items||[]).map(s=>s.name)):plain)];
+ put('[data-skill-count]',String(skills.length));
+ const navSkillLi=$('nav ul a[href="#ky-nang"]')?.parentElement;if(navSkillLi)navSkillLi.hidden=!skillRoot.childElementCount;
+
+ // 2) Featured Projects — Interactive Horizontal Expanding Accordion Showcase.
+ projectRows=Array.isArray(p.featuredProjects)?p.featuredProjects:[];
+ const projectRoot=$('#projects'),filters=$('#filters');projectRoot.replaceChildren();filters.replaceChildren();
+ projectRoot.classList.toggle('is-accordion',projectRows.length>=2);
+
+ function activateCard(target){
+  all('#projects .proj').forEach(x=>x.classList.toggle('active',x===target));
+ }
+
+ const categories=[I18N[currentLang].allCat,...new Set(projectRows.map(pr=>pr.category||'Dự án'))];
+ categories.forEach((category,index)=>{
+  const b=node('button',category,index?'':'on');b.type='button';
+  if(index===0)b.dataset.isAll='1';
+  b.dataset.category=category;
+  b.addEventListener('click',()=>{
+   all('#filters button').forEach(x=>x.classList.toggle('on',x===b));
+   const isAll=index===0;
+   const visible=[];
+   all('#projects .proj').forEach(x=>{
+    const show=isAll||x.dataset.category===category;
+    x.hidden=!show;if(show)visible.push(x);
+   });
+   projectRoot.classList.toggle('is-accordion',visible.length>=2);
+   if(visible.length&&!visible.some(x=>x.classList.contains('active')))activateCard(visible[0]);
+  });
+  filters.append(b);
+ });
+
+ projectRows.forEach((proj,index)=>{
+  const pal=PROJECT_PALETTES[index%PROJECT_PALETTES.length];
+  const card=node('button',null,'proj glass'+(index===0?' active':''));
+  card.type='button';card.dataset.category=proj.category||'Dự án';
+  card.style.setProperty('--c1',pal[0]);
+  card.style.setProperty('--c2',pal[1]);
+  card.style.setProperty('--pbg',pal[2]);
+
+  const num=String(index+1).padStart(2,'0');
+  const thumb=node('div',null,'thumb');
+  thumb.style.setProperty('--c1',pal[0]+'66');
+  thumb.style.setProperty('--c2',pal[1]+'55');
+  const orb=node('i',null,'proj-orb');orb.setAttribute('aria-hidden','true');
+  thumb.append(orb);
+  const idxBadge=node('span',num,'proj-num');
+  const catBadge=node('span',proj.category||'Web','proj-cat');
+
+  const spine=node('div',null,'proj-spine');
+  spine.append(node('b',num),node('span',proj.title));
+
+  const body=node('div',null,'body');
+  body.append(node('h3',proj.title),node('p',proj.description));
+  const tags=node('div',null,'tags');
+  (proj.tags||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(t=>tags.append(node('span',t)));
+  const cta=node('div',null,'proj-cta');
+  const cleanUrl=u=>u?u.replace(/^https?:\/\/(www\.)?/i,'').replace(/^\//,'tuspace/').replace(/\/+$/,''):'';
+  const primaryLabel=cleanUrl(proj.url),srcLabel=proj.sourceUrl&&proj.sourceUrl!==proj.url?cleanUrl(proj.sourceUrl):'';
+  const urlLabel=[primaryLabel,srcLabel].filter(Boolean).join(' · ');
+  if(urlLabel)cta.append(node('code',urlLabel,'proj-domain'));
+  cta.append(node('span',I18N[currentLang].viewDetail,'proj-cta-label'));
+  body.append(tags,cta);
+
+  card.append(thumb,idxBadge,catBadge,spine,body);
+  card.addEventListener('pointerenter',()=>{if((window.innerWidth||1024)>860)activateCard(card);});
+  card.addEventListener('focus',()=>activateCard(card));
+  card.addEventListener('click',()=>{
+   if((window.innerWidth||1024)>860&&projectRoot.classList.contains('is-accordion')&&!card.classList.contains('active')){
+    activateCard(card);return;
+   }
+   openProject(proj);
+  });
+  projectRoot.append(card);
+ });
+
+ put('[data-project-count]',String(projectRows.length));
+ const notes=$('[data-profile-project-notes]');notes.hidden=projectRows.length>0||!p.projects;notes.textContent=p.projects||'';
+ $('#du-an').hidden=!projectRows.length&&!p.projects;
+
+ // 3) Journey Timeline & Education/Experience.
+ const timeline=$('#timeline');timeline.replaceChildren();
+ for(const item of p.milestones||[]){
+  const article=node('article',null,'glass timeline-card');
+  article.append(node('time',item.period),node('h3',item.title),node('p',item.description));
+  timeline.append(article);
+ }
+ put('[data-milestone-count]',String((p.milestones||[]).length));
+ for(const key of ['education','experience']){const section=$('[data-profile-section="'+key+'"]');section.hidden=!p[key];put('[data-profile-value="'+key+'"]',p[key]);}
+ const hasJourney=Boolean(timeline.childElementCount||p.education||p.experience);
+ $('#hanh-trinh').hidden=!hasJourney;
+ const navJourneyLi=$('nav ul a[href="#hanh-trinh"]')?.parentElement;if(navJourneyLi)navJourneyLi.hidden=!hasJourney;
+
+ // 4) Dynamic Continuous Horizontal Tech Marquee.
+ const marquee=$('#mq'),baseWords=(skills.length?skills:['TÚ SPACE','FULL-STACK .NET 10','DEEP LEARNING 3D','WEB3 & AI','PERSONAL OS']).map(s=>s.trim()).filter(Boolean);
+ const half=baseWords.length<8?[...baseWords,...baseWords]:baseWords;
+ marquee.replaceChildren();[...half,...half].forEach(w=>marquee.append(node('span',w)));
+
+ all('[data-current-year]').forEach(el=>el.textContent=String(new Date().getFullYear()));
+ if(typeTimer)window.clearTimeout(typeTimer);
+ const roles=(p.roles||p.headline||'').split('\n').map(x=>x.trim()).filter(Boolean);if(roles.length)put('#typed',roles[0]);
+ if(roles.length>1){let index=0,pos=roles[0].length,back=true;const type=()=>{if(document.hidden||document.body.classList.contains('motion-paused')){put('#typed',roles[index]);typeTimer=window.setTimeout(type,1000);return;}const word=roles[index];put('#typed',word.slice(0,pos));if(!back&&pos===word.length){back=true;typeTimer=window.setTimeout(type,1800);return;}if(back&&pos===0){back=false;index=(index+1)%roles.length;}pos+=back?-1:1;typeTimer=window.setTimeout(type,back?35:70);};typeTimer=window.setTimeout(type,2200);}
+ applyLang(currentLang);
+ try{window.dispatchEvent(new Event('resize'));}catch{}
+ return p;
+}
+
+function openProject(project){lastFocus=document.activeElement;put('#mt',project.title);put('#md',project.description);const tags=$('#mg');tags.replaceChildren();(project.tags||'').split(/[,;\n]/).filter(Boolean).forEach(t=>tags.append(node('span',t.trim())));link('#project-open',project.url,true);const isGh=/^https:\/\/(www\.)?github\.com\//i.test(project.url||'');const openBtn=$('#project-open');if(openBtn)openBtn.textContent=isGh?(currentLang==='en'?'View on GitHub ↗':'Xem trên GitHub ↗'):I18N[currentLang].modalOpen;link('#project-source',project.sourceUrl&&project.sourceUrl!==project.url?project.sourceUrl:'');$('#modal').classList.add('open');$('#mc').focus();}
+function closeProject(){$('#modal').classList.remove('open');lastFocus?.focus();}
+$('#mc').addEventListener('click',closeProject);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeProject();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProject();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const list=[...$('#modal').querySelectorAll('button,a[href]')].filter(x=>!x.hidden);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+applyLang(currentLang);
+try{const [publicProfile,settings]=await Promise.all([request('/api/public/profile'),request('/api/public/settings').catch(()=>({}))]);cachedSettings=applySiteSettings(settings);const profile=renderProfile(publicProfile);try{if(!startMotion({...profile,motionQuality:settings.motionQuality}))throw new Error('Motion unavailable');}catch{document.body.classList.remove('motion-ready');document.body.classList.add('motion-paused');}try{const session=await request('/api/session');syncAuthNav(session);}catch{}}
+catch(error){const status=$('#profile-status');if(status){status.hidden=false;status.textContent=error.message;}}

@@ -1,0 +1,4 @@
+namespace TuInbox;
+public static class MusicLinks {
+ public static bool Valid(string value){if(!Uri.TryCreate(value,UriKind.Absolute,out var uri)||uri.Scheme!="https")return false;var host=uri.Host.ToLowerInvariant();if(host=="open.spotify.com")return System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/(?:intl-[a-z-]+/)?(?:track|album|playlist|artist|show|episode)/[A-Za-z0-9]+/?$");if(host=="youtu.be")return System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/[A-Za-z0-9_-]{11}/?$");if(host is "youtube.com" or "www.youtube.com" or "music.youtube.com")return (uri.AbsolutePath=="/watch"&&System.Text.RegularExpressions.Regex.IsMatch(uri.Query,@"[?&]v=[A-Za-z0-9_-]{11}(?:&|$)"))||(uri.AbsolutePath=="/playlist"&&System.Text.RegularExpressions.Regex.IsMatch(uri.Query,@"[?&]list=[A-Za-z0-9_-]+(?:&|$)"));return false;}
+}

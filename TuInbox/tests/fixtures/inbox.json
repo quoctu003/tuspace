@@ -1,0 +1,685 @@
+{
+  "generatedAt": "2026-12-02T17:07:16.454Z",
+  "shop": {
+    "id": "demo-shop",
+    "name": "Tú Studio",
+    "slaMinutes": 15
+  },
+  "role": "owner",
+  "channels": [
+    {
+      "id": "fb",
+      "type": "facebook",
+      "name": "Tú Studio · Facebook",
+      "status": "demo",
+      "isDemo": true,
+      "externalId": "demo-fb",
+      "apiVersion": "v27.0",
+      "lastError": "",
+      "lastSyncAt": "2026-12-02T17:04:16.454Z",
+      "configured": false,
+      "webhookPath": "/webhooks/fb"
+    },
+    {
+      "id": "ig",
+      "type": "instagram",
+      "name": "tustudio.vn",
+      "status": "demo",
+      "isDemo": true,
+      "externalId": "demo-ig",
+      "apiVersion": "v27.0",
+      "lastError": "",
+      "lastSyncAt": "2026-12-02T17:04:16.454Z",
+      "configured": false,
+      "webhookPath": "/webhooks/ig"
+    },
+    {
+      "id": "zl",
+      "type": "zalo",
+      "name": "Tú Studio · Zalo OA",
+      "status": "demo",
+      "isDemo": true,
+      "externalId": "demo-zl",
+      "apiVersion": "v27.0",
+      "lastError": "",
+      "lastSyncAt": "2026-12-02T17:04:16.454Z",
+      "configured": false,
+      "webhookPath": "/webhooks/zl"
+    },
+    {
+      "id": "tg",
+      "type": "telegram",
+      "name": "Tú Studio Bot",
+      "status": "demo",
+      "isDemo": true,
+      "externalId": "demo-tg",
+      "apiVersion": "v27.0",
+      "lastError": "",
+      "lastSyncAt": "2026-12-02T17:04:16.454Z",
+      "configured": false,
+      "webhookPath": "/webhooks/tg"
+    },
+    {
+      "id": "tk",
+      "type": "tiktok",
+      "name": "Tú Studio · TikTok",
+      "status": "demo",
+      "isDemo": true,
+      "externalId": "demo-tk",
+      "apiVersion": "v27.0",
+      "lastError": "",
+      "lastSyncAt": "2026-12-02T17:04:16.454Z",
+      "configured": false,
+      "webhookPath": "/webhooks/tk"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "c1",
+      "name": "Nguyễn Minh Anh",
+      "channelId": "fb",
+      "tags": "Khách tiềm năng",
+      "phone": "0901 234 567",
+      "email": "minhanh@example.test",
+      "company": "Đang quan tâm bộ sưu tập mới",
+      "externalId": "demo-c1",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c2",
+      "name": "Trần Hoàng Nam",
+      "channelId": "zl",
+      "tags": "Khách hàng thân thiết",
+      "phone": "0902 345 678",
+      "email": "hoangnam@example.test",
+      "company": "",
+      "externalId": "demo-c2",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c3",
+      "name": "Lê Ngọc Linh",
+      "channelId": "ig",
+      "tags": "Hỏi sản phẩm",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c3",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c4",
+      "name": "Phạm Tuấn Kiệt",
+      "channelId": "fb",
+      "tags": "Cần hỗ trợ",
+      "phone": "0904 567 890",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c4",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c5",
+      "name": "Võ Thảo Vy",
+      "channelId": "tg",
+      "tags": "Khách mới",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c5",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c6",
+      "name": "Đặng Hải Yến",
+      "channelId": "ig",
+      "tags": "Đã mua hàng",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c6",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c7",
+      "name": "Bùi Đức Huy",
+      "channelId": "zl",
+      "tags": "Khách tiềm năng",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c7",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c8",
+      "name": "Đỗ Phương Mai",
+      "channelId": "fb",
+      "tags": "Đã mua hàng",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c8",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    },
+    {
+      "id": "c9",
+      "name": "Ngô Bảo Ngọc",
+      "channelId": "tk",
+      "tags": "Từ TikTok",
+      "phone": "",
+      "email": "",
+      "company": "",
+      "externalId": "demo-c9",
+      "createdAt": "2026-11-25T18:27:16.454Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "v1",
+      "contactId": "c1",
+      "channelId": "fb",
+      "status": "pending",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 2,
+      "lastAt": "2026-12-02T17:05:16.454Z",
+      "lastMessage": "Mình muốn xem thêm mẫu màu xanh ạ 🌿",
+      "createdAt": "2026-12-01T16:07:16.454Z",
+      "resolvedAt": null,
+      "reminderAt": null
+    },
+    {
+      "id": "v2",
+      "contactId": "c2",
+      "channelId": "zl",
+      "status": "pending",
+      "priority": "normal",
+      "assigneeId": "demo-linh",
+      "unread": 1,
+      "lastAt": "2026-12-02T16:59:16.454Z",
+      "lastMessage": "Bạn kiểm tra giúp mình đơn hàng nhé",
+      "createdAt": "2026-12-01T14:27:16.454Z",
+      "resolvedAt": null,
+      "reminderAt": null
+    },
+    {
+      "id": "v3",
+      "contactId": "c3",
+      "channelId": "ig",
+      "status": "pending",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 1,
+      "lastAt": "2026-12-02T16:51:16.454Z",
+      "lastMessage": "Áo này còn size M không shop?",
+      "createdAt": "2026-12-01T12:47:16.454Z",
+      "resolvedAt": null,
+      "reminderAt": null
+    },
+    {
+      "id": "v4",
+      "contactId": "c4",
+      "channelId": "fb",
+      "status": "active",
+      "priority": "high",
+      "assigneeId": "demo-minh",
+      "unread": 0,
+      "lastAt": "2026-12-02T16:32:16.454Z",
+      "lastMessage": "Mình cần đổi địa chỉ giao hàng ạ",
+      "createdAt": "2026-12-01T11:07:16.454Z",
+      "resolvedAt": null,
+      "reminderAt": "2026-12-03T17:07:16.454Z"
+    },
+    {
+      "id": "v5",
+      "contactId": "c5",
+      "channelId": "tg",
+      "status": "active",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 0,
+      "lastAt": "2026-12-02T16:02:16.454Z",
+      "lastMessage": "Shop mở cửa đến mấy giờ vậy?",
+      "createdAt": "2026-12-01T09:27:16.454Z",
+      "resolvedAt": null,
+      "reminderAt": null
+    },
+    {
+      "id": "v6",
+      "contactId": "c6",
+      "channelId": "ig",
+      "status": "resolved",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 0,
+      "lastAt": "2026-12-02T14:47:16.454Z",
+      "lastMessage": "Cảm ơn shop, mình nhận được rồi nhé!",
+      "createdAt": "2026-12-01T07:47:16.454Z",
+      "resolvedAt": "2026-12-02T15:27:16.454Z",
+      "reminderAt": null
+    },
+    {
+      "id": "v7",
+      "contactId": "c7",
+      "channelId": "zl",
+      "status": "resolved",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 0,
+      "lastAt": "2026-12-02T12:57:16.454Z",
+      "lastMessage": "Mình muốn hỏi về chính sách giao hàng",
+      "createdAt": "2026-12-01T06:07:16.454Z",
+      "resolvedAt": "2026-12-02T15:27:16.454Z",
+      "reminderAt": null
+    },
+    {
+      "id": "v8",
+      "contactId": "c8",
+      "channelId": "fb",
+      "status": "resolved",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 0,
+      "lastAt": "2026-12-01T19:27:16.454Z",
+      "lastMessage": "Sản phẩm rất đẹp, cảm ơn bạn!",
+      "createdAt": "2026-12-01T04:27:16.454Z",
+      "resolvedAt": "2026-12-02T15:27:16.454Z",
+      "reminderAt": null
+    },
+    {
+      "id": "v9",
+      "contactId": "c9",
+      "channelId": "tk",
+      "status": "resolved",
+      "priority": "normal",
+      "assigneeId": null,
+      "unread": 0,
+      "lastAt": "2026-12-02T16:43:16.454Z",
+      "lastMessage": "Mình thấy mẫu này trên TikTok, shop tư vấn giúp nhé!",
+      "createdAt": "2026-12-01T02:47:16.454Z",
+      "resolvedAt": "2026-12-02T15:27:16.454Z",
+      "reminderAt": null
+    }
+  ],
+  "messages": [
+    {
+      "status": "received",
+      "id": "m1",
+      "conversationId": "v1",
+      "direction": "in",
+      "content": "Chào shop, mình thấy bộ sưu tập mới trên Facebook. Mẫu áo linen vẫn còn hàng đúng không ạ?",
+      "createdAt": "2026-12-02T16:32:16.454Z"
+    },
+    {
+      "status": "sent",
+      "id": "m2",
+      "conversationId": "v1",
+      "direction": "out",
+      "content": "Chào Minh Anh! Cảm ơn bạn đã quan tâm Tú Studio 🌿\nÁo linen đang có sẵn 3 màu: trắng kem, xanh sage và nâu nhạt. Bạn muốn mình tư vấn màu nào ạ?",
+      "createdAt": "2026-12-02T16:35:16.454Z",
+      "sentById": "demo-owner"
+    },
+    {
+      "status": "received",
+      "id": "m3",
+      "conversationId": "v1",
+      "direction": "in",
+      "content": "Màu xanh sage có hợp với da ngăm không bạn? Mình cao 1m60, nặng 48kg.",
+      "createdAt": "2026-12-02T16:48:16.454Z"
+    },
+    {
+      "status": "sent",
+      "id": "m4",
+      "conversationId": "v1",
+      "direction": "out",
+      "content": "Xanh sage rất nhẹ và dễ phối đồ bạn nhé. Với số đo của bạn thì size S sẽ vừa đẹp ạ.\nMẫu này giá 329.000đ, chất linen thoáng mát, phù hợp mặc hằng ngày.",
+      "createdAt": "2026-12-02T16:52:16.454Z",
+      "sentById": "demo-owner"
+    },
+    {
+      "status": "saved",
+      "id": "m5",
+      "conversationId": "v1",
+      "direction": "note",
+      "content": "Khách quan tâm màu xanh sage, size S. Tư vấn kỹ chất liệu và gửi thêm hình khi có yêu cầu.",
+      "createdAt": "2026-12-02T16:57:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m6",
+      "conversationId": "v1",
+      "direction": "in",
+      "content": "Nghe thích quá. Shop có ảnh thật mặc lên người không ạ?",
+      "createdAt": "2026-12-02T17:03:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m7",
+      "conversationId": "v1",
+      "direction": "in",
+      "content": "Mình muốn xem thêm mẫu màu xanh ạ 🌿",
+      "createdAt": "2026-12-02T17:05:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m8",
+      "conversationId": "v2",
+      "direction": "in",
+      "content": "Bạn kiểm tra giúp mình đơn hàng nhé",
+      "createdAt": "2026-12-02T16:59:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m9",
+      "conversationId": "v3",
+      "direction": "in",
+      "content": "Áo này còn size M không shop?",
+      "createdAt": "2026-12-02T16:51:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m10",
+      "conversationId": "v4",
+      "direction": "in",
+      "content": "Mình cần đổi địa chỉ giao hàng ạ",
+      "createdAt": "2026-12-02T16:32:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m11",
+      "conversationId": "v5",
+      "direction": "in",
+      "content": "Shop mở cửa đến mấy giờ vậy?",
+      "createdAt": "2026-12-02T16:02:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m12",
+      "conversationId": "v6",
+      "direction": "in",
+      "content": "Cảm ơn shop, mình nhận được rồi nhé!",
+      "createdAt": "2026-12-02T14:47:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m13",
+      "conversationId": "v7",
+      "direction": "in",
+      "content": "Mình muốn hỏi về chính sách giao hàng",
+      "createdAt": "2026-12-02T12:57:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m14",
+      "conversationId": "v8",
+      "direction": "in",
+      "content": "Sản phẩm rất đẹp, cảm ơn bạn!",
+      "createdAt": "2026-12-01T19:27:16.454Z"
+    },
+    {
+      "status": "received",
+      "id": "m15",
+      "conversationId": "v9",
+      "direction": "in",
+      "content": "Mình thấy mẫu này trên TikTok, shop tư vấn giúp nhé!",
+      "createdAt": "2026-12-02T16:43:16.454Z"
+    }
+  ],
+  "templates": [
+    {
+      "id": "t1",
+      "title": "Lời chào thân thiện",
+      "shortcut": "chao",
+      "content": "Chào {{ten}}, cảm ơn bạn đã liên hệ! Mình có thể hỗ trợ gì cho bạn hôm nay? 🌿"
+    },
+    {
+      "id": "t2",
+      "title": "Thông tin vận chuyển",
+      "shortcut": "ship",
+      "content": "Shop giao hàng toàn quốc trong 2–4 ngày làm việc. Bạn cho mình xin địa chỉ để kiểm tra phí vận chuyển nhé!"
+    },
+    {
+      "id": "t3",
+      "title": "Kiểm tra đơn hàng",
+      "shortcut": "donhang",
+      "content": "Bạn cho mình xin mã đơn hàng hoặc số điện thoại đặt hàng để mình kiểm tra ngay nhé."
+    },
+    {
+      "id": "t4",
+      "title": "Cảm ơn khách hàng",
+      "shortcut": "camon",
+      "content": "Cảm ơn bạn đã tin tưởng! Nếu cần hỗ trợ thêm, bạn cứ nhắn shop bất cứ lúc nào nhé. Chúc bạn một ngày thật vui 🌿"
+    }
+  ],
+  "records": [
+    {
+      "id": "r1",
+      "kind": "task",
+      "title": "Chuẩn bị nội dung cho tuần mới",
+      "body": "Lên kế hoạch 3 bài viết và chọn hình ảnh phù hợp.",
+      "status": "todo",
+      "date": "2026-12-03T17:07:16.454Z",
+      "tags": "Nội dung",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r2",
+      "kind": "task",
+      "title": "Cập nhật danh mục sản phẩm",
+      "body": "Bổ sung thông tin chất liệu và hướng dẫn chọn size.",
+      "status": "doing",
+      "date": "2026-12-02T17:07:16.454Z",
+      "tags": "Cửa hàng",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r3",
+      "kind": "task",
+      "title": "Hoàn thành bộ mẫu trả lời",
+      "body": "Soạn lời chào, thông tin giao hàng và chính sách đổi trả.",
+      "status": "done",
+      "date": "2026-12-02T14:07:16.454Z",
+      "tags": "Chăm sóc khách",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r4",
+      "kind": "task",
+      "title": "Gọi lại khách cần tư vấn",
+      "body": "Xem ghi chú của khách trước khi gọi.",
+      "status": "todo",
+      "date": "2026-12-04T17:07:16.454Z",
+      "tags": "Ưu tiên",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r5",
+      "kind": "note",
+      "title": "Những ý tưởng đang lớn lên",
+      "body": "Một nơi để ghi lại những điều vụt qua.\n\n• Sản phẩm nên giải quyết một vấn đề thật.\n• Giao diện cần dễ hiểu ngay từ lần đầu.\n• Bắt đầu nhỏ, làm cho thật tốt.",
+      "status": "",
+      "date": null,
+      "tags": "Ý tưởng",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r6",
+      "kind": "note",
+      "title": "Checklist đầu ngày",
+      "body": "☐ Xem các hội thoại đang chờ\n☐ Kiểm tra lịch hẹn hôm nay\n☐ Chọn ba việc quan trọng nhất\n☐ Dành 25 phút tập trung cho việc đầu tiên",
+      "status": "",
+      "date": null,
+      "tags": "Cá nhân",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r7",
+      "kind": "note",
+      "title": "Tư vấn khách hàng tốt hơn",
+      "body": "Lắng nghe trước khi đưa ra giải pháp.\n\nGhi lại thông tin khách đã cung cấp để họ không phải nhắc lại. Khi cần thêm thời gian, hãy cho khách biết khi nào bạn sẽ phản hồi.",
+      "status": "",
+      "date": null,
+      "tags": "Công việc",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r8",
+      "kind": "event",
+      "title": "Trao đổi kế hoạch tuần",
+      "body": "Chuẩn bị danh sách việc cần ưu tiên.",
+      "status": "todo",
+      "date": "2026-12-03T17:07:16.454Z",
+      "tags": "Công việc",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r9",
+      "kind": "event",
+      "title": "Chụp ảnh sản phẩm mới",
+      "body": "Chuẩn bị ánh sáng tự nhiên và phông nền.",
+      "status": "todo",
+      "date": "2026-12-05T17:07:16.454Z",
+      "tags": "Cửa hàng",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r10",
+      "kind": "finance",
+      "title": "Đơn hàng #1024",
+      "body": "Khách thanh toán chuyển khoản.",
+      "status": "income",
+      "date": "2026-12-02T15:37:16.454Z",
+      "tags": "Bán hàng",
+      "amount": 658000,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r11",
+      "kind": "finance",
+      "title": "Mua vật liệu đóng gói",
+      "body": "Hộp giấy và túi bảo vệ.",
+      "status": "expense",
+      "date": "2026-12-02T14:07:16.454Z",
+      "tags": "Vận hành",
+      "amount": 125000,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r12",
+      "kind": "finance",
+      "title": "Đơn hàng #1023",
+      "body": "",
+      "status": "income",
+      "date": "2026-12-01T12:47:16.454Z",
+      "tags": "Bán hàng",
+      "amount": 329000,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r13",
+      "kind": "habit",
+      "title": "Đọc sách 20 phút",
+      "body": "Một vài trang mỗi ngày.",
+      "status": "active",
+      "date": null,
+      "tags": "",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r14",
+      "kind": "habit",
+      "title": "Vận động 30 phút",
+      "body": "Đi bộ, giãn cơ hoặc tập nhẹ.",
+      "status": "active",
+      "date": null,
+      "tags": "",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r15",
+      "kind": "bookmark",
+      "title": "Tài liệu ASP.NET Core",
+      "body": "https://learn.microsoft.com/aspnet/core/",
+      "status": "",
+      "date": null,
+      "tags": "Học tập",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    },
+    {
+      "id": "r16",
+      "kind": "bookmark",
+      "title": "Telegram Bot API",
+      "body": "https://core.telegram.org/bots/api",
+      "status": "",
+      "date": null,
+      "tags": "Phát triển",
+      "amount": 0,
+      "createdAt": "2026-12-02T08:47:16.454Z",
+      "updatedAt": "2026-12-02T16:37:16.454Z"
+    }
+  ],
+  "files": [],
+  "members": [
+    {
+      "id": "mem1",
+      "userId": "demo-owner",
+      "name": "Đỗ Quốc Tú",
+      "email": "tu@example.test",
+      "role": "owner",
+      "active": true
+    },
+    {
+      "id": "mem2",
+      "userId": "demo-linh",
+      "name": "Nguyễn Khánh Linh",
+      "email": "linh@example.test",
+      "role": "agent",
+      "active": true
+    },
+    {
+      "id": "mem3",
+      "userId": "demo-minh",
+      "name": "Trần Quang Minh",
+      "email": "minh@example.test",
+      "role": "agent",
+      "active": true
+    }
+  ],
+  "audits": [
+    {
+      "id": "a1",
+      "actor": "demo-owner",
+      "action": "Đã tạo không gian trải nghiệm",
+      "detail": "Dữ liệu và nhân vật trong bản này là mẫu.",
+      "createdAt": "2026-12-01T16:07:16.454Z"
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+// Interactive 3D Royal Deck ("The Royal Deck — 5 Realistic Tabletop Games"), 3D Destiny Dice & Monte Carlo Blackjack 21.
+// Pure GPU-composited 3D CSS + SVG + Procedural Foley Audio, zero network requests on load, zero extra canvas elements.
+import {
+  openRoyalGameModal,
+  closeRoyalArcade,
+  renderArcadeTabs,
+  renderRealPlayingCard,
+  playArcadeTone,
+  isArcadeMuted,
+  toggleArcadeMute
+} from './royal-games.js?v=3d34';
+
+const DESTINY_GAMES = ['caro', 'mines', 'memory', 'hilo', 'joker21'];
+
+// Isometric 3D showcase angles [degX, degY] that present each rolled face (1..6) 93% front-and-center while keeping 3D cube bevels visible
+const CUBE_FACE_ANGLES = {
+  1: [-15, 16],
+  2: [-15, -74],
+  3: [-105, 15],
+  4: [75, 15],
+  5: [-15, 106],
+  6: [-15, 196]
+};
+
+export function initRoyalDeck() {
+  if (typeof document === 'undefined') return;
+  const stage = document.querySelector('#royal-deck-stage');
+  if (!stage || stage.dataset.bound === '1') return;
+  stage.dataset.bound = '1';
+
+  const finePointer = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
+  const lowMotion = () => document.body.classList.contains('motion-low') || document.body.classList.contains('motion-paused');
+
+  // 1) Interactive 3D Pointer Tilt + Specular Glint on Royal Cards
+  const cards = [...stage.querySelectorAll('.rdeck-card')];
+  if (finePointer) {
+    cards.forEach(card => {
+      let rect = null;
+      card.addEventListener('pointerenter', () => {
+        if (!lowMotion()) rect = card.getBoundingClientRect();
+      }, { passive: true });
+      card.addEventListener('pointermove', e => {
+        if (lowMotion() || !rect) return;
+        const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+        const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+        const rx = ((0.5 - py) * 18).toFixed(2);
+        const ry = ((px - 0.5) * 22).toFixed(2);
+        card.style.setProperty('--crx', rx + 'deg');
+        card.style.setProperty('--cry', ry + 'deg');
+        card.style.setProperty('--gx', Math.round(px * 100) + '%');
+        card.style.setProperty('--gy', Math.round(py * 100) + '%');
+      }, { passive: true });
+      card.addEventListener('pointerleave', () => {
+        rect = null;
+        card.style.setProperty('--crx', '0deg');
+        card.style.setProperty('--cry', '0deg');
+      }, { passive: true });
+    });
+  }
+
+  // 2) Card Flip & Game Launchers
+  stage.addEventListener('click', e => {
+    const deckGameBtn = e.target.closest('[data-open-deck-game]');
+    if (deckGameBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      playArcadeTone('card');
+      openRoyalGameModal(deckGameBtn.dataset.openDeckGame, openJokerDuelModal);
+      return;
+    }
+
+    const gameBtn = e.target.closest('[data-open-joker-game]');
+    if (gameBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      playArcadeTone('card');
+      closeRoyalArcade();
+      openJokerDuelModal();
+      return;
+    }
+
+    const ctaLink = e.target.closest('.rdeck-cta');
+    if (ctaLink) {
+      e.stopPropagation();
+      return;
+    }
+
+    const rollBtn = e.target.closest('[data-roll-destiny]');
+    if (rollBtn) {
+      rollDestinyDie();
+      return;
+    }
+
+    const flipAllBtn = e.target.closest('[data-flip-all-cards]');
+    if (flipAllBtn) {
+      const anyUnflipped = cards.some(c => !c.classList.contains('is-flipped'));
+      cards.forEach((c, idx) => {
+        setTimeout(() => {
+          playArcadeTone('card');
+          c.classList.toggle('is-flipped', anyUnflipped);
+        }, idx * 55);
+      });
+      return;
+    }
+
+    const card = e.target.closest('.rdeck-card');
+    if (card) {
+      playArcadeTone('card');
+      card.classList.toggle('is-flipped');
+    }
+  });
+
+  cards.forEach(card => {
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('a,button')) return;
+        e.preventDefault();
+        playArcadeTone('card');
+        card.classList.toggle('is-flipped');
+      }
+    });
+  });
+
+  // 3) Pure 3D Parabolic Toss + Multi-Axis Tumble Destiny Dice with Synchronized Bounce Audio
+  let rollCount = 0;
+  let rollTimer = 0;
+  function rollDestinyDie() {
+    const cube = document.querySelector('#destiny-cube');
+    const rig = document.querySelector('#destiny-toss-rig');
+    const shadow = document.querySelector('#destiny-shadow');
+    const wave = document.querySelector('#destiny-shockwave');
+    if (!cube) return;
+
+    playArcadeTone('dice');
+    const face = Math.floor(Math.random() * 6) + 1;
+    rollCount++;
+    const [baseX, baseY] = CUBE_FACE_ANGLES[face];
+    const spinX = baseX + rollCount * 1080;
+    const spinY = baseY + rollCount * 1440;
+    const spinZ = rollCount * 360;
+
+    if (!cube.classList.contains('has-rolled')) {
+      cube.style.transform = 'rotateX(-24deg) rotateY(32deg) rotateZ(0deg)';
+      cube.classList.add('has-rolled');
+      void cube.offsetWidth;
+    }
+
+    if (rig) {
+      rig.classList.remove('is-tossing');
+      shadow?.classList.remove('is-tossing');
+      wave?.classList.remove('is-tossing');
+      rig.style.setProperty('--toss-x', ((Math.random() - 0.5) * 34).toFixed(1) + 'px');
+      void rig.offsetWidth;
+      rig.classList.add('is-tossing');
+      shadow?.classList.add('is-tossing');
+      wave?.classList.add('is-tossing');
+    }
+
+    cube.style.transform = `rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(${spinZ}deg)`;
+
+    const pickIdx = face <= 5 ? face - 1 : Math.floor(Math.random() * 5);
+    const chosenGame = DESTINY_GAMES[pickIdx];
+    if (rollTimer) clearTimeout(rollTimer);
+    rollTimer = setTimeout(() => {
+      if (cards[pickIdx]) {
+        cards.forEach((c, idx) => c.classList.toggle('is-flipped', idx === pickIdx));
+      }
+      if (chosenGame === 'joker21') {
+        closeRoyalArcade();
+        openJokerDuelModal();
+      } else {
+        openRoyalGameModal(chosenGame, openJokerDuelModal);
+      }
+    }, 1480);
+  }
+}
+
+// ============================================================================
+// ★ JOKER 21 — AUTHENTIC MONTE CARLO CASINO BLACKJACK TABLE
+// ============================================================================
+function createDeck() {
+  const suits = [
+    ['♠', 'spade', false],
+    ['♥', 'heart', true],
+    ['♦', 'diamond', true],
+    ['♣', 'club', false]
+  ];
+  const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const deck = [];
+  for (const [sym, key, red] of suits) {
+    for (const r of ranks) deck.push({ rank: r, sym, key, red });
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function handScore(hand) {
+  let total = 0, aces = 0;
+  for (const c of hand) {
+    if (c.rank === 'A') { total += 11; aces++; }
+    else if (['K', 'Q', 'J'].includes(c.rank)) total += 10;
+    else total += Number(c.rank);
+  }
+  while (total > 21 && aces > 0) { total -= 10; aces--; }
+  return total;
+}
+
+let dealerTimer = 0;
+
+export function openJokerDuelModal() {
+  if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+  let modal = document.getElementById('joker-duel-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'joker-duel-modal';
+    modal.className = 'jduel-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Joker 21');
+    document.body.append(modal);
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+          if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+          modal.classList.remove('open');
+        }
+      });
+    }
+  }
+
+  let deck = [], player = [], dealer = [];
+  let finished = false, dealerDrawing = false, holeRevealed = false;
+  let wins = 0, rounds = 0, chips = 200, bet = 25, activeBet = 25;
+  let freshTarget = ''; // 'init' | 'player' | 'dealer' | ''
+  let statusMsg = '';
+  let highlightWin = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('tuspace-joker21-score') || 'null');
+    if (saved && Number.isInteger(saved.wins) && Number.isInteger(saved.rounds)) {
+      wins = saved.wins;
+      rounds = saved.rounds;
+      if (Number.isInteger(saved.chips) && saved.chips > 0) chips = saved.chips;
+    }
+  } catch {}
+
+  const saveScore = () => {
+    try { localStorage.setItem('tuspace-joker21-score', JSON.stringify({ wins, rounds, chips })); } catch {}
+  };
+
+  function startRound() {
+    if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+    if (chips <= 0) chips = 200;
+    if (bet > chips) bet = Math.min(chips, 25);
+    activeBet = bet;
+    if (deck.length < 14) deck = createDeck();
+    player = [deck.pop(), deck.pop()];
+    dealer = [deck.pop(), deck.pop()];
+    finished = false;
+    dealerDrawing = false;
+    holeRevealed = false;
+    highlightWin = false;
+    freshTarget = 'init';
+    statusMsg = `Cược ${activeBet} Phỉnh — Chọn Rút bài, Dừng hoặc Nhân đôi!`;
+    playArcadeTone('card');
+
+    if (handScore(player) === 21) {
+      holeRevealed = true;
+      finished = true;
+      rounds++;
+      const d = handScore(dealer);
+      if (d === 21) {
+        statusMsg = '🤝 Cùng đạt Xì Dách 21 ngay từ đầu — Hòa phỉnh!';
+      } else {
+        wins++;
+        const bonus = Math.round(activeBet * 1.5);
+        chips += bonus;
+        highlightWin = true;
+        statusMsg = `👑 BLACKJACK 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
+        setTimeout(() => playArcadeTone('win'), 90);
+      }
+      saveScore();
+    }
+    paint();
+  }
+
+  function hit() {
+    if (finished || dealerDrawing) return;
+    player.push(deck.pop());
+    freshTarget = 'player';
+    playArcadeTone('card');
+    const pScore = handScore(player);
+    if (pScore > 21) {
+      holeRevealed = true;
+      finished = true;
+      rounds++;
+      chips = Math.max(0, chips - activeBet);
+      saveScore();
+      statusMsg = `💥 Quá 21 điểm (${pScore}) — Quắc bài (-${activeBet} Phỉnh)!`;
+      setTimeout(() => playArcadeTone('lose'), 70);
+      paint();
+    } else if (pScore === 21) {
+      stand();
+    } else {
+      statusMsg = `Bài của bạn: ${pScore} điểm — Rút tiếp hay Dừng?`;
+      paint();
+    }
+  }
+
+  function doubleDown() {
+    if (finished || dealerDrawing || player.length !== 2 || chips < activeBet * 2) return;
+    activeBet *= 2;
+    playArcadeTone('chip');
+    player.push(deck.pop());
+    freshTarget = 'player';
+    setTimeout(() => playArcadeTone('card'), 60);
+    const pScore = handScore(player);
+    if (pScore > 21) {
+      holeRevealed = true;
+      finished = true;
+      rounds++;
+      chips = Math.max(0, chips - activeBet);
+      saveScore();
+      statusMsg = `💥 Nhân đôi (${activeBet}) nhưng quá 21 điểm (${pScore})!`;
+      setTimeout(() => playArcadeTone('lose'), 90);
+      paint();
+    } else {
+      stand();
+    }
+  }
+
+  function settleDealerOutcome() {
+    dealerDrawing = false;
+    finished = true;
+    rounds++;
+    const p = handScore(player), d = handScore(dealer);
+    if (d > 21) {
+      wins++;
+      chips += activeBet;
+      highlightWin = true;
+      statusMsg = `🏆 Nhà cái quắc (${d} điểm) — Bạn thắng +${activeBet} Phỉnh!`;
+      playArcadeTone('win');
+    } else if (p > d) {
+      wins++;
+      chips += activeBet;
+      highlightWin = true;
+      statusMsg = `🏆 Bạn thắng áp đảo (${p} – ${d}) · Nhận +${activeBet} Phỉnh!`;
+      playArcadeTone('win');
+    } else if (p === d) {
+      statusMsg = `🤝 Hòa điểm (${p} – ${d}) · Hoàn lại phỉnh cược!`;
+      playArcadeTone('chip');
+    } else {
+      chips = Math.max(0, chips - activeBet);
+      statusMsg = `⚡ Nhà cái thắng (${d} – ${p}) · Trừ ${activeBet} Phỉnh`;
+      playArcadeTone('lose');
+    }
+    saveScore();
+    paint();
+  }
+
+  function stepDealerDraw() {
+    if (!modal.classList.contains('open')) return;
+    if (handScore(dealer) < 17) {
+      dealer.push(deck.pop());
+      freshTarget = 'dealer';
+      playArcadeTone('card');
+      statusMsg = `Nhà cái rút thêm bài (${handScore(dealer)} điểm)...`;
+      paint();
+      dealerTimer = setTimeout(stepDealerDraw, 320);
+    } else {
+      settleDealerOutcome();
+    }
+  }
+
+  function stand() {
+    if (finished || dealerDrawing) return;
+    holeRevealed = true;
+    freshTarget = 'hole';
+    playArcadeTone('card');
+    if (handScore(dealer) < 17) {
+      dealerDrawing = true;
+      statusMsg = `Nhà cái lật bài (${handScore(dealer)} điểm) — Đang rút tới 17...`;
+      paint();
+      dealerTimer = setTimeout(stepDealerDraw, 320);
+    } else {
+      settleDealerOutcome();
+    }
+  }
+
+  function renderFannedHand(hand, isDealer) {
+    const mid = (hand.length - 1) / 2;
+    return hand.map((c, idx) => {
+      const hidden = isDealer && !holeRevealed && idx === 1;
+      const tilt = ((idx - mid) * 3.2).toFixed(1);
+      const isFresh = freshTarget === 'init' ||
+        (isDealer && freshTarget === 'dealer' && idx === hand.length - 1) ||
+        (isDealer && freshTarget === 'hole' && idx === 1) ||
+        (!isDealer && freshTarget === 'player' && idx === hand.length - 1);
+      return renderRealPlayingCard(c, {
+        hidden,
+        size: 'md',
+        dealIdx: freshTarget === 'init' ? idx : 0,
+        tiltDeg: Number(tilt),
+        extraCls: `fan-card ${isFresh ? 'deal-slide' : ''}`
+      });
+    }).join('');
+  }
+
+  function paint() {
+    const pScore = handScore(player);
+    const dScore = holeRevealed ? handScore(dealer) : `${handScore([dealer[0]])} + ?`;
+    const canDouble = !finished && !dealerDrawing && player.length === 2 && chips >= activeBet * 2;
+
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass">
+        ${renderArcadeTabs('joker21')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">★ SÒNG BÀI MONTE CARLO · BLACKJACK 21</span>
+            <h3>Đấu Bài Xì Dách Hoàng Gia</h3>
+          </div>
+          <div class="rgame-head-right">
+            <span class="jduel-streak">🪙 <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>
+            <button type="button" class="jduel-close" data-jduel-mute aria-label="Âm thanh">${isArcadeMuted() ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-jduel-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <div class="casino-felt-table jduel-table">
+          <div class="felt-arc-motto" aria-hidden="true">BLACKJACK PAYS 3 TO 2 ✦ DEALER STANDS ON ALL 17</div>
+          <div class="jduel-top-row">
+            <div class="jduel-zone">
+              <div class="jduel-label">NHÀ CÁI · TÚ AI <span>Điểm: <b>${dScore}</b></span></div>
+              <div class="jduel-hand fanned">${renderFannedHand(dealer, true)}</div>
+            </div>
+            <div class="jduel-shoe-corner" title="Hộp chia bài (${deck.length} lá)">
+              <div class="card-shoe-stack sm">${renderRealPlayingCard(null, { hidden: true, size: 'sm' })}</div>
+              <small>${deck.length} lá</small>
+            </div>
+          </div>
+
+          <div class="jduel-status ${highlightWin ? 'is-highlight' : ''}">${statusMsg}</div>
+
+          <div class="jduel-zone player-zone">
+            <div class="jduel-label">TAY BÀI CỦA BẠN (CƯỢC ${activeBet}) <span>Điểm: <b>${pScore}</b></span></div>
+            <div class="jduel-hand fanned">${renderFannedHand(player, false)}</div>
+          </div>
+        </div>
+
+        ${finished ? `
+          <div class="hilo-bets" role="group" aria-label="Chọn phỉnh ván tới">
+            ${[[10, 'blue'], [25, 'green'], [50, 'red'], [100, 'gold']].filter(([v]) => chips <= 0 || v <= chips || v === 10).map(([v, col]) =>
+              `<button type="button" class="casino-chip ${col} ${bet === v ? 'active' : ''}" data-jduel-bet="${v}"><span>${chips > 0 ? Math.min(chips, v) : v}</span></button>`
+            ).join('')}
+          </div>
+        ` : ''}
+
+        <div class="jduel-actions">
+          ${!finished ? `
+            <button type="button" class="btn main" data-jduel-hit ${dealerDrawing ? 'disabled' : ''}>♠ Rút Bài</button>
+            <button type="button" class="btn" data-jduel-stand ${dealerDrawing ? 'disabled' : ''}>✋ Dừng</button>
+            ${canDouble ? `<button type="button" class="btn jduel-double-btn" data-jduel-double>⚡ Nhân Đôi (${activeBet * 2})</button>` : ''}
+          ` : `
+            <button type="button" class="btn main" data-jduel-new>${chips <= 0 ? '↻ Cấp Lại 200 Phỉnh · Chia Bài' : `↻ Chia Ván Mới (Cược ${Math.min(chips, bet)})`}</button>
+          `}
+        </div>
+      </div>
+    `;
+    freshTarget = '';
+  }
+
+  modal.onclick = e => {
+    const sw = e.target.closest('[data-rgame-switch]');
+    if (sw && sw.dataset.rgameSwitch !== 'joker21') {
+      if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+      modal.classList.remove('open');
+      playArcadeTone('card');
+      openRoyalGameModal(sw.dataset.rgameSwitch, openJokerDuelModal);
+      return;
+    }
+    const muteBtn = e.target.closest('[data-jduel-mute]');
+    if (muteBtn) {
+      muteBtn.textContent = toggleArcadeMute() ? '🔇' : '🔊';
+      return;
+    }
+    const betBtn = e.target.closest('[data-jduel-bet]');
+    if (betBtn) {
+      bet = Number(betBtn.dataset.jduelBet) || 25;
+      playArcadeTone('chip');
+      paint();
+      return;
+    }
+    if (e.target === modal || e.target.closest('[data-jduel-close]')) {
+      if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+      modal.classList.remove('open');
+      return;
+    }
+    if (e.target.closest('[data-jduel-hit]')) hit();
+    if (e.target.closest('[data-jduel-stand]')) stand();
+    if (e.target.closest('[data-jduel-double]')) doubleDown();
+    if (e.target.closest('[data-jduel-new]')) startRound();
+  };
+
+  modal.classList.add('open');
+  deck = createDeck();
+  startRound();
+}
+
+initRoyalDeck();

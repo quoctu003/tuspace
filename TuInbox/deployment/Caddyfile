@@ -1,0 +1,22 @@
+{
+    email {$ACME_EMAIL}
+    servers {
+        timeouts {
+            read_body 30s
+            read_header 15s
+            write 60s
+            idle 120s
+        }
+    }
+}
+
+{$DOMAIN} {
+    encode zstd gzip
+    header -Server
+    request_body {
+        max_size 12MB
+    }
+    reverse_proxy app:8080 {
+        flush_interval -1
+    }
+}

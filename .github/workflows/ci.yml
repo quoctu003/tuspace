@@ -1,0 +1,70 @@
+name: Tu Space verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Publish current application
+        run: dotnet publish TuInbox/server -c Release -o TuInbox/outputs/publish
+      - name: Install DOM test dependency
+        run: mkdir -p TuInbox/tests/.qa/dom && npm install --prefix TuInbox/tests/.qa/dom --no-save happy-dom@21.0.4
+      - name: Verify assets and interface logic
+        run: |
+          python TuInbox/tests/scan_public.py
+          node TuInbox/tests/render_test.mjs
+          node TuInbox/tests/extension_test.mjs
+          node TuInbox/tests/dom_test.mjs
+          node TuInbox/tests/auth_ui_test.mjs
+          node TuInbox/tests/public_test.mjs
+          node TuInbox/tests/runtime_failure_test.mjs
+          node TuInbox/tests/motion_test.mjs
+          node TuInbox/tests/motion_startup_test.mjs
+      - name: Verify social authorization and history contracts
+        run: dotnet run --project TuInbox/tests/SocialContract -c Release
+      - name: Verify published API and permissions
+        env:
+          TUSPACE_TEST_ASSEMBLY: ${{ github.workspace }}/TuInbox/outputs/publish/TuInbox.dll
+        run: |
+          python TuInbox/tests/integration_test.py
+          python TuInbox/tests/owner_test.py
+          python TuInbox/tests/production_test.py
+          python TuInbox/tests/website_chat_test.py
+          python TuInbox/tests/social_api_test.py
+  windows-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Package single Windows release
+        shell: powershell
+        run: ./TuInbox/XUAT_BAN.ps1
+      - name: Verify extracted package and solution profile
+        run: |
+          python TuInbox/tests/release_test.py
+          python TuInbox/tests/solution_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TuSpace-Windows-x64
+          path: TuInbox/outputs/TuSpace.zip

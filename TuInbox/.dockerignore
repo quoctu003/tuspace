@@ -1,0 +1,16 @@
+**/bin
+**/obj
+**/App_Data
+**/.qa
+**/.git
+**/.openai
+**/.sites-checkout
+**/node_modules
+outputs
+*.tar.gz
+**/.env
+**/.env.*
+!**/.env.example
+tests
+docs
+scripts-*

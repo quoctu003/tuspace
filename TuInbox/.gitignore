@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/App_Data/
+**/.qa/
+**/node_modules/
+**/.sites-runtime/
+**/.sites-checkout/
+*.tar.gz
+*.user
+*.log
+outputs/
+.env
+**/.env
+backups/
+**/appsettings.Local.json

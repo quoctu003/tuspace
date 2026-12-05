@@ -1,0 +1,25 @@
+# Render.com 1-Click Production Blueprint (HTTPS + Persistent Disk + Auto-Healing Healthcheck)
+services:
+  - type: web
+    name: tuspace
+    runtime: docker
+    dockerfilePath: ./TuInbox/Dockerfile
+    dockerContext: ./TuInbox
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    disk:
+      name: tuspace-data
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Storage__Path
+        value: /data
+      - key: Storage__MaxShopBytes
+        value: "209715200"
+      - key: ForwardedHeaders__TrustPrivateNetworks
+        value: "true"
+      - key: AllowedHosts
+        value: "*"

@@ -1,0 +1,44 @@
+TU SPACE - WINDOWS x64
+
+DEVELOPMENT ENTRY POINT: TuSpace.sln in the source repository.
+Open that solution in Visual Studio and press F5 or Ctrl+F5.
+VS Code with C# Dev Kit loads the same solution and TuSpace launch profile.
+The homepage opens at http://localhost:5188.
+
+This ZIP is compiled server output for deployment, not a second project.
+Extract the entire ZIP to a permanent hosting folder.
+
+This release includes .NET / ASP.NET Core 10.0.15. No SDK is required.
+Frontend, API, database and message workers run in the same application.
+Only one application may use the same data directory at a time.
+
+PRIVATE DATA
+This ZIP contains no accounts, passwords, API credentials or database.
+To preserve an existing owner account and Gemini configuration, stop the
+old application and transfer its complete App_Data directory privately,
+including the keys folder, beside TuInbox.exe before starting this release.
+Use deployment/Export-LocalData.ps1 from the source repository to export.
+Keep App_Data when updating application files.
+
+For a clean installation, open a terminal in this folder and run:
+  .\TuInbox.exe --provision-owner
+Enter the owner's username, display name and password when prompted.
+There is no default password. Other users register through the website.
+
+PUBLIC DOMAIN
+For public hosting, use Production, HTTPS and a persistent private data
+directory. Configure PublicOrigin, AllowedHosts and a trusted reverse proxy.
+IIS requires the ASP.NET Core hosting module. For Linux, build the same
+source repository with its Dockerfile and compose.yaml; do not run this
+Windows binary on Linux. See deployment/README.md in the source repository.
+
+SOCIAL ACCOUNTS
+Use Channels to grant access or configure the supported platform account.
+Official platform permissions and an HTTPS webhook are required for real
+social messages. Ordinary personal account inboxes are not universally
+accessible through these APIs. Test receive and reply on each linked channel.
+
+PUBLISH FROM THE SOLUTION
+In Visual Studio, right-click the TuSpace project, select Publish,
+then select the Windows folder profile. The source repository also has
+TuInbox/XUAT_BAN.ps1 for CI packaging of the same project.

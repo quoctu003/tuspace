@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TuSpace",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/TuInbox/server/TuInbox.csproj"
+    }
+  ]
+}

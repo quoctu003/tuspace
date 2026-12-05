@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b1e">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Tú Space — Không gian sáng tạo 3D, Hồ sơ CV và hệ sinh thái làm việc cá nhân của Đỗ Quốc Tú.">
+  <title>Đỗ Quốc Tú | Tú Space</title>
+  <link rel="icon" href="icon.svg?v=3d34" type="image/svg+xml">
+  <link rel="preload" href="be-vietnam-pro-extrabold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="be-vietnam-pro-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="portfolio-fonts.css?v=3d34">
+  <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="portfolio-layout.css?v=3d34">
+  <link rel="stylesheet" href="portfolio-3d.css?v=3d34">
+  <link rel="stylesheet" href="site-appearance.css?v=3d34">
+  <script type="module" src="portfolio.js?v=3d34"></script>
+</head>
+<body>
+  <a class="skip-link" href="#hero">Đến nội dung chính</a>
+  <div id="loader" hidden><div>Đang tải không gian<i><b id="lb"></b></i></div></div>
+  <div id="bar"></div>
+  <div id="cur"></div>
+  <div id="ring"></div>
+  <div id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <canvas id="magic" aria-hidden="true"></canvas>
+  <div id="game-bg" aria-hidden="true">
+    <div id="game-world">
+      <div class="portal"><b></b><b></b><b></b><b></b></div>
+    </div>
+  </div>
+
+  <nav aria-label="Điều hướng chính">
+    <a class="logo" href="#hero"><img class="logo-mark" src="icon.svg" alt="" width="34" height="34"><span class="logo-text" data-site-name>Tú Space</span></a>
+    <ul>
+      <li><a href="#hero" data-i18n="navHome">Trang chủ</a></li>
+      <li><a href="#gioi-thieu" data-i18n="navAbout">Giới thiệu</a></li>
+      <li><a href="#ky-nang" data-i18n="navSkills">Kỹ năng</a></li>
+      <li><a href="#du-an" data-i18n="navProjects">Dự án</a></li>
+      <li><a href="#hanh-trinh" data-i18n="navJourney">Hành trình</a></li>
+      <li><a href="#lien-he" data-i18n="navContact">Mạng xã hội</a></li>
+    </ul>
+    <div class="nav-auth">
+      <button type="button" class="lang-switch" id="lang-toggle" aria-label="Chuyển ngôn ngữ Việt / Anh"><span class="on" data-lang="vi">VI</span><span data-lang="en">EN</span></button>
+      <a class="btn nav-cv" href="cv.html" data-i18n="navResume">CV</a>
+      <a class="btn main" href="app.html?auth=login" data-login-link data-i18n="navLogin">Đăng nhập</a>
+      <a class="btn" data-registration-link href="app.html?auth=register" data-i18n="navRegister">Đăng ký</a>
+      <button type="button" class="btn nav-logout" data-logout-btn hidden data-i18n="navLogout">Đăng xuất</button>
+    </div>
+  </nav>
+
+  <main>
+    <header id="hero">
+      <div class="hero-in">
+        <div class="hero-identity-bar">
+          <a class="hero-avatar-orb" href="#gioi-thieu" data-hero-avatar-wrap hidden aria-label="Xem hồ sơ cá nhân"><span class="hero-avatar-ring" aria-hidden="true"></span><span class="hero-avatar-frame"><img data-profile-photo-hero alt="Ảnh đại diện Đỗ Quốc Tú"></span><i class="hero-online-dot" aria-hidden="true"></i></a>
+          <p class="hi" data-i18n="heroHi">Xin chào, mình là</p>
+        </div>
+        <h1 data-profile-name>Đỗ Quốc Tú</h1>
+        <p class="role"><b id="typed" data-profile-headline>Full-Stack Software, AI &amp; Web3 Developer</b></p>
+        <p class="lead" data-profile-bio>Mình theo đuổi triết lý xây dựng những sản phẩm công nghệ có chiều sâu kỹ thuật và ứng dụng thực tiễn cao — từ mô hình Deep Learning 3D phân tích ảnh y khoa MRI, hợp đồng thông minh phi tập trung trên Blockchain cho đến nền tảng làm việc đa kênh tích hợp AI thế hệ mới.</p>
+        <div class="btns">
+          <a class="btn main" href="#du-an" data-i18n="heroBtnProjects">Khám phá dự án</a>
+          <a class="btn" href="app.html?auth=login" data-workspace-cta data-i18n="heroBtnWorkspace">Đăng nhập không gian</a>
+          <a class="btn" href="#lien-he" data-i18n="heroBtnSocial">Kết nối mạng xã hội</a>
+          <a class="btn" href="cv.html" data-i18n="heroBtnCv">CV ↗</a>
+        </div>
+        <p id="profile-status" class="portfolio-error" hidden role="status"></p>
+      </div>
+      <a class="hero-scroll-cue" href="#gioi-thieu" aria-label="Cuộn xuống khám phá"><span aria-hidden="true"><i></i></span></a>
+    </header>
+
+    <div class="marq" aria-hidden="true">
+      <div id="mq"><span>TÚ SPACE</span><span>FULL-STACK .NET 10</span><span>DEEP LEARNING 3D</span><span>WEB3 &amp; AI</span><span>PERSONAL OS</span><span>TÚ SPACE</span><span>FULL-STACK .NET 10</span><span>DEEP LEARNING 3D</span><span>WEB3 &amp; AI</span><span>PERSONAL OS</span></div>
+    </div>
+
+    <section id="bo-bai" aria-label="Bộ bài 3D & Xúc xắc">
+      <div id="royal-deck-stage">
+        <div class="rdeck-hand">
+          <div class="rdeck-card" tabindex="0" role="button" aria-label="Lá Át Bích bí ẩn">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>A<small>♠</small></span><em class="rdeck-tag-pill">ACE</em></div>
+                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.8 6.4 3.8 10.2 3.8 14.4c0 2.7 2.1 4.6 4.5 4.6 1.4 0 2.5-.6 3.2-1.7-.2 1.9-.9 3.5-2.3 4.9h5.6c-1.4-1.4-2.1-3-2.3-4.9.7 1.1 1.8 1.7 3.2 1.7 2.4 0 4.5-1.9 4.5-4.6C20.2 10.2 15.2 6.4 12 2z"/></svg></div>
+                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">A<small>♠</small></span></div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">A♠ · ACE</span>
+                <div class="rdeck-back-crest" aria-hidden="true"><span data-ace-crest-sym>♠</span><img class="rdeck-avatar-img" data-profile-photo-card hidden alt=""></div>
+                <h3 data-i18n="cardAceBack">Ẩn Số I</h3>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="caro" data-i18n="cardAceBtn">♠ Mở Bí Ẩn</button></div>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="rdeck-card" tabindex="0" role="button" aria-label="Lá Già Bích bí ẩn">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>K<small>♠</small></span><em class="rdeck-tag-pill">KING</em></div>
+                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v2H3v-2zm0-2L5.5 7l4.5 4 2-6 2 6 4.5-4L21 16H3z"/></svg></div>
+                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">K<small>♠</small></span></div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">K♠ · KING</span>
+                <div class="rdeck-back-crest" aria-hidden="true">♚</div>
+                <h3 data-i18n="cardKingBack">Ẩn Số II</h3>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="mines" data-i18n="cardKingBtn">♚ Mở Bí Ẩn</button></div>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="rdeck-card crimson" tabindex="0" role="button" aria-label="Lá Đầm Cơ bí ẩn">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>Q<small>♥</small></span><em class="rdeck-tag-pill">QUEEN</em></div>
+                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.4C10.1 19.7 3.4 14.2 3.4 8.5 3.4 5.3 5.9 2.9 9 2.9c1.8 0 3.2.9 3 2.2.2-1.3 1.2-2.2 3-2.2 3.1 0 5.6 2.4 5.6 5.6 0 5.7-6.7 11.2-8.6 12.9z"/></svg></div>
+                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">Q<small>♥</small></span></div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">Q♥ · QUEEN</span>
+                <div class="rdeck-back-crest" aria-hidden="true">♥</div>
+                <h3 data-i18n="cardQueenBack">Ẩn Số III</h3>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="memory" data-i18n="cardQueenBtn">♥ Mở Bí Ẩn</button></div>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="rdeck-card crimson" tabindex="0" role="button" aria-label="Lá Bồi Rô bí ẩn">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>J<small>♦</small></span><em class="rdeck-tag-pill">JACK</em></div>
+                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c2.2 4.3 5.3 7.7 8.6 10-3.3 2.3-6.4 5.7-8.6 10-2.2-4.3-5.3-7.7-8.6-10C6.7 9.7 9.8 6.3 12 2z"/></svg></div>
+                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">J<small>♦</small></span></div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">J♦ · JACK</span>
+                <div class="rdeck-back-crest" aria-hidden="true">♦</div>
+                <h3 data-i18n="cardJackBack">Ẩn Số IV</h3>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="hilo" data-i18n="cardJackBtn">♦ Mở Bí Ẩn</button></div>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="rdeck-card joker" tabindex="0" role="button" aria-label="Lá Joker bí ẩn">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>★<small>✦</small></span><em class="rdeck-tag-pill">JOKER</em></div>
+                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 18.5h18V21H3v-2.5zm-.4-1.7L5.2 7.4l4.8 4L12 3.2l2 8.2 4.8-4 2.6 9.4H2.6zM5 4.8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm14 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 .8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg></div>
+                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">★<small>✦</small></span></div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">★ · JOKER</span>
+                <div class="rdeck-back-crest" aria-hidden="true">★</div>
+                <h3 data-i18n="cardJokerBack">Ẩn Số V</h3>
+                <div class="rdeck-back-btns">
+                  <button type="button" class="rdeck-cta" data-open-joker-game="1" data-i18n="cardJokerBtn">★ Mở Bí Ẩn</button>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="destiny-solo">
+          <button type="button" class="destiny-arena" data-roll-destiny="1" aria-label="Tung xúc xắc 3D">
+            <i class="destiny-floor-shadow" id="destiny-shadow" aria-hidden="true"></i>
+            <i class="destiny-shockwave" id="destiny-shockwave" aria-hidden="true"></i>
+            <div class="destiny-toss-rig" id="destiny-toss-rig">
+              <div class="destiny-float">
+                <div class="destiny-cube" id="destiny-cube">
+                  <i class="dc-core c1"></i><i class="dc-core c2"></i><i class="dc-core c3"></i>
+                  <div class="dc-face f1"><i class="dc-pip" style="grid-area:2/2"></i></div>
+                  <div class="dc-face f2"><i class="dc-pip" style="grid-area:1/1"></i><i class="dc-pip" style="grid-area:3/3"></i></div>
+                  <div class="dc-face f3"><i class="dc-pip" style="grid-area:1/1"></i><i class="dc-pip" style="grid-area:2/2"></i><i class="dc-pip" style="grid-area:3/3"></i></div>
+                  <div class="dc-face f4"><i class="dc-pip" style="grid-area:1/1"></i><i class="dc-pip" style="grid-area:1/3"></i><i class="dc-pip" style="grid-area:3/1"></i><i class="dc-pip" style="grid-area:3/3"></i></div>
+                  <div class="dc-face f5"><i class="dc-pip" style="grid-area:1/1"></i><i class="dc-pip" style="grid-area:1/3"></i><i class="dc-pip" style="grid-area:2/2"></i><i class="dc-pip" style="grid-area:3/1"></i><i class="dc-pip" style="grid-area:3/3"></i></div>
+                  <div class="dc-face f6"><i class="dc-pip" style="grid-area:1/1"></i><i class="dc-pip" style="grid-area:1/3"></i><i class="dc-pip" style="grid-area:2/1"></i><i class="dc-pip" style="grid-area:2/3"></i><i class="dc-pip" style="grid-area:3/1"></i><i class="dc-pip" style="grid-area:3/3"></i></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gioi-thieu" class="rv">
+      <span class="sec-kicker" data-i18n="aboutKicker">01 · HỒ SƠ CÁ NHÂN</span>
+      <h2 data-i18n="aboutTitle">Giới thiệu & Định hướng</h2>
+      <p class="sub" data-i18n="aboutSub">Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.</p>
+      <div class="about">
+        <div>
+          <p class="profile-prose" data-profile-bio-all></p>
+          <div class="value-pillars">
+            <div class="glass pillar-card"><b data-i18n="val1Title">Tư duy Sản phẩm Thực tế</b><span data-i18n="val1Desc">Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.</span></div>
+            <div class="glass pillar-card"><b data-i18n="val2Title">Thẩm mỹ 3D & Tốc độ</b><span data-i18n="val2Desc">Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.</span></div>
+          </div>
+          <div class="stats">
+            <div class="glass"><b data-project-count>6</b><span data-i18n="statProjects">Dự án tiêu biểu</span></div>
+            <div class="glass"><b data-skill-count>28</b><span data-i18n="statSkills">Kỹ năng &amp; công nghệ</span></div>
+            <div class="glass"><b data-milestone-count>4</b><span data-i18n="statMilestones">Dấu mốc hành trình</span></div>
+          </div>
+        </div>
+        <div class="facts glass holo-id-card">
+          <header class="id-card-header"><span class="id-chip"><i aria-hidden="true"></i>TÚ SPACE · CREATOR</span><img class="id-brand-mini" src="icon.svg" alt="" width="24" height="24"></header>
+          <figure class="id-portrait-stage">
+            <i class="id-orbit o1" aria-hidden="true"></i>
+            <i class="id-orbit o2" aria-hidden="true"></i>
+            <span class="id-portrait-frame"><span class="id-monogram" data-profile-initials>QT</span><img class="profile-photo" data-profile-photo hidden alt="Ảnh đại diện chủ website"><i class="id-portrait-lens" aria-hidden="true"></i></span>
+            <figcaption class="id-verified-pill"><i aria-hidden="true"></i><strong data-profile-name-all>Đỗ Quốc Tú</strong></figcaption>
+          </figure>
+          <div><span data-i18n="factName">Họ tên</span><span data-profile-name-all>Đỗ Quốc Tú</span></div>
+          <div data-fact="headline"><span data-i18n="factHeadline">Định hướng</span><span data-fact-value="headline"></span></div>
+          <div data-fact="location" hidden><span data-i18n="factLocation">Địa điểm</span><span data-fact-value="location"></span></div>
+          <div data-fact="languages" hidden><span data-i18n="factLang">Ngôn ngữ</span><span data-fact-value="languages"></span></div>
+          <div><span data-i18n="factStatus">Trạng thái</span><span class="status-open" data-i18n="factStatusVal">Sẵn sàng kết nối & hợp tác</span></div>
+          <div class="facts-cta"><a class="btn id-cv-pill" href="cv.html" data-i18n="btnFullCv">CV ↗</a></div>
+          <div class="social-links">
+            <a data-profile-email hidden>Email</a>
+            <a data-profile-github hidden target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a data-profile-linkedin hidden target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ky-nang" class="rv" hidden>
+      <span class="sec-kicker" data-i18n="skillsKicker">02 · NĂNG LỰC CỐT LÕI</span>
+      <h2 data-i18n="skillsTitle">Kỹ năng & Công nghệ</h2>
+      <p class="sub" data-i18n="skillsSub">Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.</p>
+      <div class="skills bento-skills" id="skills"></div>
+    </section>
+
+    <section id="du-an" class="rv">
+      <div class="sec-head-row">
+        <div>
+          <span class="sec-kicker" data-i18n="projectsKicker">03 · SẢN PHẨM TIÊU BIỂU</span>
+          <h2 data-i18n="projectsTitle">Dự án nổi bật</h2>
+          <p class="sub" data-i18n="projectsSub">Di chuột hoặc chạm vào từng dải dự án để mở rộng không gian xem trước trực tiếp.</p>
+        </div>
+        <div class="sec-actions-wrap">
+          <a class="github-showcase-pill" data-profile-github-showcase hidden target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span data-github-handle>github.com/quoctu003 ↗</span></a>
+          <div class="filters" id="filters"></div>
+        </div>
+      </div>
+      <div class="projects projects-accordion" id="projects"></div>
+      <div class="project-prose glass" data-profile-project-notes hidden></div>
+    </section>
+
+    <section id="hanh-trinh" class="rv" hidden>
+      <span class="sec-kicker" data-i18n="journeyKicker">04 · HÀNH TRÌNH & KINH NGHIỆM</span>
+      <h2 data-i18n="journeyTitle">Dấu ấn phát triển</h2>
+      <p class="sub" data-i18n="journeySub">Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.</p>
+      <div class="timeline" id="timeline"></div>
+      <article class="education-block glass" data-profile-section="education" hidden><h3 data-i18n="eduTitle">Học vấn</h3><p data-profile-value="education"></p></article>
+      <article class="education-block glass" data-profile-section="experience" hidden><h3 data-i18n="expTitle">Kinh nghiệm</h3><p data-profile-value="experience"></p></article>
+    </section>
+
+    <section id="khong-gian" class="rv">
+      <span class="sec-kicker" data-i18n="wsKicker">05 · KHÔNG GIAN CÁ NHÂN</span>
+      <h2 data-i18n="wsTitle">Tiện ích &amp; Không gian làm việc</h2>
+      <p class="sub" data-i18n="wsSub">Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.</p>
+      <div class="workspace-links">
+        <a class="glass" href="app.html#ailab"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><h3 data-i18n="wsAiLabTitle">AI Lab</h3><p data-i18n="wsAiLabDesc">Tạo Flashcard 3D, phản biện 4 góc nhìn, luyện phỏng vấn &amp; soát code.</p></a>
+        <a class="glass" href="app.html#brain"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.5 7L6.5 15.8M13.5 7l4 8.8M7.5 18h9"/></svg></span><h3 data-i18n="wsBrainTitle">Bộ não số</h3><p data-i18n="wsBrainDesc">Liên kết ghi chú thành sơ đồ trực quan và tổng hợp ý chính.</p></a>
+        <a class="glass" href="app.html#lifeos"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span><h3 data-i18n="wsLifeOsTitle">Life OS</h3><p data-i18n="wsLifeOsDesc">Theo dõi cột mốc phát triển, cấp độ RPG và dự phóng tài chính.</p></a>
+        <a class="glass" href="app.html#brain"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></span><h3 data-i18n="wsVaultTitle">Két mật AES-256</h3><p data-i18n="wsVaultDesc">Mã hóa đầu-cuối nhật ký và thông tin nhạy cảm bằng mật khẩu riêng.</p></a>
+        <a class="glass" href="app.html#lounge"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg></span><h3 data-i18n="wsLoungeTitle">Phòng chat</h3><p data-i18n="wsLoungeDesc">Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.</p></a>
+        <a class="glass" href="app.html#drop"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 19h2"/></svg></span><h3 data-i18n="wsDropTitle">Tú Drop</h3><p data-i18n="wsDropDesc">Chuyển ảnh gốc, tệp và văn bản giữa các thiết bị qua PIN 6 số.</p></a>
+        <a class="glass" href="app.html#studio"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg></span><h3 data-i18n="wsStudioTitle">Bảng trắng &amp; Code</h3><p data-i18n="wsStudioDesc">Vẽ sơ đồ xuất ảnh PNG và thử giao diện HTML/CSS trực tiếp.</p></a>
+        <a class="glass" href="app.html#connect"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 4.5-5"/></svg></span><h3 data-i18n="wsConnectTitle">Lịch hẹn &amp; Lưu bút</h3><p data-i18n="wsConnectDesc">Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.</p></a>
+        <a class="glass" href="app.html#tools"><span class="ws-gate-pill" data-ws-gate data-i18n="wsGateLocked">🔒 Đăng nhập</span><span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span><h3 data-i18n="wsToolsTitle">Công cụ nhanh</h3><p data-i18n="wsToolsDesc">Chia tiền nhóm, tính GPA, nén ảnh, tạo QR, Regex &amp; nhạc tập trung.</p></a>
+      </div>
+    </section>
+
+    <section id="lien-he" class="rv social-dock-section" aria-label="Liên kết mạng xã hội">
+      <div class="social-logo-dock">
+        <a class="social-logo-btn tiktok" data-profile-tiktok href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3 0 .59.05.86.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.86 4.48 6.28 6.28 0 0 0 1.86-4.48V8.74a8.18 8.18 0 0 0 4.77 1.52V6.81a4.85 4.85 0 0 1-.9-.12z"/></svg></a>
+        <a class="social-logo-btn instagram" data-profile-instagram href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+        <a class="social-logo-btn facebook" data-profile-facebook href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg></a>
+        <a class="social-logo-btn github" data-profile-github-btn hidden target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+        <a class="social-logo-btn linkedin" data-profile-linkedin-btn hidden target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></a>
+        <a class="social-logo-btn email" data-profile-email-btn hidden aria-label="Email" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span class="footer-brand"><img src="icon.svg" alt="" width="24" height="24"><span>© <span data-current-year>2026</span> <strong data-profile-name-all>Đỗ Quốc Tú</strong> · <span data-site-name>Tú Space</span></span></span>
+      <div class="footer-links">
+        <a href="#hero" data-i18n="footerTop">↑ Lên đầu trang</a>
+        <a href="cv.html" data-i18n="footerCv">CV</a>
+        <a href="app.html" data-i18n="footerWs">Không gian làm việc</a>
+      </div>
+    </div>
+  </footer>
+
+  <a id="back-top" href="#hero" aria-label="Lên đầu trang" title="Lên đầu trang">↑</a>
+
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="box glass" tabindex="-1">
+      <button class="modal-close" id="mc" type="button" aria-label="Đóng chi tiết">×</button>
+      <h3 id="mt"></h3>
+      <p id="md"></p>
+      <div class="tags" id="mg"></div>
+      <div class="btns" style="margin-top:24px">
+        <a class="btn main" id="project-open" hidden target="_blank" rel="noopener noreferrer" data-i18n="modalOpen">Mở dự án</a>
+        <a class="btn" id="project-source" hidden target="_blank" rel="noopener noreferrer" data-i18n="modalSource">Mã nguồn</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

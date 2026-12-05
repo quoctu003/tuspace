@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 3,
+  "site": "Tú Space",
+  "scope": "Hướng dẫn toàn diện Hệ sinh thái Vũ trụ 3D & Personal OS của Đỗ Quốc Tú. Không chứa dữ liệu bán hàng hoặc danh mục sản phẩm.",
+  "articles": [
+    {
+      "id": "intro",
+      "title": "Tú Space & Personal OS là gì?",
+      "keywords": [
+        "tú space",
+        "personal os",
+        "giới thiệu",
+        "trang web",
+        "chức năng"
+      ],
+      "questions": [
+        "Tú Space có những chức năng gì?",
+        "Website này là gì?",
+        "Personal OS gồm những gì?"
+      ],
+      "content": "Tú Space là vũ trụ số 3D và Hệ điều hành cá nhân (Personal OS) của Đỗ Quốc Tú: ngoài trang chủ Bộ bài Hoàng gia 3D, Xúc xắc Định mệnh & Hồ sơ CV, sau khi đăng nhập bạn có trọn bộ AI Center (Hội đồng 4 AI, Phỏng vấn IT, Lập lịch ngày, Flashcard 3D), Bộ Não Số Digital Brain, Két mật mã AES-256-GCM, Life OS (Life Git, Real Life RPG, Viên nang thời gian, Mô phỏng tương lai 10 năm), Phòng Chat Lounge, Tú Drop QR 6 số, Bảng trắng & Đa công cụ.",
+      "url": "#overview"
+    },
+    {
+      "id": "account",
+      "title": "Đăng ký và đăng nhập",
+      "keywords": [
+        "đăng ký",
+        "đăng nhập",
+        "tài khoản",
+        "mật khẩu",
+        "khôi phục"
+      ],
+      "questions": [
+        "Tạo tài khoản thế nào?",
+        "Mật khẩu cần bao nhiêu ký tự?"
+      ],
+      "content": "Bấm Đăng ký trên trang chủ, nhập họ tên, email, mật khẩu ít nhất 12 ký tự và tên không gian cá nhân. Mỗi tài khoản có không gian dữ liệu độc lập, riêng tư tuyệt đối. Bạn có thể tạo bộ 8 mã khôi phục dự phòng trong Cài đặt. Tài khoản Admin chủ website đăng nhập bằng định danh đã cấp.",
+      "url": "#settings"
+    },
+    {
+      "id": "owner",
+      "title": "Ai được sửa website, CV và bốn mùa 3D?",
+      "keywords": [
+        "chủ website",
+        "chỉnh sửa cv",
+        "sửa trang chủ",
+        "hồ sơ công khai",
+        "bốn mùa",
+        "mùa xuân",
+        "quản trị"
+      ],
+      "questions": [
+        "Ai có thể chỉnh sửa CV?",
+        "Tôi muốn sửa thông tin trang chủ",
+        "Chỉnh bốn mùa trang chủ ở đâu?"
+      ],
+      "content": "Trang chủ 3D và CV công khai hoàn toàn sạch gọn, không hiển thị bất kỳ nút chỉnh sửa nào cho khách xem. Chỉ tài khoản Admin chủ website sau khi đăng nhập mới có mục Quản trị hệ thống (để đổi bốn mùa Xuân, Hạ, Thu, Đông, chỉnh ảnh đại diện 3D, liên kết logo TikTok, Instagram, Facebook cuối trang chủ và quản lý tài khoản) cùng mục Trang cá nhân & CV (để chỉnh thẻ dự án mở rộng ngang, lưới Bento kỹ năng và các mốc hành trình).",
+      "url": "#profile"
+    },
+    {
+      "id": "ailab",
+      "title": "AI Center: Hội đồng 4 AI, Phỏng vấn IT & Flashcard 3D",
+      "keywords": [
+        "hội đồng ai",
+        "ai council",
+        "phỏng vấn",
+        "flashcard",
+        "quiz",
+        "code review",
+        "daily planner",
+        "ai lab"
+      ],
+      "questions": [
+        "Hội đồng AI hoạt động thế nào?",
+        "Tạo Flashcard 3D và Quiz ra sao?",
+        "Phỏng vấn giả lập AI ở đâu?"
+      ],
+      "content": "Mở mục AI Center (#ailab) để sử dụng: (1) Hội đồng 4 chuyên gia AI cùng phản biện một bài toán và đưa phán quyết tổng hợp; (2) Phòng Phỏng vấn IT giả lập chấm điểm trên thang 100 kèm đáp án mẫu Senior; (3) AI Daily Planner tự chia khung giờ làm việc sâu; (4) Tự sinh bộ thẻ Flashcard lật 3D & đề Quiz trắc nghiệm từ tài liệu; (5) AI Code Reviewer phân tích Big-O.",
+      "url": "#ailab"
+    },
+    {
+      "id": "brain-vault",
+      "title": "Bộ Não Số Digital Brain & Két Mật Mã AES-256",
+      "keywords": [
+        "bộ não số",
+        "digital brain",
+        "két sắt",
+        "secret vault",
+        "mã hóa",
+        "aes-256",
+        "nhật ký mật",
+        "tự động hóa",
+        "báo cáo tuần"
+      ],
+      "questions": [
+        "Secret Vault mã hóa như thế nào?",
+        "Bộ Não Số liên kết ghi chú ra sao?"
+      ],
+      "content": "Tại mục Bộ Não Số & Két AES-256 (#brain): Đồ thị nơ-ron tương tác tự động nối các Ghi chú, Liên kết, Bộ thẻ AI và Life Git có cùng chủ đề kèm AI phân tích mối liên hệ chéo. Tab Secret Vault mã hóa nhật ký và khóa quan trọng trực tiếp trên trình duyệt bằng PBKDF2 120.000 vòng + AES-256-GCM (máy chủ chỉ giữ bản mã, không bao giờ biết mật khẩu két). Kèm trình Tổng hợp Báo cáo Tuần tự động 1 chạm.",
+      "url": "#brain"
+    },
+    {
+      "id": "lifeos",
+      "title": "Life OS: Life Git, Real Life RPG, Time Capsule & Mô phỏng 10 năm",
+      "keywords": [
+        "life os",
+        "life git",
+        "rpg",
+        "xp",
+        "cấp độ",
+        "future simulator",
+        "lãi kép",
+        "time capsule",
+        "viên nang thời gian",
+        "life analytics"
+      ],
+      "questions": [
+        "Làm sao tăng cấp Real Life RPG?",
+        "Life Git và Viên nang thời gian dùng thế nào?"
+      ],
+      "content": "Mở Life OS (#lifeos) để biến phát triển bản thân thành hành trình thực tế: hoàn thành công việc (+40 XP), duy trì thói quen (+25 XP) và Commit phiên bản bản thân ở Life Git (+80 XP) để thăng cấp Real Life RPG và lấp đầy biểu đồ đóng góp 56 ngày. Bạn cũng có thể mô phỏng lãi kép tài sản & giờ tinh thông 1–10 năm (Future Simulator), niêm phong thư gửi tương lai (Time Capsule) và xem tương quan Giấc ngủ ↔ Năng suất.",
+      "url": "#lifeos"
+    },
+    {
+      "id": "lounge",
+      "title": "Phòng Chat Lounge & Tin nhắn khách từ Trang chủ",
+      "keywords": [
+        "phòng chat",
+        "lounge",
+        "tin nhắn",
+        "nhắn riêng",
+        "liên hệ",
+        "trang chủ",
+        "phản hồi"
+      ],
+      "questions": [
+        "Tin liên hệ trang chủ đi đâu?",
+        "Nhắn tin với bạn bè trên Tú Space thế nào?"
+      ],
+      "content": "Mục Phòng Chat & Tin nhắn (#lounge) hỗ trợ trò chuyện thời gian thực qua SSE tại 4 kênh cộng đồng, nhắn riêng 1-1 bảo mật giữa các thành viên đang trực tuyến, thả biểu cảm và đính kèm khối code. Khi khách ghé thăm Trang chủ gửi lời nhắn từ nút nổi góc trái, tin nhắn sẽ xuất hiện ngay trong mục Khách từ Trang chủ của Admin để phản hồi hai chiều trực tiếp.",
+      "url": "#lounge"
+    },
+    {
+      "id": "drop-studio",
+      "title": "Tú Drop QR 6 Số, Bảng trắng & Đặt lịch .ICS",
+      "keywords": [
+        "tú drop",
+        "mã pin",
+        "qr",
+        "truyền ảnh gốc",
+        "bảng trắng",
+        "whiteboard",
+        "đặt lịch",
+        "lưu bút"
+      ],
+      "questions": [
+        "Truyền ảnh không nén giữa điện thoại và máy tính thế nào?",
+        "Đặt lịch hẹn và viết lưu bút ở đâu?"
+      ],
+      "content": "Tú Drop (#drop) giúp truyền ảnh giữ nguyên 100% độ nét gốc, tài liệu (tối đa 11 MB) và văn bản qua Mã PIN 6 chữ số hoặc mã QR, hỗ trợ mật khẩu và tự hủy ngay sau lần tải đầu tiên. Bảng trắng & Live Code (#studio) cho phép vẽ sơ đồ kiến trúc xuất PNG và chạy thử HTML/CSS/Markdown. Đặt lịch & Lưu bút (#connect) xuất tệp lịch chuẩn .ICS và gắn thẻ kỷ niệm công khai.",
+      "url": "#drop"
+    },
+    {
+      "id": "privacy",
+      "title": "Quyền riêng tư và bảo mật dữ liệu",
+      "keywords": [
+        "riêng tư",
+        "dữ liệu",
+        "bảo mật"
+      ],
+      "questions": [
+        "Dữ liệu của tôi có riêng tư không?",
+        "Dữ liệu giữa các tài khoản có tách biệt không?"
+      ],
+      "content": "Công việc, lịch, ghi chú, tệp, thu chi, thói quen, bộ thẻ AI, Life Git, Két mật mã AES-256, nhạc và lịch sử trợ lý đều được cô lập nghiêm ngặt theo từng tài khoản và không gian riêng. Không ai xem được dữ liệu cá nhân của tài khoản khác.",
+      "url": "#settings"
+    },
+    {
+      "id": "tasks-finance-files",
+      "title": "Công việc Kanban, Lịch, Tài liệu, Thu chi & Công cụ",
+      "keywords": [
+        "công việc",
+        "kanban",
+        "lịch hẹn",
+        "tài liệu",
+        "tải tệp",
+        "thu chi",
+        "thói quen",
+        "chia tiền",
+        "gpa",
+        "regex"
+      ],
+      "questions": [
+        "Thêm công việc thế nào?",
+        "Tải tệp tối đa bao nhiêu MB?",
+        "Trạm công cụ có những tiện ích gì?"
+      ],
+      "content": "Bạn có thể kéo chọn trạng thái công việc trên bảng Kanban (#tasks), bấm trực tiếp lên ô ngày ở Lịch tháng (#calendar), lưu trữ tệp riêng tư tối đa 10 MB/tệp (#files), ghi sổ Thu chi xuất CSV (#finance), duy trì Chuỗi thói quen (#habits) và dùng Trạm công cụ Đa năng (#tools: Chia tiền nhóm tối ưu, Tính GPA đại học, Nén/đổi đuôi ảnh WebP cục bộ, Tạo QR Vector, Diff code, Regex Tester, UUID v4 & SHA-256).",
+      "url": "#tools"
+    },
+    {
+      "id": "music",
+      "title": "Nghe nhạc tập trung Spotify và YouTube",
+      "keywords": [
+        "nghe nhạc",
+        "spotify",
+        "youtube",
+        "playlist",
+        "lofi"
+      ],
+      "questions": [
+        "Thêm nhạc Spotify thế nào?",
+        "Có phát nhạc khi chuyển trang không?"
+      ],
+      "content": "Trong Nhạc & Thư giãn (#music), chọn bật nhanh 1 chạm các kênh Lofi / Piano / Ambient hoặc lưu liên kết Spotify, YouTube yêu thích. Trình phát nổi tiếp tục phát mượt mà ở góc dưới khi bạn chuyển qua lại giữa mọi trang trong không gian làm việc.",
+      "url": "#music"
+    },
+    {
+      "id": "gemini",
+      "title": "Trợ lý Gemini, Bản sao AI Digital Twin & Nâng cấp Model",
+      "keywords": [
+        "gemini",
+        "api key",
+        "trợ lý",
+        "bản sao",
+        "digital twin",
+        "giọng nói",
+        "ai",
+        "model",
+        "nâng cấp"
+      ],
+      "questions": [
+        "Gemini cần API key không?",
+        "API key có nằm trong trình duyệt không?",
+        "Làm sao nâng cấp lên model Gemini mới nhất?"
+      ],
+      "content": "Trợ lý AI tích hợp chế độ Bản sao số (AI Digital Twin) của Đỗ Quốc Tú, nhận diện giọng nói tiếng Việt và đọc phản hồi. Khóa Gemini được mã hóa an toàn trên máy chủ bằng ASP.NET Data Protection và không bao giờ lộ ra trình duyệt. Khi Google ra mắt thế hệ Gemini mới, bạn chỉ cần bấm Dò Model mới nhất hoặc nhập mã model trực tiếp trong Cài đặt (#settings) mà không cần sửa code.",
+      "url": "#settings"
+    }
+  ]
+}

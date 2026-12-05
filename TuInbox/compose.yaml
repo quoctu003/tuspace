@@ -1,0 +1,68 @@
+name: tuspace
+services:
+  app:
+    build: .
+    restart: always
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      AllowedHosts: ${DOMAIN:?Set DOMAIN in deployment/.env}
+      PublicOrigin: https://${DOMAIN}
+      Storage__Path: /data
+      Storage__MaxShopBytes: ${MAX_SHOP_BYTES:-104857600}
+      ForwardedHeaders__KnownProxies__0: 172.30.23.2
+    volumes:
+      - app_data:/data
+    networks:
+      backend:
+        ipv4_address: 172.30.23.3
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "dotnet", "TuInbox.dll", "--healthcheck"]
+      interval: 25s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2
+    restart: always
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deployment/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in deployment/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deployment/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      backend:
+        ipv4_address: 172.30.23.2
+    depends_on:
+      app:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  backend:
+    ipam:
+      config:
+        - subnet: 172.30.23.0/24
+volumes:
+  app_data:
+  caddy_data:
+  caddy_config:

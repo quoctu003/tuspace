@@ -1,0 +1,64 @@
+// Public portfolio DOM unit tests: no browser, localhost or external network.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Window} from './.qa/dom/node_modules/happy-dom/lib/index.js';
+let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
+const profile={name:'Tú <script>test</script>',headline:'Hồ sơ QA',bio:'Nội dung <img src=x>',location:'Việt Nam',languages:'Tiếng Việt',email:'owner@example.test',github:'https://github.com/example',linkedIn:'',facebook:'https://www.facebook.com/example',instagram:'https://www.instagram.com/example',tikTok:'https://www.tiktok.com/@example',photo:'',education:'',experience:'Kinh nghiệm QA',skills:'C#; JavaScript\nHTML',projects:'Tú Space',defaultSeason:'dong',motionEnabled:false,contactEnabled:true,featuredProjects:[{title:'Project <img>',category:'Web',description:'Safe <script>',tags:'C#, JS',url:'/app.html',sourceUrl:''}],milestones:[{period:'2026',title:'My work',description:'Real information'}],skillGroups:[]};
+for(const page of ['index.html','cv.html']){
+ const win=new Window({url:'https://tuspace.test/'+page,settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}});
+ for(const name of ['window','document','location','localStorage','FormData','Event'])globalThis[name]=name==='window'?win:win[name];
+ document.write(readFileSync(new URL('../site/dist/'+page,import.meta.url),'utf8'));
+ let submitted=null,messages=[];
+ globalThis.fetch=async(input,options={})=>{const path=String(input);if(path==='/api/public/settings')return Response.json({productName:'Personal QA',registrationOpen:false,announcement:'<b>Safe notice</b>',accentTheme:'violet'});if(path==='/api/public/profile')return Response.json(profile);if(path==='/api/session')return Response.json({isSiteOwner:true,user:{name:'Owner'}});if(path==='/api/public/chat'){if(options.method==='POST'){submitted=JSON.parse(options.body);messages=[{id:'one',content:submitted.content,direction:'in',createdAt:new Date().toISOString()}];return Response.json({ok:true});}return Response.json({csrf:'qa',enabled:true,messages});}throw new Error('Unexpected simulated request '+path);};
+ const realInterval=win.setInterval;win.setInterval=()=>0;let printed=false;win.print=()=>{printed=true;};
+ await import('../site/dist/'+(page==='index.html'?'portfolio.js':'personal.js')+'?test='+page);
+ check(document.querySelector('[data-profile-name]').textContent===profile.name,page+' binds current profile safely');
+ check(!document.querySelector('[data-profile-name] script')&&!document.querySelector('[data-profile-bio] img'),page+' treats profile HTML as plain text');
+ check(document.querySelector('[data-profile-section="education"]').hidden,page+' hides empty education');
+ check(document.querySelector('[data-profile-value="experience"]').textContent.includes(profile.experience),page+' displays real experience');
+ check(document.querySelector('[data-profile-github]').href===profile.github&&!document.querySelector('[data-profile-github]').hidden,page+' binds contact link');
+ check(document.querySelector('[data-profile-linkedin]').hidden,page+' hides empty social link');
+ check(document.querySelector('#site-announcement')?.textContent==='<b>Safe notice</b>'&&!document.querySelector('#site-announcement b'),page+' safely renders current public announcement');
+ check(!document.querySelector('[data-owner-edit]'),page+' exposes no public edit or social setup buttons');
+ if(page==='index.html'){
+  check(document.querySelector('[data-hero-avatar-wrap]').hidden&&document.querySelector('[data-profile-photo]').hidden,'empty photo hides hero avatar orb and shows monogram cleanly');
+  check(document.querySelector('.holo-id-card .id-monogram')?.textContent.length>=1,'3D holographic ID card renders fallback initials when photo is empty');
+  check([...document.querySelectorAll('[data-registration-link]')].every(el=>el.hidden),'homepage hides signup links while registration is closed');
+  check(document.querySelectorAll('.skill-chips span').length===3,'plain CV skills remain compatible');
+  check(document.querySelector('#game-world .portal')&&document.querySelector('#magic')&&document.querySelector('link[href="portfolio.css"]'),'supplied 3D motion composition is integrated');
+  check(document.querySelector('.proj h3').textContent===profile.featuredProjects[0].title&&!document.querySelector('.proj img'),'project cards safely bind editable content');
+  document.querySelector('.proj').click();check(document.querySelector('#modal').classList.contains('open')&&document.querySelector('#project-open').href==='https://tuspace.test/app.html','project opens modal with real link');document.querySelector('#mc').click();check(!document.querySelector('#modal').classList.contains('open'),'project detail modal closes');
+  check(!document.querySelector('#contact-form')&&!document.querySelector('#lien-he h2'),'homepage bottom removes message form and verbose social heading');
+  check(Boolean(document.querySelector('#tuspace-ai-fab')),'homepage mounts floating 3D AI utility copilot');
+  check(Boolean(document.querySelector('[data-pai-persona="twin"]'))&&Boolean(document.querySelector('#tuspace-ai-mic')),'public AI copilot exposes AI Digital Twin persona and AI Voice mic');
+  check(document.querySelectorAll('#bo-bai .rdeck-card').length===5&&Boolean(document.querySelector('#destiny-cube')),'homepage mounts 5-card 3D Royal Deck and 3D Destiny Dice');
+  check(!/CỜ CARO|DÒ MÌN|LẬT HÌNH|CAO THẤP|JOKER 21/i.test(document.querySelector('#bo-bai').textContent)&&document.querySelectorAll('#mq span').length>=8,'5 Royal Deck cards keep game names hidden for curiosity and horizontal marquee populates seamless items');
+  check(!document.body.textContent.includes('JKR')&&document.querySelectorAll('#bo-bai p').length===0,'Joker card renders clean emblem without JKR glitch and Royal Deck omits verbose explanation paragraphs');
+  const firstCard=document.querySelector('#bo-bai .rdeck-card');firstCard.click();
+  check(firstCard.classList.contains('is-flipped'),'clicking a 3D Royal Deck card flips it in 3D space');
+  document.querySelector('[data-roll-destiny]').click();
+  check(document.querySelector('#destiny-toss-rig')?.classList.contains('is-tossing')&&document.querySelector('#destiny-cube')?.style.transform.includes('rotateZ'),'clicking 3D Destiny Die triggers parabolic toss arc and 3-axis spin');
+  document.querySelector('[data-open-deck-game="caro"]').click();
+  check(document.querySelector('#royal-arcade-modal')?.classList.contains('open')&&document.querySelectorAll('.caro-cell').length===121,'Ace card launches 11x11 Caro 5-in-a-row game');
+  document.querySelector('[data-caro-idx="60"]').click();
+  check(document.querySelector('[data-caro-idx="60"]')?.classList.contains('x'),'Caro board places player X stone immediately');
+  document.querySelector('[data-open-deck-game="mines"]').click();
+  document.querySelector('[data-mine-idx="0"]').click();
+  check(document.querySelectorAll('.mines-cell.open').length>=1&&!document.querySelector('.mines-cell.boom'),'King card launches Minesweeper with guaranteed safe first click');
+  document.querySelector('[data-open-deck-game="memory"]').click();
+  check(document.querySelectorAll('.mem-card').length===16,'Queen card launches 16-card 3D Speed Memory game');
+  document.querySelector('[data-open-deck-game="hilo"]').click();
+  check(Boolean(document.querySelector('[data-hilo-dir="hi"]'))&&Boolean(document.querySelector('[data-hilo-dir="lo"]')),'Jack card launches 52-card Hi-Lo streak game');
+  document.querySelector('[data-rgame-close]').click();
+  check(!document.querySelector('#royal-arcade-modal')?.classList.contains('open'),'Royal Arcade modal closes cleanly');
+  document.querySelector('[data-open-joker-game]').click();
+  check(document.querySelector('#joker-duel-modal')?.classList.contains('open'),'Joker card launches interactive Joker 21 Cyber-Duel mini-game');
+  document.querySelector('[data-jduel-close]').click();
+  check(!document.querySelector('#joker-duel-modal')?.classList.contains('open'),'Joker 21 mini-game closes cleanly');
+  check(document.querySelector('[data-profile-tiktok]')?.href===profile.tikTok&&document.querySelector('[data-profile-instagram]')?.href===profile.instagram&&document.querySelector('[data-profile-facebook]')?.href===profile.facebook,'homepage binds TikTok, Instagram and Facebook profile buttons');
+  check(!document.querySelector('.cv-banner')&&document.querySelector('#back-top'),'homepage removes verbose CV text banner and provides compact scroll-top orb');
+  check(![...document.querySelectorAll('a')].some(a=>a.href.includes('demo=1')),'homepage offers no demo entry point');
+ }else{document.querySelector('[data-theme-toggle]').click();check(document.body.classList.contains('light'),'CV can change theme');document.querySelector('[data-print-cv]').click();check(printed,'CV can open print dialog');}
+ win.setInterval=realInterval;await win.happyDOM.close();
+}
+console.log('\n'+checks+' public portfolio/CV checks passed. Motion pixels were not visually verified.');

@@ -1,0 +1,1146 @@
+// Royal Deck Arcade — Ultra-Realistic Physical Tabletop Edition:
+// 1) A♠ Cờ Caro 5 Ô (Carved Walnut Wood Goban + 3D Glossy Obsidian & Ivory Pearl Stones)
+// 2) K♠ Dò Mìn (Brushed Steel Tactical Console + 7-Segment LED + 3D Bevel Keycaps & Vector Naval Mines)
+// 3) Q♥ Lật Hình Tốc Độ (Velvet Tabletop + Ivory Linen Collector Cards with Bespoke Royal Crest SVGs)
+// 4) J♦ Cao Hay Thấp (Emerald Casino Felt + Authentic Multi-Pip 52 French Playing Cards + 3D Clay Chips)
+// Pure GPU-composited HTML/CSS/SVG + Procedural Web Audio Foley Acoustics (zero extra <canvas>, zero network calls).
+
+export const SUIT_SVG = {
+  spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.5C10 19.7 3.2 14.2 3.2 8.4 3.2 5.2 5.8 2.8 8.9 2.8c1.9 0 3.4 1 3.1 2.4-.3-1.4 1.2-2.4 3.1-2.4 3.1 0 5.7 2.4 5.7 5.6 0 5.8-6.8 11.3-8.8 13.1z"/></svg>',
+  diamond: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8c2.3 4.5 5.5 7.9 8.9 10.2-3.4 2.3-6.6 5.7-8.9 10.2-2.3-4.5-5.5-7.9-8.9-10.2C6.5 9.7 9.7 6.3 12 1.8z"/></svg>',
+  club: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a4.1 4.1 0 0 0-4.1 4.1c0 1.4.6 2.5 1.6 3.3a4.1 4.1 0 1 0-2.1 7.5c1.3 0 2.5-.6 3.2-1.7-.2 1.9-.9 3.6-2.4 5.3h7.6c-1.5-1.7-2.2-3.4-2.4-5.3.7 1.1 1.9 1.7 3.2 1.7a4.1 4.1 0 1 0-2.1-7.5c1-.8 1.6-1.9 1.6-3.3A4.1 4.1 0 0 0 12 2.5z"/></svg>'
+};
+
+// Authentic traditional French playing card pip coordinates [x%, y%, inverted?]
+const PIP_LAYOUTS = {
+  2: [[50, 21, 0], [50, 79, 1]],
+  3: [[50, 19, 0], [50, 50, 0], [50, 81, 1]],
+  4: [[34, 21, 0], [66, 21, 0], [34, 79, 1], [66, 79, 1]],
+  5: [[34, 21, 0], [66, 21, 0], [50, 50, 0], [34, 79, 1], [66, 79, 1]],
+  6: [[34, 20, 0], [66, 20, 0], [34, 50, 0], [66, 50, 0], [34, 80, 1], [66, 80, 1]],
+  7: [[34, 20, 0], [66, 20, 0], [50, 35, 0], [34, 50, 0], [66, 50, 0], [34, 80, 1], [66, 80, 1]],
+  8: [[34, 20, 0], [66, 20, 0], [50, 35, 0], [34, 50, 0], [66, 50, 0], [50, 65, 1], [34, 80, 1], [66, 80, 1]],
+  9: [[34, 19, 0], [66, 19, 0], [34, 39, 0], [66, 39, 0], [50, 50, 0], [34, 61, 1], [66, 61, 1], [34, 81, 1], [66, 81, 1]],
+  10: [[34, 19, 0], [66, 19, 0], [50, 31, 0], [34, 40, 0], [66, 40, 0], [34, 60, 1], [66, 60, 1], [50, 69, 1], [34, 81, 1], [66, 81, 1]]
+};
+
+const COURT_CREST_SVG = {
+  J: '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" opacity=".18" d="M20 4l13 7v14c0 7-6 11-13 13C13 36 7 32 7 25V11l13-7z"/><path fill="currentColor" d="M20 8l3.5 7 7.5 1-5.5 5.2 1.4 7.6L20 25l-6.9 3.8 1.4-7.6L9 16l7.5-1L20 8z"/></svg>',
+  Q: '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" opacity=".18" d="M20 4c8.8 0 16 7.2 16 16s-7.2 16-16 16S4 28.8 4 20 11.2 4 20 4z"/><path fill="currentColor" d="M10 27l2.5-12 5 5 2.5-7 2.5 7 5-5L30 27H10zm1 2.5h18V32H11v-2.5z"/></svg>',
+  K: '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" opacity=".18" d="M8 8h24v24H8z"/><path fill="currentColor" d="M19 5h2v4h3v2h-3v3l5 4 4-5 2 11H8l2-11 4 5 5-4v-3h-3V9h3V5zm-9 25h20v3H10v-3z"/></svg>'
+};
+
+// Shared Realistic Ivory Linen French Playing Card Renderer (used by both Hi-Lo & Joker 21)
+export function renderRealPlayingCard(c, opts = {}) {
+  const { hidden = false, size = 'md', dealIdx = 0, extraCls = '', tiltDeg = 0 } = opts;
+  const styleParts = [];
+  if (dealIdx > 0) styleParts.push(`animation-delay:${dealIdx * 65}ms`);
+  if (tiltDeg) styleParts.push(`--card-tilt:${tiltDeg}deg`);
+  const styleAttr = styleParts.length ? `style="${styleParts.join(';')}"` : '';
+
+  if (!c && !hidden) {
+    return `<div class="real-pcard ${size} empty ${extraCls}"><span>—</span></div>`;
+  }
+  if (hidden) {
+    return `<div class="real-pcard ${size} is-back ${extraCls}" ${styleAttr} aria-label="Lá bài úp">
+      <div class="rpcard-back-pattern"><span class="rpcard-back-medallion">♠♥♦♣</span></div>
+    </div>`;
+  }
+
+  const pipSvg = SUIT_SVG[c.key] || SUIT_SVG.spade;
+  const num = Number(c.rank);
+  let centerBody = '';
+
+  if (c.rank === 'A') {
+    centerBody = `<div class="rpcard-ace-center"><span class="rpcard-ace-pip">${pipSvg}</span></div>`;
+  } else if (['J', 'Q', 'K'].includes(c.rank)) {
+    const label = c.rank === 'K' ? 'KING' : c.rank === 'Q' ? 'QUEEN' : 'JACK';
+    centerBody = `<div class="rpcard-court">
+      <span class="rpcard-court-suit top">${pipSvg}</span>
+      <span class="rpcard-court-emblem">${COURT_CREST_SVG[c.rank]}</span>
+      <strong class="rpcard-court-title">${label}</strong>
+      <span class="rpcard-court-suit bot">${pipSvg}</span>
+    </div>`;
+  } else if (PIP_LAYOUTS[num]) {
+    centerBody = `<div class="rpcard-pips">${PIP_LAYOUTS[num].map(([x, y, inv]) =>
+      `<i class="rpcard-pip ${inv ? 'inv' : ''}" style="left:${x}%;top:${y}%">${pipSvg}</i>`
+    ).join('')}</div>`;
+  } else {
+    centerBody = `<div class="rpcard-ace-center"><span class="rpcard-ace-pip">${pipSvg}</span></div>`;
+  }
+
+  return `<div class="real-pcard ${size} ${c.red ? 'is-red' : 'is-black'} ${extraCls}" ${styleAttr}>
+    <span class="rpcard-idx top"><b>${c.rank}</b><i>${pipSvg}</i></span>
+    ${centerBody}
+    <span class="rpcard-idx bot"><b>${c.rank}</b><i>${pipSvg}</i></span>
+  </div>`;
+}
+
+const GAME_TABS = [
+  ['caro', 'A♠'],
+  ['mines', 'K♠'],
+  ['memory', 'Q♥'],
+  ['hilo', 'J♦'],
+  ['joker21', '★']
+];
+
+// ============================================================================
+// PROCEDURAL PHYSICAL FOLEY AUDIO ENGINE (Wood, Linen Card, Clay Chip, Steel, Dice)
+// ============================================================================
+let audioCtx = null;
+let noiseBuf = null;
+let sfxMuted = false;
+try { sfxMuted = localStorage.getItem('tuspace-arcade-mute') === '1'; } catch {}
+
+function ensureAudio() {
+  if (sfxMuted || typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!noiseBuf) {
+    const len = Math.floor(audioCtx.sampleRate * 0.6);
+    noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return audioCtx;
+}
+
+function triggerNoiseBurst(ctx, t0, dur, filterType, freq, q, peakGain) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  const flt = ctx.createBiquadFilter();
+  flt.type = filterType;
+  flt.frequency.setValueAtTime(freq, t0);
+  flt.Q.setValueAtTime(q, t0);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(peakGain, t0 + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(flt);
+  flt.connect(g);
+  g.connect(ctx.destination);
+  src.start(t0);
+  src.stop(t0 + dur + 0.01);
+}
+
+function triggerBodyTone(ctx, t0, dur, type, fStart, fEnd, peakGain) {
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fStart, t0);
+  if (fEnd !== fStart) osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t0 + dur);
+  g.gain.setValueAtTime(peakGain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.01);
+}
+
+export function isArcadeMuted() {
+  return sfxMuted;
+}
+export function toggleArcadeMute() {
+  sfxMuted = !sfxMuted;
+  try { localStorage.setItem('tuspace-arcade-mute', sfxMuted ? '1' : '0'); } catch {}
+  if (!sfxMuted) playTone('chip');
+  return sfxMuted;
+}
+export function playArcadeTone(kind) {
+  playTone(kind);
+}
+
+function playTone(kind) {
+  try {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (kind === 'stone') {
+      // Polished stone clacking onto solid walnut Goban wood
+      triggerNoiseBurst(ctx, now, 0.026, 'bandpass', 2150, 3.8, 0.16);
+      triggerBodyTone(ctx, now, 0.055, 'triangle', 320, 138, 0.12);
+      triggerBodyTone(ctx, now + 0.018, 0.028, 'sine', 920, 610, 0.035);
+    } else if (kind === 'card' || kind === 'flip') {
+      // Linen card paper sliding & snapping on baize casino felt
+      triggerNoiseBurst(ctx, now, 0.062, 'bandpass', 2650, 1.5, 0.11);
+      triggerBodyTone(ctx, now + 0.01, 0.042, 'triangle', 580, 260, 0.045);
+    } else if (kind === 'chip') {
+      // Clay/ceramic casino poker chips clinking together
+      triggerBodyTone(ctx, now, 0.075, 'sine', 2680, 2640, 0.055);
+      triggerBodyTone(ctx, now, 0.065, 'sine', 4120, 4080, 0.04);
+      triggerNoiseBurst(ctx, now, 0.016, 'highpass', 3200, 1.2, 0.06);
+      triggerBodyTone(ctx, now + 0.026, 0.055, 'sine', 2940, 2900, 0.03);
+    } else if (kind === 'tile' || kind === 'tap') {
+      // Tactile steel switch click
+      triggerNoiseBurst(ctx, now, 0.018, 'bandpass', 3100, 3.0, 0.09);
+      triggerBodyTone(ctx, now, 0.038, 'triangle', 260, 120, 0.07);
+    } else if (kind === 'flag') {
+      // Mechanical pin latch
+      triggerBodyTone(ctx, now, 0.04, 'triangle', 740, 980, 0.06);
+      triggerBodyTone(ctx, now + 0.035, 0.045, 'triangle', 1180, 1420, 0.055);
+    } else if (kind === 'dice') {
+      // Toss whoosh + 3 staggered tabletop bounces synced with 1.36s parabolic arc
+      triggerNoiseBurst(ctx, now, 0.09, 'bandpass', 900, 1.1, 0.05);
+      [0.96, 1.16, 1.27].forEach((offset, i) => {
+        const g = 0.13 * Math.pow(0.58, i);
+        triggerNoiseBurst(ctx, now + offset, 0.025, 'bandpass', 1950 + i * 240, 3.2, g);
+        triggerBodyTone(ctx, now + offset, 0.048, 'triangle', 290 + i * 40, 130, g * 0.85);
+      });
+    } else if (kind === 'boom') {
+      // Deep naval mine detonation + sub shockwave
+      triggerNoiseBurst(ctx, now, 0.46, 'lowpass', 480, 0.9, 0.24);
+      triggerBodyTone(ctx, now, 0.42, 'sawtooth', 110, 28, 0.14);
+    } else if (kind === 'combo') {
+      triggerBodyTone(ctx, now, 0.16, 'triangle', 587.3, 587.3, 0.065);
+      triggerBodyTone(ctx, now + 0.065, 0.22, 'triangle', 880, 880, 0.07);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        triggerBodyTone(ctx, now + idx * 0.075, 0.34, 'triangle', f, f, 0.07);
+      });
+    } else if (kind === 'lose') {
+      triggerBodyTone(ctx, now, 0.22, 'sawtooth', 235, 130, 0.055);
+      triggerBodyTone(ctx, now + 0.12, 0.26, 'triangle', 165, 88, 0.06);
+    }
+  } catch {}
+}
+
+function getBest(key, fallback = 0) {
+  try {
+    const v = Number(localStorage.getItem('tuspace-best-' + key));
+    return Number.isFinite(v) && v > 0 ? v : fallback;
+  } catch { return fallback; }
+}
+function setBest(key, val) {
+  try { localStorage.setItem('tuspace-best-' + key, String(val)); } catch {}
+}
+
+let activeCleanup = null;
+let onSwitchToJoker21 = null;
+
+export function renderArcadeTabs(currentId) {
+  return `<div class="rgame-tabs" role="tablist" aria-label="Chọn trò chơi">${GAME_TABS.map(([id, label]) =>
+    `<button type="button" class="rgame-tab ${id === currentId ? 'active' : ''}" data-rgame-switch="${id}">${label}</button>`
+  ).join('')}</div>`;
+}
+
+export function closeRoyalArcade() {
+  if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+  document.getElementById('royal-arcade-modal')?.classList.remove('open');
+}
+
+export function openRoyalGameModal(gameId, switchJokerCb) {
+  if (typeof switchJokerCb === 'function') onSwitchToJoker21 = switchJokerCb;
+  if (gameId === 'joker21') {
+    closeRoyalArcade();
+    onSwitchToJoker21?.();
+    return;
+  }
+  document.getElementById('joker-duel-modal')?.classList.remove('open');
+
+  let modal = document.getElementById('royal-arcade-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'royal-arcade-modal';
+    modal.className = 'jduel-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    document.body.append(modal);
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeRoyalArcade();
+    });
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeRoyalArcade();
+      });
+    }
+  }
+
+  if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+  modal.classList.add('open');
+
+  if (gameId === 'caro') activeCleanup = mountCaro(modal);
+  else if (gameId === 'mines') activeCleanup = mountMines(modal);
+  else if (gameId === 'memory') activeCleanup = mountMemory(modal);
+  else activeCleanup = mountHiLo(modal);
+}
+
+function bindModalShell(modal, currentId) {
+  modal.querySelector('[data-rgame-close]')?.addEventListener('click', closeRoyalArcade);
+  modal.querySelector('[data-rgame-mute]')?.addEventListener('click', e => {
+    toggleArcadeMute();
+    e.currentTarget.textContent = sfxMuted ? '🔇' : '🔊';
+  });
+  modal.querySelectorAll('[data-rgame-switch]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.rgameSwitch;
+      if (next && next !== currentId) {
+        playTone('card');
+        openRoyalGameModal(next, onSwitchToJoker21);
+      }
+    });
+  });
+}
+
+// ============================================================================
+// 1. A♠ CỜ CARO 5 Ô — CARVED WALNUT WOOD GOBAN & 3D OBSIDIAN/PEARL STONES
+// ============================================================================
+const HOSHI_POINTS = new Set(['3,3', '3,7', '5,5', '7,3', '7,7']);
+
+function mountCaro(modal) {
+  const N = 11;
+  let board = Array(N * N).fill(0); // 0 empty, 1 player (Black Obsidian), 2 AI (Ivory Pearl)
+  let history = [];
+  let winCells = new Set();
+  let lastIdx = -1;
+  let freshIdx = -1;
+  let finished = false;
+  let aiThinking = false;
+  let hardMode = true;
+  let playerWins = getBest('caro-wins', 0);
+  let aiWins = 0;
+  let aiTimer = 0;
+  let status = 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
+
+  const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+  function findWinLine(who) {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board[r * N + c] !== who) continue;
+        for (const [dr, dc] of DIRS) {
+          const prevR = r - dr, prevC = c - dc;
+          if (prevR >= 0 && prevR < N && prevC >= 0 && prevC < N && board[prevR * N + prevC] === who) continue;
+          const cells = [r * N + c];
+          let nr = r + dr, nc = c + dc;
+          while (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr * N + nc] === who) {
+            cells.push(nr * N + nc);
+            nr += dr; nc += dc;
+          }
+          if (cells.length >= 5) return cells;
+        }
+      }
+    }
+    return null;
+  }
+
+  function scorePoint(r, c, who) {
+    let total = 0;
+    for (const [dr, dc] of DIRS) {
+      let count = 1, openEnds = 0;
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr * N + nc] === who) { count++; nr += dr; nc += dc; }
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr * N + nc] === 0) openEnds++;
+      nr = r - dr; nc = c - dc;
+      while (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr * N + nc] === who) { count++; nr -= dr; nc -= dc; }
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr * N + nc] === 0) openEnds++;
+
+      if (count >= 5) total += 1000000;
+      else if (count === 4 && openEnds === 2) total += 120000;
+      else if (count === 4 && openEnds === 1) total += 18000;
+      else if (count === 3 && openEnds === 2) total += 9500;
+      else if (count === 3 && openEnds === 1) total += 900;
+      else if (count === 2 && openEnds === 2) total += 360;
+      else if (count === 2 && openEnds === 1) total += 60;
+      else if (openEnds > 0) total += 12;
+    }
+    return total;
+  }
+
+  function pickAiMove() {
+    const center = Math.floor(N / 2);
+    if (history.length === 0) return center * N + center;
+    let bestIdx = -1, bestVal = -1;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const idx = r * N + c;
+        if (board[idx] !== 0) continue;
+        let near = false;
+        for (let rr = Math.max(0, r - 2); rr <= Math.min(N - 1, r + 2) && !near; rr++) {
+          for (let cc = Math.max(0, c - 2); cc <= Math.min(N - 1, c + 2); cc++) {
+            if (board[rr * N + cc] !== 0) { near = true; break; }
+          }
+        }
+        if (!near) continue;
+        const atk = scorePoint(r, c, 2);
+        const def = scorePoint(r, c, 1);
+        const distBias = (N - (Math.abs(r - center) + Math.abs(c - center))) * 6;
+        const noise = hardMode ? Math.random() * 14 : Math.random() * 1600;
+        const weightDef = hardMode ? 1.08 : 0.72;
+        const score = (atk >= 1000000 ? 2000000 : 0) + (def >= 1000000 ? 1500000 : 0) + atk + def * weightDef + distBias + noise;
+        if (score > bestVal) { bestVal = score; bestIdx = idx; }
+      }
+    }
+    return bestIdx >= 0 ? bestIdx : board.findIndex(v => v === 0);
+  }
+
+  function resetRound() {
+    if (aiTimer) clearTimeout(aiTimer);
+    board = Array(N * N).fill(0);
+    history = [];
+    winCells = new Set();
+    lastIdx = -1;
+    freshIdx = -1;
+    finished = false;
+    aiThinking = false;
+    status = 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
+    paint();
+  }
+
+  function undoMove() {
+    if (aiThinking || finished || history.length === 0) return;
+    const steps = history.length >= 2 ? 2 : 1;
+    for (let i = 0; i < steps; i++) {
+      const m = history.pop();
+      if (m != null) board[m] = 0;
+    }
+    lastIdx = history.length ? history[history.length - 1] : -1;
+    freshIdx = -1;
+    status = 'Đã rút lại nước vừa đi — Tới lượt Quân Đen của bạn!';
+    playTone('tile');
+    paint();
+  }
+
+  function handleCellClick(idx) {
+    if (finished || aiThinking || board[idx] !== 0) return;
+    board[idx] = 1;
+    history.push(idx);
+    lastIdx = idx;
+    freshIdx = idx;
+    playTone('stone');
+
+    const pWin = findWinLine(1);
+    if (pWin) {
+      finished = true;
+      winCells = new Set(pWin);
+      playerWins++;
+      setBest('caro-wins', playerWins);
+      status = '🏆 Tuyệt kỹ! 5 quân Đen nối liền mạch chiến thắng Tú AI!';
+      playTone('win');
+      paint();
+      return;
+    }
+    if (!board.includes(0)) {
+      finished = true;
+      status = '🤝 Hòa cờ — Mặt bàn gỗ đã kín quân!';
+      paint();
+      return;
+    }
+
+    aiThinking = true;
+    status = 'Tú AI đang ngắm thế cờ...';
+    paint();
+
+    aiTimer = setTimeout(() => {
+      aiThinking = false;
+      const aiIdx = pickAiMove();
+      if (aiIdx >= 0) {
+        board[aiIdx] = 2;
+        history.push(aiIdx);
+        lastIdx = aiIdx;
+        freshIdx = aiIdx;
+        playTone('stone');
+        const aWin = findWinLine(2);
+        if (aWin) {
+          finished = true;
+          winCells = new Set(aWin);
+          aiWins++;
+          status = '⚡ Tú AI đã khép 5 quân Trắng! Bấm Ván mới để tái đấu!';
+          playTone('lose');
+        } else if (!board.includes(0)) {
+          finished = true;
+          status = '🤝 Hòa cờ — Thế trận ngang tài ngang sức!';
+        } else {
+          status = 'Tới lượt bạn (Quân Đen) — Chặn hai đầu hoặc tạo nước đôi!';
+        }
+      }
+      paint();
+    }, 240);
+  }
+
+  function paint() {
+    modal.setAttribute('aria-label', 'Cờ Caro 5 Ô');
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass">
+        ${renderArcadeTabs('caro')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">A♠ · BÀN CỜ GỖ CARO 5 Ô</span>
+            <h3>Đấu Cờ Đá Cẩm Thạch 11×11</h3>
+          </div>
+          <div class="rgame-head-right">
+            <span class="jduel-streak"><i class="stone-mini black"></i> Bạn <b>${playerWins}</b> – <b>${aiWins}</b> AI <i class="stone-mini white"></i></span>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <div class="jduel-status ${finished && winCells.size ? 'is-highlight' : ''}">${status}</div>
+
+        <div class="caro-board-wrap">
+          <div class="caro-wood-frame">
+            <div class="caro-grid" role="grid" aria-label="Bàn cờ gỗ Caro 11x11">
+              ${board.map((v, i) => {
+                const r = Math.floor(i / N), c = i % N;
+                const edgeCls = [
+                  r === 0 ? 'edge-t' : '',
+                  r === N - 1 ? 'edge-b' : '',
+                  c === 0 ? 'edge-l' : '',
+                  c === N - 1 ? 'edge-r' : ''
+                ].filter(Boolean).join(' ');
+                const isHoshi = HOSHI_POINTS.has(`${r},${c}`);
+                const cls = v === 1 ? 'x' : v === 2 ? 'o' : '';
+                const stoneHtml = v === 1
+                  ? `<span class="caro-stone black ${i === freshIdx ? 'just-placed' : ''}"></span>`
+                  : v === 2
+                    ? `<span class="caro-stone white ${i === freshIdx ? 'just-placed' : ''}"></span>`
+                    : (isHoshi ? '<i class="caro-hoshi" aria-hidden="true"></i>' : '');
+                return `<button type="button" class="caro-cell ${edgeCls} ${cls} ${i === lastIdx ? 'is-last' : ''} ${winCells.has(i) ? 'is-win' : ''}" data-caro-idx="${i}" aria-label="Giao điểm ${r + 1}-${c + 1}">${stoneHtml}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="jduel-actions">
+          <button type="button" class="btn ${hardMode ? 'main' : ''}" data-caro-mode>${hardMode ? '🔥 AI: Cao Thủ' : '🙂 AI: Thư Giãn'}</button>
+          <button type="button" class="btn" data-caro-undo ${history.length === 0 || aiThinking || finished ? 'disabled' : ''}>↩ Đi Lại</button>
+          <button type="button" class="btn ${finished ? 'main' : ''}" data-caro-reset>↻ Ván Mới</button>
+        </div>
+      </div>
+    `;
+    bindModalShell(modal, 'caro');
+    modal.querySelectorAll('[data-caro-idx]').forEach(el => {
+      el.addEventListener('click', () => handleCellClick(Number(el.dataset.caroIdx)));
+    });
+    modal.querySelector('[data-caro-mode]')?.addEventListener('click', () => {
+      hardMode = !hardMode;
+      playTone('tile');
+      resetRound();
+    });
+    modal.querySelector('[data-caro-undo]')?.addEventListener('click', undoMove);
+    modal.querySelector('[data-caro-reset]')?.addEventListener('click', () => { playTone('tile'); resetRound(); });
+  }
+
+  paint();
+  return () => { if (aiTimer) clearTimeout(aiTimer); };
+}
+
+// ============================================================================
+// 2. K♠ DÒ MÌN — BRUSHED STEEL TACTICAL CONSOLE, LED DISPLAY & VECTOR MINES
+// ============================================================================
+const SVG_NAVAL_MINE = `<svg class="mine-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <defs>
+    <radialGradient id="mgBody" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#64748b"/><stop offset="48%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+  </defs>
+  <g stroke="#475569" stroke-width="2.4" stroke-linecap="round">
+    <line x1="16" y1="2" x2="16" y2="30"/><line x1="2" y1="16" x2="30" y2="16"/>
+    <line x1="6" y1="6" x2="26" y2="26"/><line x1="26" y1="6" x2="6" y2="26"/>
+  </g>
+  <circle cx="16" cy="16" r="9.5" fill="url(#mgBody)" stroke="#94a3b8" stroke-width="1"/>
+  <circle cx="13" cy="13" r="2.6" fill="#fff" opacity=".45"/>
+  <circle cx="16" cy="16" r="2.6" fill="#ef4444"/>
+</svg>`;
+
+const SVG_TACTICAL_FLAG = `<svg class="flag-svg" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M9 27h14" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M12 6v20" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M13 6.5L26 11.5 13 17V6.5z" fill="#ef4444" stroke="#fca5a5" stroke-width=".8"/>
+</svg>`;
+
+function mountMines(modal) {
+  let size = 8, bombTotal = 10;
+  let mines = [], open = [], flagged = [], adj = [];
+  let newlyOpened = new Set();
+  let started = false, finished = false, won = false, boomIdx = -1;
+  let flagMode = false;
+  let elapsed = 0, clock = 0;
+
+  const bestKey = () => `mines-${size}`;
+  const pad3 = n => String(Math.max(0, Math.min(999, n))).padStart(3, '0');
+
+  function neighbors(idx) {
+    const r = Math.floor(idx / size), c = idx % size, out = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size) out.push(nr * size + nc);
+      }
+    }
+    return out;
+  }
+
+  function initGrid() {
+    if (clock) { clearInterval(clock); clock = 0; }
+    const total = size * size;
+    mines = Array(total).fill(false);
+    open = Array(total).fill(false);
+    flagged = Array(total).fill(false);
+    adj = Array(total).fill(0);
+    newlyOpened = new Set();
+    started = false;
+    finished = false;
+    won = false;
+    boomIdx = -1;
+    elapsed = 0;
+    paint();
+  }
+
+  function placeBombs(safeIdx) {
+    const safeZone = new Set([safeIdx, ...neighbors(safeIdx)]);
+    const candidates = [];
+    for (let i = 0; i < size * size; i++) {
+      if (!safeZone.has(i)) candidates.push(i);
+    }
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    for (let k = 0; k < bombTotal && k < candidates.length; k++) mines[candidates[k]] = true;
+    for (let i = 0; i < size * size; i++) {
+      if (!mines[i]) adj[i] = neighbors(i).filter(n => mines[n]).length;
+    }
+  }
+
+  function floodReveal(startIdx) {
+    const stack = [startIdx];
+    while (stack.length) {
+      const cur = stack.pop();
+      if (open[cur] || flagged[cur]) continue;
+      open[cur] = true;
+      newlyOpened.add(cur);
+      if (mines[cur]) {
+        boomIdx = cur;
+        finished = true;
+        won = false;
+        if (clock) { clearInterval(clock); clock = 0; }
+        playTone('boom');
+        return;
+      }
+      if (adj[cur] === 0) {
+        for (const nb of neighbors(cur)) {
+          if (!open[nb] && !flagged[nb] && !mines[nb]) stack.push(nb);
+        }
+      }
+    }
+  }
+
+  function checkVictory() {
+    if (finished) return;
+    const safeCount = size * size - bombTotal;
+    const openedSafe = open.filter((v, i) => v && !mines[i]).length;
+    if (openedSafe === safeCount) {
+      finished = true;
+      won = true;
+      if (clock) { clearInterval(clock); clock = 0; }
+      mines.forEach((m, i) => { if (m) flagged[i] = true; });
+      const prev = getBest(bestKey(), 0);
+      if (!prev || elapsed < prev) setBest(bestKey(), elapsed);
+      playTone('win');
+    }
+  }
+
+  function toggleFlag(idx) {
+    if (finished || open[idx]) return;
+    newlyOpened.clear();
+    flagged[idx] = !flagged[idx];
+    playTone('flag');
+    paint();
+  }
+
+  function clickCell(idx) {
+    if (finished) return;
+    newlyOpened.clear();
+    if (open[idx]) {
+      if (adj[idx] > 0) {
+        const nbs = neighbors(idx);
+        const fCount = nbs.filter(n => flagged[n]).length;
+        if (fCount === adj[idx]) {
+          let changed = false;
+          for (const n of nbs) {
+            if (!open[n] && !flagged[n]) { floodReveal(n); changed = true; }
+          }
+          if (changed) {
+            if (!finished) { playTone('tile'); checkVictory(); }
+            paint();
+          }
+        }
+      }
+      return;
+    }
+    if (flagMode) { toggleFlag(idx); return; }
+    if (flagged[idx]) return;
+
+    if (!started) {
+      started = true;
+      placeBombs(idx);
+      clock = setInterval(() => {
+        elapsed++;
+        const el = modal.querySelector('[data-mines-timer]');
+        if (el) el.textContent = pad3(elapsed);
+      }, 1000);
+    }
+    floodReveal(idx);
+    if (!finished) {
+      playTone('tile');
+      checkVictory();
+    }
+    paint();
+  }
+
+  function paint() {
+    modal.setAttribute('aria-label', 'Dò Mìn Hoàng Gia');
+    const remBombs = Math.max(0, bombTotal - flagged.filter(Boolean).length);
+    const best = getBest(bestKey(), 0);
+    const faceIcon = finished ? (won ? '😎' : '💥') : (flagMode ? '🚩' : '🙂');
+    const status = !started
+      ? 'Bấm bất kỳ ô thép nào để dò sóng — Ô đầu tiên luôn an toàn 100%!'
+      : finished
+        ? (won ? `🏆 Gỡ sạch bãi mìn trong ${elapsed}s! Chuẩn xác tuyệt đối!` : '💥 Kích nổ thủy lôi! Bấm mặt đồng hồ giữa hoặc Ván mới để gỡ lại!')
+        : (flagMode ? '🚩 Chế độ Cắm Cờ — Chạm vào ô nghi có mìn để khóa chốt an toàn!' : '⛏ Chạm để mở nắp ô (Chuột phải hoặc bật nút 🚩 để cắm cờ)');
+
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass ${boomIdx >= 0 ? 'rgame-shake' : ''}">
+        ${renderArcadeTabs('mines')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">K♠ · BẢNG ĐIỀU KHIỂN GỠ MÌN THÉP</span>
+            <h3>Bãi Thủy Lôi Chiến Thuật ${size}×${size}</h3>
+          </div>
+          <div class="rgame-head-right">
+            ${best ? `<span class="jduel-streak">🏆 Kỷ lục: <b>${best}s</b></span>` : ''}
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <div class="jduel-status ${won ? 'is-highlight' : ''}">${status}</div>
+
+        <div class="mines-board-wrap">
+          <div class="mines-chassis">
+            <div class="mines-led-bar">
+              <div class="mines-led-screen" title="Số mìn còn lại">${pad3(remBombs)}</div>
+              <button type="button" class="mines-reset-bevel" data-mines-face aria-label="Ván mới">${faceIcon}</button>
+              <div class="mines-led-screen" data-mines-timer title="Thời gian (giây)">${pad3(elapsed)}</div>
+            </div>
+            <div class="mines-grid" style="--msize:${size}" role="grid" aria-label="Bàn Dò Mìn">
+              ${open.map((isOpen, i) => {
+                let inner = '', cls = '';
+                if (isOpen) {
+                  if (mines[i]) { inner = SVG_NAVAL_MINE; cls = 'open boom'; }
+                  else {
+                    inner = adj[i] > 0 ? `<b>${adj[i]}</b>` : '';
+                    cls = `open n${adj[i]} ${newlyOpened.has(i) ? 'just-opened' : ''}`;
+                  }
+                } else if (finished && mines[i]) {
+                  inner = flagged[i] ? SVG_TACTICAL_FLAG : SVG_NAVAL_MINE;
+                  cls = flagged[i] ? 'flagged defused' : 'open mine-reveal';
+                } else if (finished && flagged[i] && !mines[i]) {
+                  inner = '<span class="wrong-x">✕</span>';
+                  cls = 'open wrong-flag';
+                } else if (flagged[i]) {
+                  inner = SVG_TACTICAL_FLAG;
+                  cls = 'flagged';
+                }
+                return `<button type="button" class="mines-cell ${cls}" data-mine-idx="${i}" aria-label="Ô ${i + 1}">${inner}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="jduel-actions">
+          <button type="button" class="btn ${flagMode ? 'main' : ''}" data-mines-flagmode>${flagMode ? '🚩 Đang bật: Cắm Cờ' : '⛏ Đang bật: Mở Ô'}</button>
+          <button type="button" class="btn" data-mines-size>${size === 8 ? '📐 Nâng 10×10 (16 Mìn)' : '📐 Hạ 8×8 (10 Mìn)'}</button>
+          <button type="button" class="btn ${finished ? 'main' : ''}" data-mines-reset>↻ Ván Mới</button>
+        </div>
+      </div>
+    `;
+    bindModalShell(modal, 'mines');
+    modal.querySelectorAll('[data-mine-idx]').forEach(el => {
+      const idx = Number(el.dataset.mineIdx);
+      el.addEventListener('click', () => clickCell(idx));
+      el.addEventListener('contextmenu', e => { e.preventDefault(); toggleFlag(idx); });
+    });
+    modal.querySelector('[data-mines-flagmode]')?.addEventListener('click', () => {
+      flagMode = !flagMode;
+      playTone('flag');
+      paint();
+    });
+    modal.querySelector('[data-mines-size]')?.addEventListener('click', () => {
+      if (size === 8) { size = 10; bombTotal = 16; } else { size = 8; bombTotal = 10; }
+      playTone('tile');
+      initGrid();
+    });
+    modal.querySelector('[data-mines-face]')?.addEventListener('click', () => { playTone('tile'); initGrid(); });
+    modal.querySelector('[data-mines-reset]')?.addEventListener('click', () => { playTone('tile'); initGrid(); });
+  }
+
+  initGrid();
+  return () => { if (clock) clearInterval(clock); };
+}
+
+// ============================================================================
+// 3. Q♥ LẬT HÌNH TỐC ĐỘ — VELVET CASINO MAT & EMBOSSED IVORY ROYAL CARDS
+// ============================================================================
+const MEMORY_DECK_EMBLEMS = [
+  { id: 'crown', code: 'K', color: '#b45309', svg: '<svg viewBox="0 0 36 36"><path fill="#f59e0b" stroke="#92400e" stroke-width="1.2" d="M5 26L8 11l6.5 6L18 8l3.5 9L28 11l3 15H5zm1 3h24v2.8H6V29z"/><circle cx="18" cy="6.5" r="2" fill="#fbbf24"/><circle cx="7.5" cy="9.5" r="1.7" fill="#fbbf24"/><circle cx="28.5" cy="9.5" r="1.7" fill="#fbbf24"/></svg>' },
+  { id: 'ruby', code: 'R', color: '#be123c', svg: '<svg viewBox="0 0 36 36"><polygon points="18,4 29,12 25,29 11,29 7,12" fill="#e11d48" stroke="#881337" stroke-width="1.2"/><polygon points="18,8 25,13 22,25 14,25 11,13" fill="#fda4af" opacity=".45"/></svg>' },
+  { id: 'emerald', code: 'E', color: '#047857', svg: '<svg viewBox="0 0 36 36"><path fill="#10b981" stroke="#065f46" stroke-width="1.1" d="M18 17c-4-7-12-5-11 1 1 5 7 6 11 2 4 4 10 3 11-2 1-6-7-8-11-1zm0 0c-5-4-6-12-1-12 5 0 6 8 1 12zm0 2c-1.5 4-3 8-5 11h10c-2-3-3.5-7-5-11z"/></svg>' },
+  { id: 'sapphire', code: 'S', color: '#1d4ed8', svg: '<svg viewBox="0 0 36 36"><path fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2" d="M18 4l11 5v9c0 7.5-5 12.2-11 14-6-1.8-11-6.5-11-14V9l11-5z"/><path fill="#93c5fd" opacity=".55" d="M18 8l7 3.2v6.4c0 4.8-3.1 8-7 9.4V8z"/></svg>' },
+  { id: 'chalice', code: 'C', color: '#a16207', svg: '<svg viewBox="0 0 36 36"><path fill="#eab308" stroke="#854d0e" stroke-width="1.2" d="M10 6h16v5c0 5-3.5 8.5-8 9v6h5v3H13v-3h5v-6c-4.5-.5-8-4-8-9V6z"/></svg>' },
+  { id: 'compass', code: 'N', color: '#6d28d9', svg: '<svg viewBox="0 0 36 36"><path fill="#7c3aed" stroke="#4c1d95" stroke-width="1.1" d="M18 3l3.6 11.4L33 18l-11.4 3.6L18 33l-3.6-11.4L3 18l11.4-3.6L18 3z"/><circle cx="18" cy="18" r="3.2" fill="#fde68a"/></svg>' },
+  { id: 'anchor', code: 'M', color: '#0f766e', svg: '<svg viewBox="0 0 36 36"><path fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linecap="round" d="M18 9v20M12 14h12M8 21c0 5.5 4.5 9 10 9s10-3.5 10-9"/><circle cx="18" cy="7" r="2.6" fill="none" stroke="#0d9488" stroke-width="2.4"/></svg>' },
+  { id: 'sun', code: 'A', color: '#c2410c', svg: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="6.5" fill="#f97316" stroke="#9a3412" stroke-width="1.2"/><path stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" d="M18 4v4M18 28v4M4 18h4M28 18h4M8.2 8.2l2.8 2.8M25 25l2.8 2.8M27.8 8.2L25 11M11 25l-2.8 2.8"/></svg>' }
+];
+
+function mountMemory(modal) {
+  const MAX_TIME = 45;
+  let cards = [];
+  let flipped = [];
+  let matched = new Set();
+  let peeking = true;
+  let lockBoard = false;
+  let finished = false;
+  let combo = 0, score = 0, timeLeft = MAX_TIME;
+  let peekTimer = 0, flipBackTimer = 0, tickTimer = 0;
+
+  function clearTimers() {
+    if (peekTimer) { clearTimeout(peekTimer); peekTimer = 0; }
+    if (flipBackTimer) { clearTimeout(flipBackTimer); flipBackTimer = 0; }
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = 0; }
+  }
+
+  function startRound() {
+    clearTimers();
+    cards = [...MEMORY_DECK_EMBLEMS, ...MEMORY_DECK_EMBLEMS];
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    flipped = [];
+    matched = new Set();
+    peeking = true;
+    lockBoard = false;
+    finished = false;
+    combo = 0;
+    score = 0;
+    timeLeft = MAX_TIME;
+    paint();
+
+    peekTimer = setTimeout(() => {
+      peeking = false;
+      playTone('card');
+      modal.querySelectorAll('.mem-card').forEach(el => el.classList.remove('is-open'));
+      const st = modal.querySelector('[data-mem-status]');
+      if (st) st.textContent = 'Bắt đầu! Lật mở từng đôi bài Hoàng gia giống nhau để nhân chuỗi Combo!';
+      tickTimer = setInterval(() => {
+        if (finished) return;
+        timeLeft = Math.max(0, timeLeft - 1);
+        syncHud();
+        if (timeLeft === 0) {
+          finished = true;
+          clearTimers();
+          playTone('lose');
+          paint();
+        }
+      }, 1000);
+    }, 1350);
+  }
+
+  function syncHud() {
+    const tEl = modal.querySelector('[data-mem-time]');
+    const bar = modal.querySelector('[data-mem-bar]');
+    if (tEl) tEl.textContent = timeLeft + 's';
+    if (bar) {
+      bar.style.width = Math.round((timeLeft / MAX_TIME) * 100) + '%';
+      bar.classList.toggle('danger', timeLeft <= 10);
+    }
+  }
+
+  function pickCard(idx) {
+    if (peeking || lockBoard || finished || matched.has(idx) || flipped.includes(idx)) return;
+    flipped.push(idx);
+    playTone('card');
+    const cardEl = modal.querySelector(`[data-mem-idx="${idx}"]`);
+    cardEl?.classList.add('is-open');
+
+    if (flipped.length === 2) {
+      const [a, b] = flipped;
+      if (cards[a].id === cards[b].id) {
+        matched.add(a);
+        matched.add(b);
+        flipped = [];
+        combo++;
+        score += 100 * combo;
+        timeLeft = Math.min(MAX_TIME, timeLeft + 2);
+        modal.querySelector(`[data-mem-idx="${a}"]`)?.classList.add('is-matched');
+        modal.querySelector(`[data-mem-idx="${b}"]`)?.classList.add('is-matched');
+
+        if (matched.size === cards.length) {
+          finished = true;
+          score += timeLeft * 15;
+          const prev = getBest('memory-score', 0);
+          if (score > prev) setBest('memory-score', score);
+          clearTimers();
+          playTone('win');
+          paint();
+          return;
+        }
+        playTone('combo');
+        const st = modal.querySelector('[data-mem-status]');
+        if (st) st.textContent = combo > 1 ? `🔥 COMBO x${combo}! +${100 * combo} điểm & thưởng +2 giây!` : '✨ Khớp hoàn hảo! Tiếp tục giữ nhịp lật bài!';
+        const scEl = modal.querySelector('[data-mem-score]');
+        if (scEl) scEl.textContent = String(score);
+        const cbEl = modal.querySelector('[data-mem-combo]');
+        if (cbEl) { cbEl.textContent = combo >= 2 ? ` · 🔥 x${combo}` : ''; }
+        syncHud();
+      } else {
+        combo = 0;
+        const cbEl = modal.querySelector('[data-mem-combo]');
+        if (cbEl) cbEl.textContent = '';
+        lockBoard = true;
+        const st = modal.querySelector('[data-mem-status]');
+        if (st) st.textContent = 'Chưa trùng ấn hiệu — Nhớ kỹ vị trí lá bài vừa mở nhé!';
+        flipBackTimer = setTimeout(() => {
+          playTone('card');
+          modal.querySelector(`[data-mem-idx="${a}"]`)?.classList.remove('is-open');
+          modal.querySelector(`[data-mem-idx="${b}"]`)?.classList.remove('is-open');
+          flipped = [];
+          lockBoard = false;
+        }, 520);
+      }
+    }
+  }
+
+  function paint() {
+    modal.setAttribute('aria-label', 'Lật Hình Tốc Độ');
+    const best = getBest('memory-score', 0);
+    const won = finished && matched.size === cards.length;
+    const status = peeking
+      ? '👀 Nhìn nhanh 1.3 giây — Ghi nhớ vị trí 8 cặp bài Ấn hiệu Hoàng gia!'
+      : finished
+        ? (won ? `🏆 Trí nhớ siêu phàm! Tổng điểm: ${score} (Còn dư ${timeLeft}s)!` : `⏰ Hết giờ! Bạn đã ghép được ${matched.size / 2}/8 đôi bài (${score} điểm).`)
+        : 'Lật từng đôi bài giống nhau liên tiếp trên mặt thảm nhung!';
+
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass">
+        ${renderArcadeTabs('memory')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">Q♥ · THẢM NHUNG LẬT BÀI TỐC ĐỘ</span>
+            <h3>16 Lá Ấn Hiệu Hoàng Gia</h3>
+          </div>
+          <div class="rgame-head-right">
+            <span class="jduel-streak">Điểm: <b data-mem-score>${score}</b><span data-mem-combo>${combo >= 2 ? ` · 🔥 x${combo}` : ''}</span> · ⏱ <b data-mem-time>${timeLeft}s</b>${best ? ` · 🏆 <b>${best}</b>` : ''}</span>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <div class="mem-timer-track"><i data-mem-bar style="width:${Math.round((timeLeft / MAX_TIME) * 100)}%" class="${timeLeft <= 10 ? 'danger' : ''}"></i></div>
+        <div class="jduel-status ${won ? 'is-highlight' : ''}" data-mem-status>${status}</div>
+
+        <div class="mem-velvet-table">
+          <div class="mem-grid" role="grid" aria-label="Bàn Lật Bài 16 lá">
+            ${cards.map((em, i) => {
+              const isOpen = peeking || matched.has(i) || flipped.includes(i);
+              return `<button type="button" class="mem-card ${isOpen ? 'is-open' : ''} ${matched.has(i) ? 'is-matched' : ''}" data-mem-idx="${i}" aria-label="Lá ${i + 1}">
+                <span class="mem-card-inner">
+                  <span class="mem-face mem-down"><i class="mem-filigree">♦</i></span>
+                  <span class="mem-face mem-up" style="--em-col:${em.color}">
+                    <small class="mem-corner top">${em.code}</small>
+                    <span class="mem-emblem">${em.svg}</span>
+                    <small class="mem-corner bot">${em.code}</small>
+                  </span>
+                </span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="jduel-actions">
+          <button type="button" class="btn ${finished ? 'main' : ''}" data-mem-reset>↻ Xào Bài &amp; Chia Ván Mới</button>
+        </div>
+      </div>
+    `;
+    bindModalShell(modal, 'memory');
+    modal.querySelectorAll('[data-mem-idx]').forEach(el => {
+      el.addEventListener('click', () => pickCard(Number(el.dataset.memIdx)));
+    });
+    modal.querySelector('[data-mem-reset]')?.addEventListener('click', () => { playTone('card'); startRound(); });
+  }
+
+  startRound();
+  return clearTimers;
+}
+
+// ============================================================================
+// 4. J♦ CAO HAY THẤP — CASINO FELT, REAL 52 FRENCH CARDS & 3D CLAY POKER CHIPS
+// ============================================================================
+function mountHiLo(modal) {
+  const RANKS = [
+    ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['6', 6], ['7', 7],
+    ['8', 8], ['9', 9], ['10', 10], ['J', 11], ['Q', 12], ['K', 13], ['A', 14]
+  ];
+  const SUITS = [
+    ['♠', 'spade', false],
+    ['♥', 'heart', true],
+    ['♦', 'diamond', true],
+    ['♣', 'club', false]
+  ];
+
+  let pile = [];
+  let prevCard = null;
+  let currentCard = null;
+  let chips = 100;
+  let wager = 25;
+  let streak = 0;
+  let status = 'Thứ tự chuẩn bài Tây: 2 nhỏ nhất → 10 → J → Q → K → A lớn nhất!';
+
+  function freshPile() {
+    const deck = [];
+    for (const [sym, key, red] of SUITS) {
+      for (const [rank, val] of RANKS) deck.push({ rank, val, sym, key, red });
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function startSession() {
+    pile = freshPile();
+    prevCard = null;
+    currentCard = pile.pop();
+    chips = 100;
+    wager = 25;
+    streak = 0;
+    status = 'Thứ tự chuẩn bài Tây: 2 nhỏ nhất → 10 → J → Q → K → A lớn nhất. Đặt phỉnh & đoán lá kế tiếp!';
+    paint();
+  }
+
+  function guess(dir) {
+    if (chips <= 0) return;
+    if (pile.length < 4) pile = freshPile().filter(c => !(c.rank === currentCard.rank && c.sym === currentCard.sym));
+    const bet = Math.min(chips, wager);
+    const next = pile.pop();
+    const old = currentCard;
+    prevCard = old;
+    currentCard = next;
+    playTone('card');
+
+    if (next.val === old.val) {
+      status = `🤝 Lật ra ${next.rank}${next.sym} bằng điểm ${old.rank}${old.sym} — Hòa phỉnh, bảo toàn Chuỗi x${streak}!`;
+    } else if ((dir === 'hi' && next.val > old.val) || (dir === 'lo' && next.val < old.val)) {
+      streak++;
+      const gain = bet + Math.floor(bet * 0.25 * (streak - 1));
+      chips += gain;
+      const best = getBest('hilo-chips', 100);
+      if (chips > best) setBest('hilo-chips', chips);
+      status = `🔥 Đoán trúng (${old.rank}${old.sym} → ${next.rank}${next.sym})! Thắng +${gain} Phỉnh · Chuỗi x${streak}!`;
+      setTimeout(() => playTone(streak >= 3 ? 'win' : 'chip'), 70);
+    } else {
+      chips = Math.max(0, chips - bet);
+      streak = 0;
+      if (chips === 0) {
+        status = `💥 Lật ra ${next.rank}${next.sym} (so với ${old.rank}${old.sym}) — Hết sạch phỉnh! Bấm Cấp lại 100 Phỉnh để gỡ lại!`;
+      } else {
+        if (wager > chips) wager = Math.min(chips, 10);
+        status = `⚡ Lật ra ${next.rank}${next.sym} (so với ${old.rank}${old.sym}) — Mất ${bet} Phỉnh, bắt đầu chuỗi mới!`;
+      }
+      setTimeout(() => playTone('lose'), 70);
+    }
+    paint();
+  }
+
+  function paint() {
+    modal.setAttribute('aria-label', 'Cao Hay Thấp');
+    const best = getBest('hilo-chips', 100);
+    const higherCnt = pile.filter(c => c.val > currentCard.val).length;
+    const lowerCnt = pile.filter(c => c.val < currentCard.val).length;
+    const tot = Math.max(1, pile.length);
+    const hiPct = Math.round((higherCnt / tot) * 100);
+    const loPct = Math.round((lowerCnt / tot) * 100);
+
+    const chipDefs = [
+      [10, 'blue', '10'],
+      [25, 'green', '25'],
+      [50, 'red', '50']
+    ].filter(([v]) => v <= chips || v === 10);
+
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass">
+        ${renderArcadeTabs('hilo')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">J♦ · BÀN NỈ CASINO CAO HAY THẤP</span>
+            <h3>Rút Bài Tây 52 Lá &amp; Cược Phỉnh</h3>
+          </div>
+          <div class="rgame-head-right">
+            <span class="jduel-streak">🪙 <b>${chips}</b> · 🔥 x<b>${streak}</b> · 🏆 <b>${best}</b></span>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+
+        <div class="jduel-status ${streak >= 2 ? 'is-highlight' : ''}">${status}</div>
+
+        <div class="casino-felt-table hilo-stage">
+          <div class="hilo-slot">
+            <span class="hilo-slot-lbl">LÁ VỪA QUA</span>
+            ${renderRealPlayingCard(prevCard, { size: 'lg', extraCls: prevCard ? 'discard-tilt' : '' })}
+          </div>
+          <div class="hilo-slot current">
+            <span class="hilo-slot-lbl">LÁ ĐANG MỞ (${currentCard.val}/14)</span>
+            ${renderRealPlayingCard(currentCard, { size: 'lg', extraCls: 'deal-slide spotlight' })}
+          </div>
+          <div class="hilo-slot">
+            <span class="hilo-slot-lbl">CHỒNG BÀI (${pile.length})</span>
+            <div class="card-shoe-stack">
+              ${renderRealPlayingCard(null, { hidden: true, size: 'lg' })}
+            </div>
+          </div>
+        </div>
+
+        ${chips > 0 ? `
+          <div class="hilo-bets" role="group" aria-label="Chọn phỉnh cược">
+            ${chipDefs.map(([v, color, lbl]) =>
+              `<button type="button" class="casino-chip ${color} ${wager === v ? 'active' : ''}" data-hilo-bet="${v}"><span>${Math.min(chips, v)}</span></button>`
+            ).join('')}
+            <button type="button" class="casino-chip gold ${wager === chips ? 'active' : ''}" data-hilo-bet="${chips}"><span>ALL IN<small>${chips}</small></span></button>
+          </div>
+          <div class="jduel-actions">
+            <button type="button" class="btn main hilo-guess-btn" data-hilo-dir="hi">▲ Cao Hơn <small>(${hiPct}%)</small></button>
+            <button type="button" class="btn main hilo-guess-btn lo" data-hilo-dir="lo">▼ Thấp Hơn <small>(${loPct}%)</small></button>
+            <button type="button" class="btn" data-hilo-reset title="Làm mới 100 Phỉnh">↻ Xào Lại</button>
+          </div>
+        ` : `
+          <div class="jduel-actions">
+            <button type="button" class="btn main" data-hilo-reset>↻ Cấp Lại 100 Phỉnh · Chơi Tiếp</button>
+          </div>
+        `}
+      </div>
+    `;
+    bindModalShell(modal, 'hilo');
+    modal.querySelectorAll('[data-hilo-bet]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        wager = Math.max(1, Math.min(chips, Number(btn.dataset.hiloBet) || 10));
+        playTone('chip');
+        paint();
+      });
+    });
+    modal.querySelectorAll('[data-hilo-dir]').forEach(btn => {
+      btn.addEventListener('click', () => guess(btn.dataset.hiloDir));
+    });
+    modal.querySelector('[data-hilo-reset]')?.addEventListener('click', () => { playTone('card'); startSession(); });
+  }
+
+  startSession();
+  return null;
+}

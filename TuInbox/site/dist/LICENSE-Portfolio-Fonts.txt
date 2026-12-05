@@ -1,0 +1,4 @@
+Be Vietnam Pro (Regular, Medium, SemiBold, Bold, ExtraBold), distributed under the SIL Open Font License 1.1.
+Source: https://github.com/bettergui/BeVietnamPro (via https://github.com/google/fonts/tree/main/ofl/bevietnampro)
+Files are subset to Latin + Vietnamese and converted to WOFF2; see LICENSE-bevietnampro.txt.
+License: https://openfontlicense.org/open-font-license-official-text/
