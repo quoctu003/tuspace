@@ -974,11 +974,13 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
     let stageHtml = '';
     if (sub === 'rebus' && curRebus) {
       let charCursor = 0;
-      const slotsHtml = [...curRebus.ans].map(ch => {
-        if (ch === ' ') return '<span class="rebus-slot space"></span>';
-        const pos = charCursor++;
-        const bIdx = typed[pos];
-        return `<button type="button" class="rebus-slot ivory-tile-slot ${bIdx >= 0 ? 'filled' : ''}" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
+      const slotsHtml = curRebus.ans.split(' ').map(word => {
+        const wordTiles = [...word].map(() => {
+          const pos = charCursor++;
+          const bIdx = typed[pos];
+          return `<button type="button" class="rebus-slot ivory-tile-slot ${bIdx >= 0 ? 'filled' : ''}" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
+        }).join('');
+        return `<span class="rebus-word-group">${wordTiles}</span>`;
       }).join('');
 
       stageHtml = `<div class="rg-stage-card atelier-brass-table">

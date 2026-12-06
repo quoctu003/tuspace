@@ -2777,6 +2777,8 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .suspect-dossier:hover:not(:disabled) .suspect-pick-tag{opacity:1;background:rgba(245,158,11,.28)}
 
 /* Game V Bespoke Vector Art Plaques & 2-Way Cryptex + Metallic Pins */
+.rebus-slots{gap:10px 14px!important}
+.rebus-word-group{display:inline-flex;gap:4px;align-items:center}
 .rebus-art-svg{width:52px;height:52px;display:block;margin:0 auto}
 .rebus-art-svg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .cryptex-col{display:flex;flex-direction:column;align-items:center;gap:4px}
