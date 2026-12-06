@@ -9,7 +9,7 @@ function escHtml(val) {
 function formatRichMd(raw) {
   const blocks = [];
   let text = String(raw || '').replace(/\r\n/g, '\n');
-  text = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+  text = text.replace(/```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     const idx = blocks.length;
     blocks.push(`<pre class="pai-code">${lang ? `<span class="pai-code-lang">${escHtml(lang)}</span>` : ''}<code>${escHtml(code.replace(/\n$/, ''))}</code></pre>`);
     return `\u0000CODE${idx}\u0000`;
@@ -34,9 +34,13 @@ function formatRichMd(raw) {
       if (listOpen) { out.push('</ul>'); listOpen = false; }
       continue;
     }
-    if (/^#{1,3}\s+/.test(trimmed)) {
+    if (/^---+$/.test(trimmed)) {
       if (listOpen) { out.push('</ul>'); listOpen = false; }
-      out.push(`<strong class="pai-heading">${inline(trimmed.replace(/^#{1,3}\s+/, ''))}</strong>`);
+      continue;
+    }
+    if (/^#{1,6}\s+/.test(trimmed)) {
+      if (listOpen) { out.push('</ul>'); listOpen = false; }
+      out.push(`<strong class="pai-heading">${inline(trimmed.replace(/^#{1,6}\s+/, ''))}</strong>`);
       continue;
     }
     if (/^[-*•]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
@@ -60,10 +64,10 @@ const PERSONAS = [
 ];
 
 const QUICK_PROMPTS = [
-  'Giới thiệu các dự án GitHub tiêu biểu của Tú',
-  'Dự án BrainTumor AI 3D U-Net hoạt động thế nào?',
-  'Định hướng kỹ thuật & AI của Đỗ Quốc Tú',
-  'Gợi ý kế hoạch làm việc tập trung hôm nay'
+  'Giới thiệu các dự án tiêu biểu của Đỗ Quốc Tú',
+  'Viết thuật toán hoặc gỡ lỗi code giúp mình',
+  'Dịch thuật & soạn email chuyên nghiệp',
+  'Giải đáp kiến thức, toán học hoặc kế hoạch học tập'
 ];
 
 export function initPublicAiWidget() {
@@ -136,7 +140,7 @@ export function initPublicAiWidget() {
       <div class="pai-messages" id="tuspace-ai-messages"></div>
       <form id="tuspace-ai-widget-form" class="pai-composer">
         <button type="button" class="pai-mic-btn" id="tuspace-ai-mic" title="Ra lệnh giọng nói / Đọc câu hỏi (AI Voice)" aria-label="Nhập bằng giọng nói">🎙</button>
-        <textarea id="tuspace-ai-input" rows="1" maxlength="2500" placeholder="Hỏi bất kỳ điều gì hoặc bấm 🎙 nói lệnh..." aria-label="Nhập nội dung"></textarea>
+        <textarea id="tuspace-ai-input" rows="1" maxlength="5000" placeholder="Hỏi bất kỳ điều gì hoặc bấm 🎙 nói lệnh..." aria-label="Nhập nội dung"></textarea>
         <button type="submit" class="pai-send-btn" id="tuspace-ai-send" aria-label="Gửi">➤</button>
       </form>
     </div>
@@ -263,9 +267,9 @@ export function initPublicAiWidget() {
     if (!messages.length) {
       msgBox.innerHTML = `
         <div class="pai-welcome">
-          <div class="pai-welcome-badge">✦ TÚ SPACE AI</div>
-          <h4>Xin chào!</h4>
-          <p>Hỏi nhanh về các dự án, kỹ năng hoặc nhờ hỗ trợ công việc.</p>
+          <div class="pai-welcome-badge">✦ TÚ SPACE AI · ĐA NĂNG</div>
+          <h4>Xin chào! Bạn muốn hỏi điều gì?</h4>
+          <p>Hỏi tự do mọi chủ đề: lập trình, toán học, ngoại ngữ, học tập, đời sống hoặc tìm hiểu về Đỗ Quốc Tú &amp; Tú Space.</p>
           <div class="pai-chips">
             ${QUICK_PROMPTS.map(q => `<button type="button" class="pai-chip" data-pai-prompt="${escHtml(q)}">${escHtml(q)}</button>`).join('')}
           </div>
@@ -454,6 +458,12 @@ export function initPublicAiWidget() {
       const data = await res.json().catch(() => null);
       if (res.ok && (data?.text || data?.answer)) {
         messages.push({ role: 'assistant', content: data.text || data.answer, model: data.model || 'Gemini AI' });
+      } else if (res.status === 429) {
+        messages.push({
+          role: 'assistant',
+          content: 'Bạn đang gửi câu hỏi khá nhanh. Hãy nghỉ vài giây rồi gửi tiếp câu hỏi nhé!',
+          model: 'Tú Space AI'
+        });
       } else {
         messages.push({
           role: 'assistant',
@@ -530,6 +540,12 @@ export function initPublicAiWidget() {
     }
     const micBtn = e.target.closest('#tuspace-ai-mic');
     if (micBtn && typeof window !== 'undefined') {
+      if (micBtn._activeRec) {
+        try { micBtn._activeRec.stop(); } catch {}
+        micBtn._activeRec = null;
+        micBtn.classList.remove('listening');
+        return;
+      }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         messages.push({ role: 'assistant', content: 'Trình duyệt hiện tại chưa bật nhận diện giọng nói. Hãy thử trên Chrome hoặc Edge nhé!', model: 'AI Voice' });
@@ -537,6 +553,7 @@ export function initPublicAiWidget() {
         return;
       }
       const rec = new SR();
+      micBtn._activeRec = rec;
       rec.lang = 'vi-VN';
       rec.interimResults = false;
       micBtn.classList.add('listening');
@@ -561,9 +578,9 @@ export function initPublicAiWidget() {
         inputEl.value = spoken;
         formEl.requestSubmit();
       };
-      rec.onend = () => micBtn.classList.remove('listening');
-      rec.onerror = () => micBtn.classList.remove('listening');
-      rec.start();
+      rec.onend = () => { micBtn._activeRec = null; micBtn.classList.remove('listening'); };
+      rec.onerror = () => { micBtn._activeRec = null; micBtn.classList.remove('listening'); };
+      try { rec.start(); } catch { micBtn._activeRec = null; micBtn.classList.remove('listening'); }
       return;
     }
     const copyBtn = e.target.closest('[data-pai-copy]');

@@ -66,7 +66,7 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
 })[c]);
 export function renderRichText(text) {
   const blocks = [];
-  let s = esc(text || '').replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, code) => {
+  let s = esc(String(text || '').replace(/\r\n/g, '\n')).replace(/```(?:[a-zA-Z0-9_+#.-]+)?\n?([\s\S]*?)```/g, (_, code) => {
     blocks.push(`<pre class="rich-code"><code>${code.replace(/\n$/, '')}</code></pre>`);
     return `\u0000BLOCK${blocks.length - 1}\u0000`;
   });
@@ -75,7 +75,8 @@ export function renderRichText(text) {
   const out = [];
   let inList = false;
   for (const line of lines) {
-    const m = line.match(/^\s*[-*•]\s+(.*)$/);
+    const trimmed = line.trim();
+    const m = trimmed.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
     if (m) {
       if (!inList) {
         out.push('<ul>');
@@ -87,7 +88,10 @@ export function renderRichText(text) {
         out.push('</ul>');
         inList = false;
       }
-      if (line.includes('\u0000BLOCK')) out.push(line);else out.push(line === '' ? '<br>' : `<p>${line}</p>`);
+      if (line.includes('\u0000BLOCK')) out.push(line);
+      else if (/^---+$/.test(trimmed)) continue;
+      else if (/^#{1,6}\s+/.test(trimmed)) out.push(`<p><strong>${trimmed.replace(/^#{1,6}\s+/, '')}</strong></p>`);
+      else out.push(trimmed === '' ? '<br>' : `<p>${line}</p>`);
     }
   }
   if (inList) out.push('</ul>');

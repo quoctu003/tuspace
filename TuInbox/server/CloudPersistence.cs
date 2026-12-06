@@ -1,6 +1,8 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace TuInbox;
@@ -207,5 +209,93 @@ public static class LocalToPostgresMigrator
         }
 
         Console.WriteLine("Cloud PostgreSQL sync completed: owner account, avatar, CV profile and records persisted.");
+    }
+
+    public static async Task RepairCloudGeminiAsync(string localDataRoot, IServiceProvider cloudServices, string pgConnectionString)
+    {
+        using var scope = cloudServices.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<InboxDb>();
+        var site = scope.ServiceProvider.GetRequiredService<SiteStore>();
+
+        if (!PostgresConfig.IsPostgres(db))
+            throw new InvalidOperationException("Target database is not PostgreSQL.");
+
+        string plainKey = site.InstanceKey();
+        if (string.IsNullOrEmpty(plainKey))
+        {
+            var siteJsonPath = Path.Combine(localDataRoot, "site-private.json");
+            var keysDir = new DirectoryInfo(Path.Combine(localDataRoot, "keys"));
+            if (File.Exists(siteJsonPath) && keysDir.Exists)
+            {
+                var localCfg = JsonSerializer.Deserialize<SiteConfiguration>(await File.ReadAllTextAsync(siteJsonPath)) ?? new();
+                var localDp = DataProtectionProvider.Create(keysDir, b => b.SetApplicationName("TuInbox"));
+                var localProt = localDp.CreateProtector("TuSpace.GeminiKeys.v1");
+                if (!string.IsNullOrEmpty(localCfg.GeminiKeyEncrypted))
+                {
+                    try { plainKey = localProt.Unprotect(localCfg.GeminiKeyEncrypted); } catch { }
+                }
+            }
+        }
+
+        if (string.IsNullOrEmpty(plainKey))
+            throw new InvalidOperationException("No recoverable Gemini key found in cloud or local keyring.");
+
+        var allKeys = await db.DataProtectionKeys.ToListAsync();
+        var dpapiRows = allKeys.Where(k => k.Xml != null && k.Xml.Contains("encryptedSecret", StringComparison.OrdinalIgnoreCase)).ToList();
+        var crossRows = allKeys.Except(dpapiRows).Where(k => !string.IsNullOrWhiteSpace(k.Xml)).ToList();
+
+        if (crossRows.Count == 0)
+        {
+            var keyId = Guid.NewGuid();
+            var now = DateTimeOffset.UtcNow;
+            var masterB64 = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+            var xml = $"""<key id="{keyId}" version="1"><creationDate>{now:O}</creationDate><activationDate>{now:O}</activationDate><expirationDate>{now.AddDays(90):O}</expirationDate><descriptor deserializerType="Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel.AuthenticatedEncryptorDescriptorDeserializer, Microsoft.AspNetCore.DataProtection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60"><descriptor><encryption algorithm="AES_256_CBC" /><validation algorithm="HMACSHA256" /><masterKey p4:requiresEncryption="false" xmlns:p4="http://schemas.asp.net/2015/03/dataProtection"><value>{masterB64}</value></masterKey></descriptor></descriptor></key>""";
+            db.DataProtectionKeys.Add(new Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey
+            {
+                FriendlyName = $"key-{keyId}",
+                Xml = xml
+            });
+        }
+
+        if (dpapiRows.Count > 0)
+            db.DataProtectionKeys.RemoveRange(dpapiRows);
+        await db.SaveChangesAsync();
+
+        var sc = new ServiceCollection();
+        sc.AddLogging();
+        sc.AddDbContext<InboxDb>(o => o.UseNpgsql(pgConnectionString));
+        sc.AddDataProtection()
+            .PersistKeysToDbContext<InboxDb>()
+            .SetApplicationName("TuInbox")
+            .DisableAutomaticKeyGeneration();
+
+        await using var sp2 = sc.BuildServiceProvider();
+        var crossProtector = sp2.GetRequiredService<IDataProtectionProvider>().CreateProtector("TuSpace.GeminiKeys.v1");
+        var crossEncrypted = crossProtector.Protect(plainKey);
+        if (crossProtector.Unprotect(crossEncrypted) != plainKey)
+            throw new InvalidOperationException("Cross-platform round-trip verification failed.");
+
+        var nextCfg = site.Read();
+        nextCfg.GeminiKeyEncrypted = crossEncrypted;
+        if (!string.IsNullOrEmpty(nextCfg.OwnerAccountId))
+            nextCfg.UserGeminiKeys[nextCfg.OwnerAccountId] = crossEncrypted;
+        await CloudBlobStore.SaveAsync(db, CloudBlobStore.SiteConfigKey, JsonSerializer.SerializeToUtf8Bytes(nextCfg));
+
+        // Also re-protect local App_Data/site-private.json using local App_Data/keys so local F5 works seamlessly
+        var localKeysDir = new DirectoryInfo(Path.Combine(localDataRoot, "keys"));
+        var localSitePath = Path.Combine(localDataRoot, "site-private.json");
+        if (localKeysDir.Exists)
+        {
+            var localDp = DataProtectionProvider.Create(localKeysDir, b => b.SetApplicationName("TuInbox"));
+            var localProt = localDp.CreateProtector("TuSpace.GeminiKeys.v1");
+            var localCopy = JsonSerializer.Deserialize<SiteConfiguration>(JsonSerializer.Serialize(nextCfg))!;
+            var localEnc = localProt.Protect(plainKey);
+            localCopy.GeminiKeyEncrypted = localEnc;
+            if (!string.IsNullOrEmpty(localCopy.OwnerAccountId))
+                localCopy.UserGeminiKeys[localCopy.OwnerAccountId] = localEnc;
+            await File.WriteAllBytesAsync(localSitePath, JsonSerializer.SerializeToUtf8Bytes(localCopy));
+        }
+
+        Console.WriteLine($"Cross-platform Gemini key repaired (removed {dpapiRows.Count} DPAPI key(s), active Linux-compatible key(s): {Math.Max(1, crossRows.Count)}).");
     }
 }
