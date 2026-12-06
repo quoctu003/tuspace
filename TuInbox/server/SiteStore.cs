@@ -61,9 +61,34 @@ public class SiteStore {
  public Task SetModel(string model,string user,bool updateGlobal=false)=>Update(d=>{d.UserGeminiModels[user]=model;if(updateGlobal)d.GeminiModel=model;return Task.CompletedTask;});
 }
 public record AssistantReply(string Text,string Model,string Provider,object[] Sources,bool IsFallback);
-public class GeminiService(IHttpClientFactory factory,SiteStore site,KnowledgeService knowledge) {
+public class GeminiService(IHttpClientFactory factory,SiteStore site,KnowledgeService knowledge,IConfiguration config) {
  public static readonly string[] DefaultCatalog=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.5-pro","gemini-2.5-flash-lite","gemini-3-flash-preview","gemini-3-pro-preview"];
  static readonly string[] FallbackCascade=["gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"];
+
+ async Task<HttpResponseMessage> SendUpstreamAsync(string clientName,string action,string key,string? model,object? payload,CancellationToken ct){
+  var bridgeUrl=(config["TUSPACE_AI_ENDPOINT"]??Environment.GetEnvironmentVariable("TUSPACE_AI_ENDPOINT")??"").Trim();
+  var bridgeSecret=(config["TUSPACE_AI_SECRET"]??Environment.GetEnvironmentVariable("TUSPACE_AI_SECRET")??"").Trim();
+  var client=factory.CreateClient(clientName);
+  if(bridgeUrl.Length>0&&bridgeSecret.Length>0&&Uri.TryCreate(bridgeUrl,UriKind.Absolute,out var bUri)&&bUri.Scheme=="https"){
+   try{
+    using var bReq=new HttpRequestMessage(HttpMethod.Post,bUri);
+    bReq.Headers.Add("x-tuspace-secret",bridgeSecret);
+    bReq.Content=JsonContent.Create(new{action,apiKey=key,model,payload});
+    var bRes=await client.SendAsync(bReq,ct);
+    if((int)bRes.StatusCode<500)return bRes;
+    bRes.Dispose();
+   }catch{}
+  }
+  if(action=="models"){
+   using var dReq=new HttpRequestMessage(HttpMethod.Get,"https://generativelanguage.googleapis.com/v1beta/models");
+   dReq.Headers.Add("x-goog-api-key",key);
+   return await client.SendAsync(dReq,ct);
+  }
+  using var gReq=new HttpRequestMessage(HttpMethod.Post,$"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
+  gReq.Headers.Add("x-goog-api-key",key);
+  gReq.Content=JsonContent.Create(payload);
+  return await client.SendAsync(gReq,ct);
+ }
 
  static List<object> SanitizeTurns(JsonElement? history,string prompt){
   var clean=new List<(string Role,string Text)>();
@@ -126,15 +151,12 @@ Nguyên tắc phản hồi bắt buộc:
 
  async Task<string?> TryCallModel(string key,string model,List<object> turns,string systemText,bool throwDiagnostic=false){
   using var cts=new CancellationTokenSource(TimeSpan.FromSeconds(28));
-  using var request=new HttpRequestMessage(HttpMethod.Post,$"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
-  request.Headers.Add("x-goog-api-key",key);
-  request.Content=JsonContent.Create(new{
+  var payload=new{
    contents=turns,
    systemInstruction=new{parts=new[]{new{text=systemText}}},
    generationConfig=new{maxOutputTokens=4096,temperature=0.65}
-  });
-  var client=factory.CreateClient("gemini");
-  using var response=await client.SendAsync(request,cts.Token);
+  };
+  using var response=await SendUpstreamAsync("gemini","generate",key,model,payload,cts.Token);
   if(!response.IsSuccessStatusCode){
    var rawErr=await response.Content.ReadAsStringAsync(cts.Token);
    var diagMsg="";var diagStatus="";
@@ -229,14 +251,13 @@ Nguyên tắc phản hồi bắt buộc:
  }
 
  public async Task<string> Check(){var config=site.Read();if(config.GeminiKeyEncrypted.Length==0)return "Chưa có khóa Gemini.";
-  var protectorKey=site.InstanceKey();using var request=new HttpRequestMessage(HttpMethod.Get,"https://generativelanguage.googleapis.com/v1beta/models");request.Headers.Add("x-goog-api-key",protectorKey);using var response=await factory.CreateClient("platform").SendAsync(request);if(!response.IsSuccessStatusCode)return "Google từ chối khóa hoặc quyền truy cập (HTTP "+(int)response.StatusCode+"). Không có nội dung người dùng được gửi.";using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync());var models=json.RootElement.GetProperty("models").EnumerateArray().Where(m=>m.TryGetProperty("supportedGenerationMethods",out var methods)&&methods.EnumerateArray().Any(x=>x.ToString()=="generateContent")).Select(m=>m.GetProperty("name").ToString().Replace("models/","")).ToList();var selected=models.Contains("gemini-3.5-flash-lite")?"gemini-3.5-flash-lite":models.Contains(config.GeminiModel)?config.GeminiModel:models.FirstOrDefault(m=>m.Contains("flash")&&!m.Contains("image"))??models.FirstOrDefault();if(selected==null)return "Khóa được chấp nhận nhưng chưa có model tạo văn bản.";await site.Update(d=>{d.GeminiModel=selected;return Task.CompletedTask;});return "Đã xác minh quyền truy cập Gemini. Model: "+selected;
+  var protectorKey=site.InstanceKey();using var response=await SendUpstreamAsync("platform","models",protectorKey,null,null,CancellationToken.None);if(!response.IsSuccessStatusCode)return "Google từ chối khóa hoặc quyền truy cập (HTTP "+(int)response.StatusCode+"). Không có nội dung người dùng được gửi.";using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync());var models=json.RootElement.GetProperty("models").EnumerateArray().Where(m=>m.TryGetProperty("supportedGenerationMethods",out var methods)&&methods.EnumerateArray().Any(x=>x.ToString()=="generateContent")).Select(m=>m.GetProperty("name").ToString().Replace("models/","")).ToList();var selected=models.Contains("gemini-3.5-flash-lite")?"gemini-3.5-flash-lite":models.Contains(config.GeminiModel)?config.GeminiModel:models.FirstOrDefault(m=>m.Contains("flash")&&!m.Contains("image"))??models.FirstOrDefault();if(selected==null)return "Khóa được chấp nhận nhưng chưa có model tạo văn bản.";await site.Update(d=>{d.GeminiModel=selected;return Task.CompletedTask;});return "Đã xác minh quyền truy cập Gemini. Model: "+selected;
  }
  public async Task<(bool Live,List<string> Models)> DiscoverModels(string user){
   var current=site.ModelFor(user);
   if(!site.CanUseAi(user)){var fallback=new List<string>{current};foreach(var m in DefaultCatalog)if(!fallback.Contains(m))fallback.Add(m);return (false,fallback);}
   try{
-   var key=site.ResolveKey(user);using var req=new HttpRequestMessage(HttpMethod.Get,"https://generativelanguage.googleapis.com/v1beta/models");req.Headers.Add("x-goog-api-key",key);
-   using var res=await factory.CreateClient("platform").SendAsync(req);
+   var key=site.ResolveKey(user);using var res=await SendUpstreamAsync("platform","models",key,null,null,CancellationToken.None);
    if(!res.IsSuccessStatusCode){
     var reason="";
     try{using var doc=JsonDocument.Parse(await res.Content.ReadAsStringAsync());if(doc.RootElement.TryGetProperty("error",out var e)){var st=e.TryGetProperty("status",out var s)?s.GetString():"";var mg=e.TryGetProperty("message",out var m)?(m.GetString()??"").Replace(key,"[REDACTED]"):"";reason=$" [{st}: {mg}]";}}catch{}
