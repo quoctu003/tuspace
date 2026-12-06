@@ -44,7 +44,7 @@ ufw --force enable
 
 ### 2. Tải mã nguồn & cấu hình tên miền
 ```bash
-git clone https://github.com/quoctu003/Tu.git /opt/tuspace
+git clone https://github.com/quoctu003/tuspace.git /opt/tuspace
 cd /opt/tuspace/TuInbox
 cp deployment/.env.example deployment/.env
 nano deployment/.env
@@ -79,8 +79,8 @@ rm -f /root/tuspace-backup.tar.gz
 Dự án đã có sẵn tệp cấu hình tự động `render.yaml` và `fly.toml` ở thư mục gốc.
 
 ### Lựa chọn 2A — Render.com (Giao diện kéo thả trên Web)
-1. Đẩy mã nguồn lên GitHub (`https://github.com/quoctu003/Tu` — tuyệt đối không chứa `App_Data`).
-2. Đăng nhập [dashboard.render.com](https://dashboard.render.com) → chọn **New +** → **Blueprint** → chọn kho `quoctu003/Tu`.
+1. Mã nguồn đã được đẩy sẵn lên GitHub (`https://github.com/quoctu003/tuspace` — tuyệt đối không chứa `App_Data`).
+2. Đăng nhập [dashboard.render.com](https://dashboard.render.com) → chọn **New +** → **Blueprint** → chọn kho `quoctu003/tuspace`.
 3. Render tự đọc tệp `render.yaml`, tự chọn vùng **Singapore**, gắn ổ đĩa lưu trữ vĩnh viễn **`tuspace-data` (`2 GB`) vào `/data`** và bật HTTPS miễn phí `https://tuspace-xxxx.onrender.com` (có thể gắn tên miền riêng miễn phí).
 4. Sau khi dịch vụ báo **Live**, mở tab **Shell** trên Render Dashboard và chạy:
    ```sh
