@@ -44,7 +44,7 @@ public class SiteStore {
  public SiteStore(IConfiguration config,IWebHostEnvironment env,IDataProtectionProvider protection,IServiceScopeFactory scopeFactory){cfg=config;scopes=scopeFactory;var folder=Path.GetFullPath(config["Storage:Path"]??"App_Data",env.ContentRootPath);path=Path.Combine(folder,"site-private.json");protector=protection.CreateProtector("TuSpace.GeminiKeys.v1");data=File.Exists(path)?JsonSerializer.Deserialize<SiteConfiguration>(File.ReadAllText(path))??new():new();if(RepairCp437(data.Profile.Name,out var cleanName)){data.Profile.Name=cleanName;try{File.WriteAllText(path,JsonSerializer.Serialize(data));}catch{}}}
  public async Task HydrateFromCloudAsync(){await gate.WaitAsync();try{using var scope=scopes.CreateScope();var db=scope.ServiceProvider.GetRequiredService<InboxDb>();var raw=await CloudBlobStore.LoadAsync(db,CloudBlobStore.SiteConfigKey);if(raw is {Length:>0}){var loaded=JsonSerializer.Deserialize<SiteConfiguration>(raw);if(loaded!=null)data=loaded;}else if(File.Exists(path)){await CloudBlobStore.SaveAsync(db,CloudBlobStore.SiteConfigKey,await File.ReadAllBytesAsync(path));}}finally{gate.Release();}}
  static bool RepairCp437(string? value,out string fixedValue){fixedValue=value??"";if(string.IsNullOrEmpty(value)||!value.Any(c=>c is >= '\u2500' and <= '\u257F'))return false;try{System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);var bytes=System.Text.Encoding.GetEncoding(437).GetBytes(value);var decoded=new System.Text.UTF8Encoding(false,true).GetString(bytes);if(decoded==value)return false;fixedValue=decoded;return true;}catch{return false;}}
- string SafeUnprotect(string? encrypted){if(string.IsNullOrEmpty(encrypted))return "";try{return protector.Unprotect(encrypted);}catch{return "";}}
+ string SafeUnprotect(string? encrypted){if(string.IsNullOrEmpty(encrypted))return "";try{return protector.Unprotect(encrypted).Trim();}catch{return "";}}
  string EnvKey()=>(cfg["GEMINI_API_KEY"]??Environment.GetEnvironmentVariable("GEMINI_API_KEY")??cfg["AI:ApiKey"]??"").Trim();
  string OwnerKey()=>data.OwnerAccountId!=null&&data.UserGeminiKeys.TryGetValue(data.OwnerAccountId,out var ok)?SafeUnprotect(ok):"";
  public SiteConfiguration Read()=>JsonSerializer.Deserialize<SiteConfiguration>(JsonSerializer.Serialize(data))!;
@@ -136,12 +136,11 @@ Nguyên tắc phản hồi bắt buộc:
   var client=factory.CreateClient("gemini");
   using var response=await client.SendAsync(request,cts.Token);
   if(!response.IsSuccessStatusCode){
-   if(throwDiagnostic){
-    using var error=JsonDocument.Parse(await response.Content.ReadAsStringAsync(cts.Token));
-    var message=error.RootElement.TryGetProperty("error",out var detail)&&detail.TryGetProperty("message",out var diagnostic)?diagnostic.ToString().Replace(key,"[REDACTED]"):"";
-    Console.WriteLine("Gemini diagnostic: "+message);
-    throw new InboxFault(response.StatusCode==System.Net.HttpStatusCode.TooManyRequests?"Gemini đã chạm hạn mức. Kiểm tra quota hoặc thử lại sau.":"Gemini chưa chấp nhận yêu cầu (HTTP "+(int)response.StatusCode+"). Kiểm tra API key, model và quyền trong Google AI Studio.",502);
-   }
+   var rawErr=await response.Content.ReadAsStringAsync(cts.Token);
+   var diagMsg="";var diagStatus="";
+   try{using var error=JsonDocument.Parse(rawErr);if(error.RootElement.TryGetProperty("error",out var detail)){if(detail.TryGetProperty("status",out var st))diagStatus=st.GetString()??"";if(detail.TryGetProperty("message",out var diagnostic))diagMsg=(diagnostic.GetString()??"").Replace(key,"[REDACTED]");}}catch{}
+   Console.WriteLine($"Gemini HTTP {(int)response.StatusCode} [{model}] {diagStatus}: {diagMsg}");
+   if(throwDiagnostic)throw new InboxFault(response.StatusCode==System.Net.HttpStatusCode.TooManyRequests?"Gemini đã chạm hạn mức. Kiểm tra quota hoặc thử lại sau.":$"Gemini chưa chấp nhận yêu cầu (HTTP {(int)response.StatusCode} {diagStatus}). {diagMsg}".Trim(),502);
    return null;
   }
   using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync(cts.Token));
@@ -237,7 +236,12 @@ Nguyên tắc phản hồi bắt buộc:
   if(!site.CanUseAi(user)){var fallback=new List<string>{current};foreach(var m in DefaultCatalog)if(!fallback.Contains(m))fallback.Add(m);return (false,fallback);}
   try{
    var key=site.ResolveKey(user);using var req=new HttpRequestMessage(HttpMethod.Get,"https://generativelanguage.googleapis.com/v1beta/models");req.Headers.Add("x-goog-api-key",key);
-   using var res=await factory.CreateClient("platform").SendAsync(req);if(!res.IsSuccessStatusCode)throw new InboxFault("Không lấy được danh sách model từ Google (HTTP "+(int)res.StatusCode+"). Kiểm tra lại API key.",502);
+   using var res=await factory.CreateClient("platform").SendAsync(req);
+   if(!res.IsSuccessStatusCode){
+    var reason="";
+    try{using var doc=JsonDocument.Parse(await res.Content.ReadAsStringAsync());if(doc.RootElement.TryGetProperty("error",out var e)){var st=e.TryGetProperty("status",out var s)?s.GetString():"";var mg=e.TryGetProperty("message",out var m)?(m.GetString()??"").Replace(key,"[REDACTED]"):"";reason=$" [{st}: {mg}]";}}catch{}
+    throw new InboxFault("Không lấy được danh sách model từ Google (HTTP "+(int)res.StatusCode+")"+reason,502);
+   }
    using var json=JsonDocument.Parse(await res.Content.ReadAsStringAsync());
    var live=json.RootElement.GetProperty("models").EnumerateArray()
     .Where(m=>m.TryGetProperty("supportedGenerationMethods",out var methods)&&methods.EnumerateArray().Any(x=>x.ToString()=="generateContent"))

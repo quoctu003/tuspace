@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -45,8 +46,9 @@ if(pgConn!=null){
 }
 builder.Services.AddSingleton<SiteStore>();builder.Services.AddScoped<GeminiService>();builder.Services.AddSingleton<KnowledgeService>();builder.Services.AddSingleton<SecurityShield>();
 builder.Services.AddHttpContextAccessor(); builder.Services.AddScoped<Tenant>(); builder.Services.AddScoped<Connector>(); builder.Services.AddScoped<Ingestion>(); builder.Services.AddSingleton<ChangeBus>(); builder.Services.AddSingleton<PresenceTracker>();
-builder.Services.AddHttpClient("platform",c=>c.Timeout=TimeSpan.FromSeconds(18));
-builder.Services.AddHttpClient("gemini",c=>c.Timeout=TimeSpan.FromSeconds(45));
+static SocketsHttpHandler CreateIpv4Handler()=>new(){ConnectCallback=async(ctx,ct)=>{var addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,AddressFamily.InterNetwork,ct);if(addrs.Length==0)addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,ct);var sock=new Socket(addrs[0].AddressFamily,SocketType.Stream,ProtocolType.Tcp){NoDelay=true};try{await sock.ConnectAsync(new IPEndPoint(addrs[0],ctx.DnsEndPoint.Port),ct);return new NetworkStream(sock,ownsSocket:true);}catch{sock.Dispose();throw;}}};
+builder.Services.AddHttpClient("platform",c=>c.Timeout=TimeSpan.FromSeconds(18)).ConfigurePrimaryHttpMessageHandler(CreateIpv4Handler);
+builder.Services.AddHttpClient("gemini",c=>c.Timeout=TimeSpan.FromSeconds(45)).ConfigurePrimaryHttpMessageHandler(CreateIpv4Handler);
 builder.Services.AddSingleton<SocialTickets>();builder.Services.AddScoped<SocialLogin>();builder.Services.AddScoped<ChannelHistory>();builder.Services.AddHostedService<SocialTokenRefresh>();
 builder.Services.AddHostedService(sp=>new SpaceMaintenanceWorker(sp.GetRequiredService<IServiceScopeFactory>(),sp.GetRequiredService<ILogger<SpaceMaintenanceWorker>>(),storage));
 builder.Services.AddAntiforgery(o=>{o.HeaderName="X-CSRF-TOKEN";o.Cookie.Name="TuInbox.Csrf";o.Cookie.SameSite=SameSiteMode.Strict;o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;});
