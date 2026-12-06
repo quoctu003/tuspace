@@ -1,8 +1,8 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d38';
-import {startFx} from './portfolio-fx.js?v=3d38';
-import {initRoyalDeck} from './royal-deck.js?v=3d38';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d38';
+import {startMotion} from './portfolio-motion.js?v=3d39';
+import {startFx} from './portfolio-fx.js?v=3d39';
+import {initRoyalDeck} from './royal-deck.js?v=3d39';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d39';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -280,7 +280,10 @@ export function renderProfile(rawProfile){
  const timeline=$('#timeline');timeline.replaceChildren();
  for(const item of p.milestones||[]){
   const article=node('article',null,'glass timeline-card');
+  article.tabIndex=0;
   article.append(node('time',item.period),node('h3',item.title),node('p',item.description));
+  article.addEventListener('click',()=>article.classList.toggle('is-expanded'));
+  article.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();article.classList.toggle('is-expanded');}});
   timeline.append(article);
  }
  put('[data-milestone-count]',String((p.milestones||[]).length));

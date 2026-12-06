@@ -26,7 +26,7 @@ export function startMotion(profile={}){
  // Start animated by default even on Windows PCs where OS window-minimize animations are off;
  // still honor live runtime reduced-motion toggles via media.addEventListener('change').
  let adaptiveLow=false,ultraLow=false,reduced=false,low=profile.motionQuality==='light'||deviceLow(),w=1,h=1,raf=null,last=0,t=0,seasonTime=0,cost=0,slowFrames=0;
- let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,pointerAt=-10000,progress=0,dirty=true,gx=x,gy=y;
+ let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,pointerAt=-10000,progress=0,dirty=true,gx=x,gy=y,maxScroll=1;
  let stars=[],sphere=[],orbit=[],orbit2=[],flora=[],meteors=[],ripples=[],tiltX=0,tiltY=0,warp=0,lastScroll=0;
  // Pre-allocated ring buffer for comet trail (zero array shift/allocation per frame).
  const TRAIL_LEN=22,trailX=new Float32Array(TRAIL_LEN),trailY=new Float32Array(TRAIL_LEN);let trailHead=0,trailCount=0;
@@ -101,6 +101,7 @@ export function startMotion(profile={}){
   sphere=Array.from({length:n},(_,i)=>{const yy=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-yy*yy)),th=golden*i;return [Math.cos(th)*r,yy,Math.sin(th)*r,i%8===0,i%19===0];});
   const m=ultraLow?34:(low?50:115);orbit=Array.from({length:m},(_,i)=>{const a=i/m*Math.PI*2,rr=1.42+Math.random()*.38;return [Math.cos(a)*rr,(Math.random()-.5)*.05,Math.sin(a)*rr,Math.random()*6.28];});
   const m2=ultraLow?18:(low?28:72);orbit2=Array.from({length:m2},(_,i)=>{const a=i/m2*Math.PI*2,rr=1.95+Math.random()*.22;return [Math.cos(a)*rr,(Math.random()-.5)*.04,Math.sin(a)*rr,Math.random()*6.28];});
+  maxScroll=Math.max(1,(document.documentElement?.scrollHeight||document.body.scrollHeight||h)-h);
   dirty=true;
  }
 
@@ -113,7 +114,7 @@ export function startMotion(profile={}){
  }
  const pTmp=[0,0,0,1];
 
- function scroll(){const sy=scrollY||0;warp=Math.min(7,warp+Math.abs(sy-lastScroll)*.022);lastScroll=sy;progress=Math.min(sy/Math.max(1,document.body.scrollHeight-innerHeight),1);dirty=true;document.body.classList.toggle('past-hero',sy>h*1.15);if(reduced&&bar)bar.style.width=(progress*100)+'%';}
+ function scroll(){const sy=scrollY||0;warp=Math.min(7,warp+Math.abs(sy-lastScroll)*.022);lastScroll=sy;progress=Math.min(Math.max(0,sy/maxScroll),1);dirty=true;document.body.classList.toggle('past-hero',sy>h*1.15);if(reduced&&bar)bar.style.transform='scaleX('+progress.toFixed(4)+')';}
  function pointer(e){if(!fine||reduced)return;x=e.clientX;y=e.clientY;pointerAt=performance.now();if(cursor)cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';ring?.classList.toggle('big',!!e.target.closest?.('a,button,input,textarea'));}
  function clickWave(e){if(reduced||ultraLow||typeof e.clientX!=='number')return;ripples.push({x:e.clientX,y:e.clientY,r:6,life:1});if(ripples.length>4)ripples.shift();}
 
@@ -350,16 +351,18 @@ export function startMotion(profile={}){
   const minGap=ultraLow?24:16.38;
   if(!last||now-last>=minGap){
    const begin=performance.now(),dt=last?Math.min((now-last)/1000,.08):0;last=now;
-   if(dirty){if(bar)bar.style.width=(progress*100)+'%';dirty=false;}
+   if(dirty){if(bar)bar.style.transform='scaleX('+progress.toFixed(4)+')';dirty=false;}
    if(!reduced){
     t+=dt;seasonTime+=dt;
     if(profile.autoSeason!==false&&seasonTime>=30){seasonTime=0;setSeason(order[(order.indexOf(season)+1)%4]);}
-    if(fine&&!low){rx+=(x-rx)*.22;ry+=(y-ry)*.22;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
-    const near=fine&&now-pointerAt<2200;
-    const pxVal=near?(x/w-.5)*22:Math.sin(t*.32)*(low?4:10);
-    const pyVal=near?(y/h-.5)*16:Math.cos(t*.27)*(low?3:7);
-    world.style.setProperty('--px',pxVal.toFixed(2)+'px');
-    world.style.setProperty('--py',pyVal.toFixed(2)+'px');
+    if(fine){
+     if(!low){rx+=(x-rx)*.22;ry+=(y-ry)*.22;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
+     const near=now-pointerAt<2200;
+     const pxVal=near?(x/w-.5)*22:Math.sin(t*.32)*(low?4:10);
+     const pyVal=near?(y/h-.5)*16:Math.cos(t*.27)*(low?3:7);
+     world.style.setProperty('--px',pxVal.toFixed(2)+'px');
+     world.style.setProperty('--py',pyVal.toFixed(2)+'px');
+    }
    }
    draw(reduced?0:dt,now);
    // Real-time frame budget monitor: smoothly steps down detail only under sustained heavy load.
@@ -373,6 +376,7 @@ export function startMotion(profile={}){
  }
  function resume(){document.body.classList.toggle('scene-idle',document.hidden);if(raf!==null){cancelAnimationFrame(raf);raf=null;}last=0;if(!document.hidden)raf=requestAnimationFrame(frame);}
  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{updateQuality();resize();scroll();resume();},150);},{passive:true});
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>{maxScroll=Math.max(1,(document.documentElement?.scrollHeight||h)-h);dirty=true;});ro.observe(document.body);}
  addEventListener('scroll',scroll,{passive:true});addEventListener('pointermove',pointer,{passive:true});addEventListener('pointerdown',clickWave,{passive:true});document.addEventListener('visibilitychange',resume);
  media?.addEventListener?.('change',()=>{reduced=media.matches;resume();});
  addEventListener('pagehide',()=>{if(raf!==null)cancelAnimationFrame(raf);raf=null;document.body.classList.add('scene-idle');});addEventListener('pageshow',resume);

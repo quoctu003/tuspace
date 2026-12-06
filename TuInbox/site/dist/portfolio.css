@@ -100,7 +100,6 @@ form input,form textarea{width:100%;padding:14px 16px;border-radius:12px;border:
 form input:focus,form textarea:focus{outline:none;border-color:var(--a)}
 #msg{min-height:1.5em;font-size:15px;color:var(--a);margin:0}
 footer{text-align:center;color:var(--muted);padding:40px 5vw calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:15px;background:rgba(5,5,16,.6)}
-body{transition:background .9s}
 footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){body.motion-paused *{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.rv{opacity:1;transform:none}}
 
@@ -154,7 +153,6 @@ body.motion-paused .card-front::after,body.motion-paused .die-face::after{animat
 @property --c{syntax:"<color>";inherits:true;initial-value:#ff7ad9}
 @property --bg{syntax:"<color>";inherits:true;initial-value:#050510}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-:root{transition:--a 1.6s ease,--b 1.6s ease,--c 1.6s ease,--bg 1.6s ease}
 #aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #aurora i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.55;animation:drift 28s ease-in-out infinite alternate;will-change:transform}
 #aurora i:nth-child(1){left:-25vmax;top:-32vmax;background:radial-gradient(circle,color-mix(in srgb,var(--a) 24%,transparent),transparent 62%)}
