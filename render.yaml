@@ -1,17 +1,13 @@
-# Render.com 1-Click Production Blueprint (HTTPS + Persistent Disk + Auto-Healing Healthcheck)
+# Render.com Free Production Blueprint (HTTPS + Supabase PostgreSQL Cloud Persistence + Auto-Healing Healthcheck)
 services:
   - type: web
     name: tuspace
     runtime: docker
     dockerfilePath: ./TuInbox/Dockerfile
     dockerContext: ./TuInbox
-    plan: starter
+    plan: free
     region: singapore
     healthCheckPath: /health
-    disk:
-      name: tuspace-data
-      mountPath: /data
-      sizeGB: 2
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
@@ -23,3 +19,5 @@ services:
         value: "true"
       - key: AllowedHosts
         value: "*"
+      - key: DATABASE_URL
+        sync: false

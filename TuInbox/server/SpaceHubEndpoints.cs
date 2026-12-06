@@ -31,6 +31,7 @@ public static class SpaceHubEndpoints
             {
                 if (!string.IsNullOrEmpty(d.StorageFileName))
                 {
+                    await CloudBlobStore.DeleteAsync(db, "drop:" + d.StorageFileName);
                     var p = Path.Combine(dropDir, d.StorageFileName);
                     try { if (File.Exists(p)) File.Delete(p); } catch { }
                 }
@@ -483,8 +484,12 @@ public static class SpaceHubEndpoints
                     drop.FileSize = upload.Length;
                     drop.StorageFileName = drop.Id + ".bin";
                     var diskPath = Path.Combine(dropDir, drop.StorageFileName);
-                    await using var fs = File.Create(diskPath);
-                    await upload.CopyToAsync(fs);
+                    await using (var fs = File.Create(diskPath))
+                    {
+                        await upload.CopyToAsync(fs);
+                    }
+                    if (PostgresConfig.IsPostgres(db))
+                        await CloudBlobStore.SaveAsync(db, "drop:" + drop.StorageFileName, await File.ReadAllBytesAsync(diskPath));
                 }
 
                 db.DropTransfers.Add(drop);
@@ -525,6 +530,7 @@ public static class SpaceHubEndpoints
                     {
                         if (!string.IsNullOrEmpty(drop.StorageFileName))
                         {
+                            await CloudBlobStore.DeleteAsync(db, "drop:" + drop.StorageFileName);
                             var dp = Path.Combine(dropDir, drop.StorageFileName);
                             try { if (File.Exists(dp)) File.Delete(dp); } catch { }
                         }
@@ -581,6 +587,11 @@ public static class SpaceHubEndpoints
             var drop = await db.DropTransfers.SingleOrDefaultAsync(d => d.Id == id && d.ExpiresAt > DateTime.UtcNow);
             if (drop == null || string.IsNullOrEmpty(drop.StorageFileName)) return Results.NotFound();
             var diskPath = Path.Combine(dropDir, drop.StorageFileName);
+            if (!File.Exists(diskPath) && PostgresConfig.IsPostgres(db))
+            {
+                var blob = await CloudBlobStore.LoadAsync(db, "drop:" + drop.StorageFileName);
+                if (blob != null) await File.WriteAllBytesAsync(diskPath, blob);
+            }
             if (!File.Exists(diskPath)) return Results.NotFound();
 
             var fileName = drop.FileName;
@@ -591,6 +602,7 @@ public static class SpaceHubEndpoints
             {
                 var bytes = await File.ReadAllBytesAsync(diskPath);
                 db.DropTransfers.Remove(drop);
+                await CloudBlobStore.DeleteAsync(db, "drop:" + drop.StorageFileName);
                 try { File.Delete(diskPath); } catch { }
                 await db.SaveChangesAsync();
                 bus.PublishAll();
@@ -610,6 +622,7 @@ public static class SpaceHubEndpoints
                 throw new InboxFault("Bạn không có quyền thu hồi gói chia sẻ này.", 403);
             if (!string.IsNullOrEmpty(drop.StorageFileName))
             {
+                await CloudBlobStore.DeleteAsync(db, "drop:" + drop.StorageFileName);
                 var diskPath = Path.Combine(dropDir, drop.StorageFileName);
                 try { if (File.Exists(diskPath)) File.Delete(diskPath); } catch { }
             }

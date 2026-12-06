@@ -10,6 +10,7 @@ RUN dotnet publish server/TuInbox.csproj -c Release --no-restore -o /app/publish
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
+ENV PORT=8080
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV Storage__Path=/data

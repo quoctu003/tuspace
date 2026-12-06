@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
@@ -68,7 +69,10 @@ public class BookingSlot {
  public int DurationMinutes {get;set;} = 30; public string MeetMode {get;set;} = "online"; public string Status {get;set;} = "pending";
  public string OwnerReply {get;set;} = ""; public string? CalendarRecordId {get;set;} public DateTime CreatedAt {get;set;} = DateTime.UtcNow;
 }
-public class InboxDb(DbContextOptions<InboxDb> options) : DbContext(options) {
+public class CloudBlob {
+ public string Key {get;set;} = ""; public byte[] Data {get;set;} = []; public DateTime UpdatedAt {get;set;} = DateTime.UtcNow;
+}
+public class InboxDb(DbContextOptions<InboxDb> options) : DbContext(options), IDataProtectionKeyContext {
  public DbSet<Account> Accounts => Set<Account>(); public DbSet<Shop> Shops => Set<Shop>(); public DbSet<Member> Members => Set<Member>();
  public DbSet<Channel> Channels => Set<Channel>(); public DbSet<Contact> Contacts => Set<Contact>(); public DbSet<Conversation> Conversations => Set<Conversation>();
  public DbSet<Message> Messages => Set<Message>(); public DbSet<ReplyTemplate> Templates => Set<ReplyTemplate>(); public DbSet<Invitation> Invitations => Set<Invitation>(); public DbSet<Audit> Audits => Set<Audit>();
@@ -76,14 +80,17 @@ public class InboxDb(DbContextOptions<InboxDb> options) : DbContext(options) {
  public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>(); public DbSet<SchemaMigration> SchemaMigrations => Set<SchemaMigration>();
  public DbSet<LoungePost> LoungePosts => Set<LoungePost>(); public DbSet<DropTransfer> DropTransfers => Set<DropTransfer>();
  public DbSet<GuestbookEntry> GuestbookEntries => Set<GuestbookEntry>(); public DbSet<BookingSlot> BookingSlots => Set<BookingSlot>();
+ public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>(); public DbSet<CloudBlob> CloudBlobs => Set<CloudBlob>();
  protected override void OnModelCreating(ModelBuilder b) {
+  var isPg = Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+  b.Entity<CloudBlob>().HasKey(x=>x.Key);
   b.Entity<Account>().HasIndex(x=>x.Email).IsUnique(); b.Entity<Member>().HasIndex(x=>new{x.ShopId,x.UserId}).IsUnique();
   b.Entity<Account>().HasIndex(x=>x.UserName).IsUnique().HasFilter("\"UserName\" IS NOT NULL");
   b.Entity<Contact>().HasIndex(x=>new{x.ChannelId,x.ExternalId}).IsUnique(); b.Entity<Conversation>().HasIndex(x=>new{x.ShopId,x.ContactId}).IsUnique();
   b.Entity<Message>().HasIndex(x=>x.DedupKey).IsUnique(); b.Entity<Message>().HasIndex(x=>new{x.ShopId,x.ClientId}).IsUnique();
   b.Entity<Message>().HasIndex(x=>new{x.ShopId,x.ConversationId}); b.Entity<Invitation>().HasIndex(x=>x.TokenHash).IsUnique();
   b.Entity<WorkspaceRecord>().HasIndex(x=>new{x.ShopId,x.UserId,x.Kind});
-  b.Entity<Channel>().HasIndex(x=>new{x.Type,x.ExternalId}).IsUnique().HasFilter("\"IsDemo\" = 0 AND \"ExternalId\" <> '' AND \"Type\" <> 'simulator'");
+  b.Entity<Channel>().HasIndex(x=>new{x.Type,x.ExternalId}).IsUnique().HasFilter(isPg ? "\"IsDemo\" = FALSE AND \"ExternalId\" <> '' AND \"Type\" <> 'simulator'" : "\"IsDemo\" = 0 AND \"ExternalId\" <> '' AND \"Type\" <> 'simulator'");
   b.Entity<Member>().HasOne<Shop>().WithMany().HasForeignKey(x=>x.ShopId).OnDelete(DeleteBehavior.Cascade);
   b.Entity<Member>().HasOne<Account>().WithMany().HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Cascade);
   b.Entity<Channel>().HasOne<Shop>().WithMany().HasForeignKey(x=>x.ShopId).OnDelete(DeleteBehavior.Cascade);

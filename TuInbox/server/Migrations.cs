@@ -21,8 +21,22 @@ public static class DatabaseMigrator
 {
     public static async Task EnsureMigratedAsync(InboxDb db)
     {
+        if (PostgresConfig.IsPostgres(db))
+        {
+            await db.Database.EnsureCreatedAsync();
+            await db.Database.ExecuteSqlRawAsync(
+                """CREATE TABLE IF NOT EXISTS "DataProtectionKeys" ("Id" SERIAL PRIMARY KEY, "FriendlyName" TEXT NULL, "Xml" TEXT NULL);""");
+            await db.Database.ExecuteSqlRawAsync(
+                """CREATE TABLE IF NOT EXISTS "CloudBlobs" ("Key" TEXT PRIMARY KEY, "Data" BYTEA NOT NULL, "UpdatedAt" TIMESTAMPTZ NOT NULL);""");
+            return;
+        }
+
         await db.Database.EnsureCreatedAsync();
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;");
+        await db.Database.ExecuteSqlRawAsync(
+            """CREATE TABLE IF NOT EXISTS "DataProtectionKeys" ("Id" INTEGER NOT NULL CONSTRAINT "PK_DataProtectionKeys" PRIMARY KEY AUTOINCREMENT, "FriendlyName" TEXT NULL, "Xml" TEXT NULL);""");
+        await db.Database.ExecuteSqlRawAsync(
+            """CREATE TABLE IF NOT EXISTS "CloudBlobs" ("Key" TEXT NOT NULL CONSTRAINT "PK_CloudBlobs" PRIMARY KEY, "Data" BLOB NOT NULL, "UpdatedAt" TEXT NOT NULL);""");
         await db.Database.ExecuteSqlRawAsync(
             """CREATE TABLE IF NOT EXISTS "SchemaMigrations" ("Id" TEXT NOT NULL CONSTRAINT "PK_SchemaMigrations" PRIMARY KEY, "AppliedAt" TEXT NOT NULL);""");
 

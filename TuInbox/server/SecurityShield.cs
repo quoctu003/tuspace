@@ -158,6 +158,7 @@ public sealed class SpaceMaintenanceWorker(IServiceScopeFactory scopes, ILogger<
                     {
                         var p = Path.Combine(dropDir, d.StorageFileName);
                         try { if (File.Exists(p)) File.Delete(p); } catch { }
+                        await CloudBlobStore.DeleteAsync(db, "drop:" + d.StorageFileName, stoppingToken);
                     }
                 }
                 if (expiredDrops.Count > 0)
@@ -170,8 +171,9 @@ public sealed class SpaceMaintenanceWorker(IServiceScopeFactory scopes, ILogger<
                 var cutoff = now.AddDays(-7);
                 await db.Invitations.Where(i => i.ExpiresAt < cutoff).ExecuteDeleteAsync(stoppingToken);
 
-                // 3) Passive SQLite WAL checkpoint to keep WAL file compact 24/7 without blocking readers/writers
-                await db.Database.ExecuteSqlRawAsync("PRAGMA wal_checkpoint(PASSIVE);", stoppingToken);
+                // 3) Passive SQLite WAL checkpoint when running on local SQLite
+                if (!PostgresConfig.IsPostgres(db))
+                    await db.Database.ExecuteSqlRawAsync("PRAGMA wal_checkpoint(PASSIVE);", stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
