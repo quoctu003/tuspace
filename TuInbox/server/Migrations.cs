@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace TuInbox;
 
@@ -23,7 +25,19 @@ public static class DatabaseMigrator
     {
         if (PostgresConfig.IsPostgres(db))
         {
-            await db.Database.EnsureCreatedAsync();
+            await db.Database.OpenConnectionAsync();
+            bool hasAccounts;
+            await using (var cmd = db.Database.GetDbConnection().CreateCommand())
+            {
+                cmd.CommandText = "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'Accounts');";
+                hasAccounts = (bool)(await cmd.ExecuteScalarAsync() ?? false);
+            }
+            if (!hasAccounts)
+            {
+                await db.Database.ExecuteSqlRawAsync("""DROP TABLE IF EXISTS "DataProtectionKeys", "CloudBlobs";""");
+                var creator = db.Database.GetService<IRelationalDatabaseCreator>();
+                await creator.CreateTablesAsync();
+            }
             await db.Database.ExecuteSqlRawAsync(
                 """CREATE TABLE IF NOT EXISTS "DataProtectionKeys" ("Id" SERIAL PRIMARY KEY, "FriendlyName" TEXT NULL, "Xml" TEXT NULL);""");
             await db.Database.ExecuteSqlRawAsync(
