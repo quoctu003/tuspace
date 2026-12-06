@@ -2410,3 +2410,287 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  border:1.5px solid rgba(255,216,107,.5);
  font:800 21px/1.3 var(--head);color:#fef08a;
 }
+
+/* =========================================================================
+   v=3d44 · PURE COLLECTOR MYSTERY ART CARDS & TACTILE GAME TABLETOPS
+   ========================================================================= */
+.rdeck-card.art-card{
+ height:auto!important;
+ aspect-ratio:39 / 60;
+}
+@media(max-width:1080px) and (min-width:681px){
+ .rdeck-hand{max-width:486px}
+}
+.rdeck-card.art-card .rdeck-front{
+ padding:0!important;
+ background:#070914!important;
+ border:1.8px solid rgba(245,208,118,.88)!important;
+ border-radius:15px;
+ box-shadow:
+  0 20px 42px -12px rgba(0,0,0,.92),
+  0 0 28px -8px rgba(245,190,90,.42),
+  inset 0 0 0 1px rgba(255,248,214,.38)!important;
+}
+.rdeck-card.art-card:hover .rdeck-front{
+ border-color:#ffe89e!important;
+ box-shadow:
+  0 26px 52px -10px rgba(0,0,0,.95),
+  0 0 36px -4px rgba(255,216,107,.62),
+  inset 0 0 0 1.5px rgba(255,250,225,.65)!important;
+}
+.rdeck-art-img{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;object-position:center;
+ display:block;pointer-events:none;border-radius:13.5px;
+ transition:transform .42s cubic-bezier(.22,1,.36,1),filter .32s;
+ filter:contrast(1.04) saturate(1.06);
+}
+.rdeck-card.art-card:hover .rdeck-art-img{
+ transform:scale(1.035);
+ filter:contrast(1.08) saturate(1.12) brightness(1.05);
+}
+.rdeck-gilded-rim{
+ position:absolute;inset:0;border-radius:13.5px;pointer-events:none;z-index:2;
+ background:
+  radial-gradient(170px circle at var(--gx,50%) var(--gy,28%),rgba(255,243,196,.26),transparent 66%),
+  linear-gradient(180deg,rgba(0,0,0,.04) 0%,transparent 28%,transparent 72%,rgba(0,0,0,.48) 100%);
+ box-shadow:
+  inset 0 0 0 2.5px rgba(14,10,6,.55),
+  inset 0 0 0 3.7px rgba(245,208,118,.52),
+  inset 0 0 18px rgba(0,0,0,.55);
+}
+.rdeck-roman-seal{
+ position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:3;
+ padding:2px 9px;border-radius:999px;pointer-events:none;
+ font:800 9.5px/1.2 var(--head);letter-spacing:.16em;color:#fef08a;
+ background:linear-gradient(180deg,rgba(18,13,8,.88),rgba(6,5,10,.94));
+ border:1px solid rgba(245,208,118,.72);
+ box-shadow:0 3px 10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,250,220,.3);
+}
+@media(max-width:680px){
+ .rdeck-card.art-card .rdeck-front,.rdeck-card.art-card .rdeck-back{border-radius:12px}
+ .rdeck-art-img,.rdeck-gilded-rim{border-radius:10.5px}
+ .rdeck-roman-seal{bottom:5px;padding:1.5px 6.5px;font-size:8px;letter-spacing:.1em}
+}
+
+/* Mystery Card Flip Back with Illuminated Ghost Artwork & Medallion */
+.rdeck-card.art-card .rdeck-back{
+ position:relative;overflow:hidden;
+ background:linear-gradient(160deg,#120e1e 0%,#070915 55%,#17100c 100%)!important;
+ border:1.8px solid rgba(245,208,118,.88)!important;
+ box-shadow:0 22px 44px -10px rgba(0,0,0,.95),inset 0 0 0 3px rgba(245,208,118,.22);
+ padding:12px 10px;
+}
+.rdeck-back-ghost{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ opacity:.22;filter:blur(5px) saturate(1.2);transform:scale(1.08);pointer-events:none;
+}
+.rdeck-card.art-card .rdeck-back>*:not(.rdeck-back-ghost){position:relative;z-index:2}
+.rdeck-back-art-medallion{
+ width:56px;height:74px;border-radius:9px;overflow:hidden;
+ border:1.5px solid #fde68a;
+ box-shadow:0 8px 20px rgba(0,0,0,.78),0 0 16px rgba(245,208,118,.32);
+}
+.rdeck-back-art-medallion img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:680px){
+ .rdeck-card.art-card .rdeck-back{padding:8px 6px}
+ .rdeck-back-art-medallion{width:38px;height:50px;border-radius:6px}
+}
+
+/* Modal Header Gilded 3D Card Crest */
+.rgame-head-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.rgame-card-crest{
+ flex-shrink:0;width:39px;height:60px;border-radius:7px;overflow:hidden;
+ border:1.5px solid #f5d076;
+ box-shadow:0 6px 16px rgba(0,0,0,.75),0 0 14px rgba(245,208,118,.32);
+ transform:rotate(-3deg);
+ background:#090b16;
+}
+.rgame-card-crest img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Game III (Mind): Crushed Amethyst Velvet Oracle Table & 3D Crystal Orb */
+.mind-velvet-table{
+ background:
+  radial-gradient(ellipse at 50% 20%,rgba(192,132,252,.22),transparent 65%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),
+  radial-gradient(circle at 50% 50%,#281048 0%,#16092b 62%,#0b0518 100%)!important;
+ border:4px solid #33184a!important;
+ box-shadow:0 0 0 1.5px rgba(233,213,255,.45),inset 0 0 0 1.5px rgba(245,208,118,.32),inset 0 10px 26px rgba(0,0,0,.62),0 14px 30px rgba(0,0,0,.7)!important;
+}
+.tarot-scroll-box{
+ padding:12px 14px;border-radius:12px;margin-bottom:12px;
+ background:linear-gradient(160deg,rgba(254,243,199,.1),rgba(30,15,58,.75));
+ border:1px solid rgba(245,208,118,.4);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.mind-plaque{
+ background:linear-gradient(155deg,rgba(36,19,68,.92),rgba(17,9,36,.95))!important;
+ border:1.2px solid rgba(216,180,254,.32)!important;
+ box-shadow:0 3px 0 rgba(8,4,18,.85),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.mind-plaque:hover:not(:disabled){
+ border-color:#fde68a!important;background:linear-gradient(155deg,rgba(76,29,149,.65),rgba(30,14,62,.95))!important;
+}
+.crystal-orb-stage{text-align:center;padding:12px 8px 6px}
+.crystal-orb-globe{
+ position:relative;width:136px;height:136px;margin:0 auto 8px;display:grid;place-items:center;
+ filter:drop-shadow(0 0 24px rgba(192,132,252,.55));
+}
+.crystal-orb-svg{width:100%;height:100%;display:block}
+.crystal-orb-rune{
+ position:absolute;top:45%;left:50%;transform:translate(-50%,-55%);
+ font-size:44px;line-height:1;color:#fef08a;
+ text-shadow:0 0 16px #fff,0 0 28px #e879f9;
+ animation:orb-rune-pulse 2.2s ease-in-out infinite alternate;
+}
+@keyframes orb-rune-pulse{from{transform:translate(-50%,-52%) scale(.96)}to{transform:translate(-50%,-58%) scale(1.08)}}
+.crystal-orb-title{font:800 18px/1.3 var(--head);color:#fef08a}
+
+/* Game IV (Detective): Smoked Mahogany Investigation Desk & Manila Case Dossier */
+.noir-desk-table{
+ background:
+  repeating-linear-gradient(90deg,rgba(255,220,170,.015) 0 3px,transparent 3px 9px),
+  radial-gradient(circle at 50% 30%,#2a1812 0%,#190e0b 65%,#100907 100%)!important;
+ border:5px solid #3d2116!important;
+ box-shadow:0 0 0 1.5px rgba(245,208,118,.45),inset 0 0 0 1px rgba(251,191,36,.28),inset 0 10px 26px rgba(0,0,0,.7),0 16px 32px rgba(0,0,0,.75)!important;
+}
+.case-dossier-folder{
+ position:relative;padding:13px 14px;border-radius:11px;margin-bottom:11px;
+ background:linear-gradient(165deg,#33261b 0%,#241b13 100%);
+ border:1.2px solid rgba(251,191,36,.42);
+ box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(254,243,199,.14);
+}
+.case-dossier-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.case-folder-tab{
+ font:800 11.5px/1.2 var(--head);letter-spacing:.06em;color:#fde68a;
+ padding:4px 10px;border-radius:7px;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.45);
+}
+.crimson-stamp{
+ font:900 10px/1 var(--head);letter-spacing:.14em;color:#fda4af;
+ padding:4px 8px;border:2px double #fb7185;border-radius:4px;
+ background:rgba(159,18,57,.28);transform:rotate(-4deg);
+}
+.case-scene-text{font:500 13.8px/1.52 var(--body);color:#fef3c7;margin:0 0 10px}
+.det-evidence-card{
+ position:relative;padding:10px 10px 9px!important;border-radius:9px!important;
+ background:linear-gradient(165deg,#1f1916,#15110f)!important;
+ border:1px solid rgba(251,191,36,.38)!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+.det-evidence-card strong{display:block;font:700 12px/1.3 var(--head);color:#fde68a}
+.det-evidence-card.inspected{
+ background:linear-gradient(165deg,rgba(120,53,15,.5),rgba(30,20,12,.92))!important;
+ border-color:#fbbf24!important;box-shadow:0 0 16px -4px rgba(251,191,36,.45);
+}
+.det-pin{
+ position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#fde68a,#b45309);
+ box-shadow:0 1px 3px #000;
+}
+.det-accuse-title{font:800 11.5px/1.2 var(--head);letter-spacing:.06em;color:#fde68a;margin-bottom:7px}
+.suspect-dossier{
+ background:rgba(20,14,12,.88)!important;border:1px solid rgba(251,191,36,.28)!important;
+}
+
+/* Game V (Riddle): Museum Gilded Art Frames, Ivory Tiles & Brushed-Brass Cryptex */
+.atelier-brass-table{
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(56,189,248,.16),transparent 62%),
+  radial-gradient(circle at 50% 55%,#0e223d 0%,#081426 64%,#050b16 100%)!important;
+ border:4px solid #3c2d17!important;
+ box-shadow:0 0 0 1.5px rgba(245,208,118,.52),inset 0 0 0 1.5px rgba(245,208,118,.28),inset 0 10px 26px rgba(0,0,0,.65),0 16px 32px rgba(0,0,0,.72)!important;
+}
+.gallery-wall{
+ background:radial-gradient(circle at 50% 25%,rgba(255,232,166,.12),rgba(7,12,26,.92))!important;
+ border:1.5px solid rgba(245,208,118,.42)!important;padding:16px 14px!important;
+}
+.gilded-art-frame{
+ min-width:86px;padding:10px 14px!important;border-radius:10px!important;
+ background:radial-gradient(circle at 50% 35%,#1e293b,#090d1a)!important;
+ border:3px solid #d4af37!important;
+ box-shadow:0 0 0 1px #785616,inset 0 0 12px rgba(0,0,0,.75),0 10px 20px rgba(0,0,0,.6)!important;
+}
+.gilded-art-frame small{display:block;margin-top:4px;font:700 11px/1.2 var(--head);color:#fde68a!important}
+.rebus-hint-line{text-align:center;color:#e2e8f0;font-size:12.5px;margin:0 0 8px}
+.ivory-tile-slot{
+ width:34px;height:38px;border-radius:8px;
+ background:rgba(9,15,32,.88);border:1.5px dashed rgba(245,208,118,.52);
+ box-shadow:inset 0 2px 5px rgba(0,0,0,.6);
+}
+.ivory-tile-slot.filled{
+ background:linear-gradient(160deg,#fffbeb,#f3e8c8);
+ color:#1e1b18!important;border:1.5px solid #d97706;
+ box-shadow:0 3px 0 #92400e,0 6px 12px rgba(0,0,0,.5);
+}
+.brass-keycap-letter{
+ background:linear-gradient(180deg,#263859,#131e35)!important;
+ border:1px solid rgba(245,208,118,.48)!important;
+ box-shadow:0 3px 0 #090e1a,inset 0 1px 0 rgba(255,255,255,.18);
+ transition:transform .12s,box-shadow .12s;
+}
+.brass-keycap-letter:hover:not(:disabled){transform:translateY(-2px);border-color:#fde68a!important}
+.cryptex-drum-housing{
+ display:flex;justify-content:center;align-items:center;gap:10px;
+ padding:12px 16px;margin:10px auto;max-width:340px;border-radius:14px;
+ background:linear-gradient(180deg,#291d12,#45301c 50%,#1f160d);
+ border:2px solid #d4af37;
+ box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 10px 24px rgba(0,0,0,.65);
+}
+.cryptex-wheel{
+ width:58px;height:86px;border-radius:9px;padding:4px 0;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ background:linear-gradient(180deg,#5c4018 0%,#e6c267 28%,#fff6d6 50%,#cfa346 72%,#4f3613 100%);
+ border:1.5px solid #fde68a;
+ box-shadow:0 4px 10px rgba(0,0,0,.7),inset 0 0 6px rgba(0,0,0,.45);
+ color:#1c1306;transition:transform .14s;
+}
+.cryptex-wheel:hover:not(:disabled){transform:scale(1.05)}
+.cryptex-wheel small{font-size:12px;opacity:.45;line-height:1}
+.cryptex-wheel b{
+ font-size:24px;line-height:1;padding:3px 9px;border-radius:5px;
+ background:rgba(255,255,255,.55);border-top:1px solid rgba(120,80,20,.4);border-bottom:1px solid rgba(120,80,20,.4);
+}
+
+/* Game VI (Legend): Imperial Marble & Gold Championship Stage */
+.imperial-arena-table{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(250,204,21,.22),transparent 62%),
+  radial-gradient(circle at 50% 60%,#1c1624 0%,#0c0a16 65%,#06050c 100%)!important;
+ border:4px solid #4a3714!important;
+ box-shadow:0 0 0 1.5px #f5d076,inset 0 0 0 1.5px rgba(245,208,118,.32),inset 0 10px 28px rgba(0,0,0,.7),0 16px 34px rgba(0,0,0,.78)!important;
+}
+.arena-tower-bar{
+ display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:9px;
+}
+.arena-step{
+ text-align:center;padding:4px 3px;border-radius:7px;
+ font:800 10.5px/1.2 var(--head);color:#94a3b8;
+ background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.2);
+}
+.arena-step.done{color:#6ee7b7;border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.14)}
+.arena-step.current{
+ color:#1c1306;background:linear-gradient(135deg,#fef08a,#f59e0b);
+ border-color:#fff;box-shadow:0 0 14px rgba(245,158,11,.55);
+}
+.arena-lifelines{display:flex;gap:6px;flex-wrap:wrap}
+.lifeline-medallion{
+ padding:5px 10px;border-radius:999px;cursor:pointer;
+ font:800 11px/1.2 var(--head);color:#fef3c7;
+ background:linear-gradient(145deg,#3b2a10,#1f1608);
+ border:1.2px solid #f59e0b;box-shadow:0 3px 8px rgba(0,0,0,.5);
+ transition:transform .15s,opacity .15s;
+}
+.lifeline-medallion:hover:not(:disabled){transform:translateY(-1px);border-color:#fef08a}
+.lifeline-medallion:disabled{opacity:.3;cursor:default;filter:grayscale(.8)}
+.arena-spotlight-q{
+ padding:12px 14px;border-radius:12px;margin-bottom:11px;
+ background:linear-gradient(180deg,rgba(255,216,107,.1),rgba(10,14,30,.85));
+ border:1px solid rgba(245,208,118,.42);
+}
+.arena-pod{
+ background:linear-gradient(160deg,rgba(20,26,48,.94),rgba(10,13,26,.96))!important;
+ border:1.2px solid rgba(245,208,118,.35)!important;
+}
+.arena-pod:hover:not(:disabled){
+ border-color:#fde68a!important;background:linear-gradient(160deg,rgba(180,83,9,.32),rgba(20,26,48,.96))!important;
+}

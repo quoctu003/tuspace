@@ -4,12 +4,13 @@ import {
   openRoyalGameModal,
   closeRoyalArcade,
   renderArcadeTabs,
+  renderCardMini,
   renderRealPlayingCard,
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d43';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d43';
+} from './royal-games.js?v=3d44';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d44';
 
 const DESTINY_GAMES = ['king', 'ace', 'mind', 'detective', 'riddle', 'legend'];
 
@@ -459,9 +460,12 @@ export function openJokerDuelModal(duelTarget = 0) {
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('ace')}
         <div class="jduel-head">
-          <div>
-            <span class="jduel-badge">♠ THE ACE · SÒNG BÀI HOÀNG GIA</span>
-            <h3>Xì Dách 21 &amp; Ngũ Linh</h3>
+          <div class="rgame-head-brand">
+            ${renderCardMini('ace')}
+            <div>
+              <span class="jduel-badge">LÁ BÀI II · SÒNG BÀI HOÀNG GIA</span>
+              <h3>Xì Dách 21 &amp; Ngũ Linh</h3>
+            </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak">🪙 <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>

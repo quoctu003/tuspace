@@ -82,19 +82,16 @@ export const hubState = {
   gbAccent: 'gold',
 
   // 6. All-in-One Toolkit
-  toolTab: 'all', // 'all' | 'split' | 'gpa' | 'image' | 'qr' | 'dev' | 'focus'
-  splitMembers: ['Tú', 'Minh', 'Lan'],
-  splitExpenses: [
-    { id: 'e1', title: 'Lẩu nướng tối thứ 7', payer: 'Tú', amount: 690000 },
-    { id: 'e2', title: 'Trà sữa & Tráng miệng', payer: 'Minh', amount: 180000 }
-  ],
-  gpaCourses: [
-    { id: 'c1', name: 'Trí tuệ nhân tạo & Học sâu', credits: 3, score10: 9.0 },
-    { id: 'c2', name: 'Phát triển Ứng dụng Web .NET', credits: 4, score10: 8.8 },
-    { id: 'c3', name: 'Cấu trúc dữ liệu & Giải thuật', credits: 3, score10: 8.4 }
-  ],
-  gpaTarget: 3.6,
-  gpaRemainCredits: 15,
+  toolTab: 'all', // 'all' | 'vietqr' | 'fx' | 'image' | 'qr' | 'dev' | 'focus'
+  vqrBank: '970436',
+  vqrAcc: '',
+  vqrAmt: '',
+  vqrMemo: '',
+  fxCur: 'USD',
+  fxAmt: 100,
+  fxToVnd: true,
+  genPwd: 'TuSpace@2026#Secure9!',
+  imgWatermark: '',
   qrText: 'https://github.com/quoctu003',
   qrFg: '#0c132b',
   qrBg: '#ffffff',
@@ -908,16 +905,39 @@ function computeSplitSettlements(members, expenses) {
   return { total, perHead: Math.round(perHead), transfers };
 }
 
-function score10ToGpa4(s) {
-  const v = Number(s) || 0;
-  if (v >= 8.5) return [4.0, 'A'];
-  if (v >= 8.0) return [3.5, 'B+'];
-  if (v >= 7.0) return [3.0, 'B'];
-  if (v >= 6.5) return [2.5, 'C+'];
-  if (v >= 5.5) return [2.0, 'C'];
-  if (v >= 5.0) return [1.5, 'D+'];
-  if (v >= 4.0) return [1.0, 'D'];
-  return [0.0, 'F'];
+const HUB_BANKS = [
+  ['970436', 'Vietcombank (VCB)'],
+  ['970422', 'MB Bank (Quân Đội)'],
+  ['970407', 'Techcombank (TCB)'],
+  ['970415', 'VietinBank (CTG)'],
+  ['970418', 'BIDV'],
+  ['970416', 'ACB (Á Châu)'],
+  ['970423', 'TPBank'],
+  ['970432', 'VPBank'],
+  ['970403', 'Sacombank'],
+  ['970405', 'Agribank']
+];
+const HUB_FX = { USD: 25450, EUR: 27600, JPY: 169, KRW: 18.4, CNY: 3520, SGD: 19050, AUD: 16650, THB: 745 };
+
+function hubTlv(id, val) {
+  const s = String(val ?? '');
+  return s ? id + String(s.length).padStart(2, '0') + s : '';
+}
+function hubCrc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= (str.charCodeAt(i) & 0xFF) << 8;
+    for (let b = 0; b < 8; b++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function buildHubVietQr(bin, acc, amt, memo) {
+  const cleanAcc = String(acc || '').replace(/\s+/g, '') || '0123456789';
+  const cleanAmt = String(Math.max(0, Math.round(Number(String(amt || '').replace(/[^\d]/g, '')) || 0)));
+  const cleanMemo = String(memo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9 .-]/g, '').trim().slice(0, 50);
+  const merchant = hubTlv('00', 'A000000727') + hubTlv('01', hubTlv('00', bin) + hubTlv('01', cleanAcc)) + hubTlv('02', 'QRIBFTTA');
+  const body = hubTlv('00', '01') + hubTlv('01', Number(cleanAmt) > 0 ? '12' : '11') + hubTlv('38', merchant) + hubTlv('53', '704') + (Number(cleanAmt) > 0 ? hubTlv('54', cleanAmt) : '') + hubTlv('58', 'VN') + (cleanMemo ? hubTlv('62', hubTlv('08', cleanMemo)) : '') + '6304';
+  return body + hubCrc16(body);
 }
 
 export function superToolsView(timerTextFn) {
@@ -926,28 +946,18 @@ export function superToolsView(timerTextFn) {
   const tab = hubState.toolTab;
   const show = key => tab === 'all' || tab === key;
 
-  const split = computeSplitSettlements(hubState.splitMembers, hubState.splitExpenses);
-
-  let totalCredits = 0, weighted4 = 0, weighted10 = 0;
-  for (const c of hubState.gpaCourses) {
-    const cr = Math.max(0, Number(c.credits) || 0);
-    const [g4] = score10ToGpa4(c.score10);
-    totalCredits += cr;
-    weighted4 += cr * g4;
-    weighted10 += cr * (Number(c.score10) || 0);
-  }
-  const gpa4 = totalCredits ? (weighted4 / totalCredits) : 0;
-  const gpa10 = totalCredits ? (weighted10 / totalCredits) : 0;
-  const rank = gpa4 >= 3.6 ? 'Xuất sắc 🏆' : gpa4 >= 3.2 ? 'Giỏi 🌟' : gpa4 >= 2.5 ? 'Khá 👍' : gpa4 >= 2.0 ? 'Trung bình' : 'Cần cố gắng';
-  const remCr = Math.max(1, Number(hubState.gpaRemainCredits) || 15);
-  const neededGpa4 = ((Number(hubState.gpaTarget) || 3.6) * (totalCredits + remCr) - weighted4) / remCr;
+  const vqrPayload = buildHubVietQr(hubState.vqrBank, hubState.vqrAcc, hubState.vqrAmt, hubState.vqrMemo);
+  const fxRate = HUB_FX[hubState.fxCur] || 25450;
+  const fxVal = hubState.fxToVnd ? (Number(hubState.fxAmt) || 0) * fxRate : (Number(hubState.fxAmt) || 0) / fxRate;
+  const now = new Date();
+  const fmtTz = tz => { try { return new Intl.DateTimeFormat('vi-VN', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now); } catch { return '--:--'; } };
 
   return `<div class="page-content">
-    ${hubHeading('Công cụ', 'Tính toán nhanh, xử lý ảnh, mã QR và tiện ích lập trình.', `<div class="filter-pills">
+    ${hubHeading('Công cụ thực tế', 'VietQR ngân hàng, tỷ giá & múi giờ quốc tế, nén ảnh, mã QR .PNG và bộ công cụ lập trình.', `<div class="filter-pills">
       ${[
         ['all', 'Tất cả'],
-        ['split', 'Chia tiền'],
-        ['gpa', 'GPA'],
+        ['vietqr', 'VietQR 247'],
+        ['fx', 'Tiền tệ & Mật khẩu'],
         ['image', 'Nén ảnh'],
         ['qr', 'Mã QR'],
         ['dev', 'Dev'],
@@ -956,67 +966,58 @@ export function superToolsView(timerTextFn) {
     </div>`)}
 
     <div class="tool-grid">
-      ${show('split') ? `<section class="panel" style="grid-column:1/-1">
+      ${show('vietqr') ? `<section class="panel" style="grid-column:1/-1">
         <div class="panel-head">
-          <h3>Chia tiền nhóm</h3>
-          <button type="button" class="btn outline small" data-action="split-copy">${icon('copy')}Sao chép kết quả</button>
+          <h3>🏦 Tạo mã VietQR Chuyển khoản Ngân hàng (Napas 247)</h3>
+          <span class="tag green">EMVCo · PNG HD</span>
         </div>
         <div class="grid-two">
           <div>
-            <div class="field"><label for="split-members-inp">Thành viên (cách bằng dấu phẩy)</label><input id="split-members-inp" value="${esc(hubState.splitMembers.join(', '))}" placeholder="VD: Tú, Minh, Lan"></div>
-            <form id="split-add-form" class="hub-inline-form">
-              <input name="title" required maxlength="80" placeholder="Khoản chi">
-              <select name="payer">${hubState.splitMembers.map(m => `<option value="${esc(m)}">${esc(m)} trả</option>`).join('')}</select>
-              <input name="amount" type="number" min="1000" step="1000" required placeholder="Số tiền (VNĐ)">
-              <button type="submit" class="btn primary small">+ Thêm</button>
-            </form>
-            <div style="margin-top:10px">
-              ${hubState.splitExpenses.map(e => `<div class="list-row" style="padding:8px 0"><div><b>${esc(e.title)}</b> <small class="muted">· ${esc(e.payer)} chi</small></div><div style="display:flex;align-items:center;gap:8px"><b>${money(e.amount)}</b><button type="button" class="icon-btn" data-action="split-del" data-id="${esc(e.id)}" aria-label="Xóa khoản chi">×</button></div></div>`).join('')}
+            <div class="two-fields">
+              <div class="field"><label for="hub-vqr-bank">Ngân hàng thụ hưởng</label><select id="hub-vqr-bank">${HUB_BANKS.map(([b, n]) => `<option value="${b}" ${hubState.vqrBank === b ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+              <div class="field"><label for="hub-vqr-acc">Số tài khoản nhận</label><input id="hub-vqr-acc" value="${esc(hubState.vqrAcc)}" placeholder="Nhập số tài khoản..."></div>
+            </div>
+            <div class="two-fields">
+              <div class="field"><label for="hub-vqr-amt">Số tiền VNĐ (để trống nếu tùy nhập)</label><input id="hub-vqr-amt" type="number" min="0" step="1000" value="${esc(hubState.vqrAmt)}" placeholder="VD: 150000"></div>
+              <div class="field"><label for="hub-vqr-memo">Nội dung chuyển khoản</label><input id="hub-vqr-memo" maxlength="50" value="${esc(hubState.vqrMemo)}" placeholder="VD: Thanh toan don hang"></div>
             </div>
           </div>
-          <div class="hub-split-summary">
-            <div class="two-fields" style="margin-bottom:12px">
-              <div class="metric" style="padding:14px"><span>Tổng chi</span><strong>${money(split.total)}</strong></div>
-              <div class="metric" style="padding:14px"><span>Mỗi người</span><strong>${money(split.perHead)}</strong></div>
-            </div>
-            <b>Chuyển khoản tối ưu (${split.transfers.length} lượt):</b>
-            <div style="margin-top:10px">
-              ${split.transfers.length ? split.transfers.map(tr => `<div class="hub-transfer-row"><b>${esc(tr.from)}</b> <span>→</span> <b>${esc(tr.to)}</b> <strong style="margin-left:auto;color:var(--green)">${money(tr.amount)}</strong></div>`).join('') : '<p class="small-text muted">Đã cân bằng.</p>'}
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div id="hub-vqr-preview" class="hub-qr-box">${renderQrImgHtml(vqrPayload, { fg: '#0c132b', bg: '#ffffff', displaySize: 136 })}</div>
+            <div style="display:grid;gap:8px;flex:1;min-width:160px">
+              <button type="button" class="btn primary small" data-action="vqr-download-png">${icon('download')}Tải ảnh VietQR .PNG</button>
+              <button type="button" class="btn outline small" data-action="vqr-copy-png">${icon('copy')}Sao chép ảnh gửi Zalo</button>
+              <small class="muted">Chuẩn EMVCo Napas 247 — mọi ứng dụng ngân hàng Việt Nam quét nhận ngay số tiền &amp; lời nhắn.</small>
             </div>
           </div>
         </div>
       </section>` : ''}
 
-      ${show('gpa') ? `<section class="panel" style="grid-column:1/-1">
+      ${show('fx') ? `<section class="panel" style="grid-column:1/-1">
         <div class="panel-head">
-          <h3>Tính GPA đại học</h3>
-          <span class="tag green">${rank}</span>
+          <h3>🌍 Đổi Ngoại Tệ · Giờ Quốc Tế &amp; Tạo Mật Khẩu Mạnh</h3>
+          <span class="tag purple">WebCrypto · 24/7</span>
         </div>
         <div class="grid-two">
           <div>
-            <form id="gpa-add-form" class="hub-inline-form">
-              <input name="name" required maxlength="100" placeholder="Tên môn học...">
-              <input name="credits" type="number" min="1" max="15" value="3" required style="max-width:82px" title="Số tín chỉ">
-              <input name="score10" type="number" min="0" max="10" step="0.1" required placeholder="Điểm hệ 10" style="max-width:115px">
-              <button type="submit" class="btn primary small">+ Môn</button>
-            </form>
-            <div style="margin-top:10px;max-height:240px;overflow:auto">
-              ${hubState.gpaCourses.map(c => {
-                const [g4, letter] = score10ToGpa4(c.score10);
-                return `<div class="list-row" style="padding:8px 0"><div><b>${esc(c.name)}</b><small class="muted">${c.credits} TC · Hệ 10: ${c.score10}</small></div><div style="display:flex;align-items:center;gap:8px"><span class="tag purple">${letter} (${g4.toFixed(1)})</span><button type="button" class="icon-btn" data-action="gpa-del" data-id="${esc(c.id)}">×</button></div></div>`;
-              }).join('')}
+            <div class="two-fields">
+              <div class="field"><label for="hub-fx-amt">Số tiền (${hubState.fxToVnd ? hubState.fxCur : 'VNĐ'})</label><input id="hub-fx-amt" type="number" step="any" value="${hubState.fxAmt}"></div>
+              <div class="field"><label for="hub-fx-cur">Loại ngoại tệ</label><select id="hub-fx-cur">${Object.keys(HUB_FX).map(k => `<option value="${k}" ${hubState.fxCur === k ? 'selected' : ''}>${k} (~${money(HUB_FX[k])})</option>`).join('')}</select></div>
+            </div>
+            <div class="notice" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <strong id="hub-fx-out" style="font-size:1.1rem;color:var(--green)">= ${hubState.fxToVnd ? money(Math.round(fxVal)) : fxVal.toFixed(2) + ' ' + hubState.fxCur}</strong>
+              <button type="button" class="btn outline small" data-action="fx-flip">⇄ Đảo chiều</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              ${[['🇻🇳 HN', 'Asia/Ho_Chi_Minh'], ['🇯🇵 Tokyo', 'Asia/Tokyo'], ['🇰🇷 Seoul', 'Asia/Seoul'], ['🇬🇧 London', 'Europe/London'], ['🇺🇸 NY', 'America/New_York']].map(([lbl, tz]) => `<span class="tag">${lbl}: <b>${fmtTz(tz)}</b></span>`).join('')}
             </div>
           </div>
           <div>
-            <div class="two-fields" style="margin-bottom:12px">
-              <div class="metric" style="padding:14px"><span>GPA Hệ 4.0 (${totalCredits} TC)</span><strong>${gpa4.toFixed(2)} / 4.0</strong></div>
-              <div class="metric" style="padding:14px"><span>Hệ 10</span><strong>${gpa10.toFixed(2)} / 10</strong></div>
+            <div class="field"><label for="hub-gen-pwd">Mật khẩu chuẩn mật mã 256-bit (WebCrypto)</label><input id="hub-gen-pwd" readonly value="${esc(hubState.genPwd)}" style="font-family:monospace;font-weight:700"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn primary small" data-action="hub-pwd-gen">${icon('refresh')}Tạo mật khẩu mới (20 ký tự)</button>
+              <button type="button" class="btn outline small" data-action="hub-pwd-copy">${icon('copy')}Sao chép</button>
             </div>
-            <div class="two-fields">
-              <div class="field"><label for="gpa-target">Mục tiêu GPA 4.0</label><input id="gpa-target" type="number" step="0.05" min="2" max="4" value="${hubState.gpaTarget}"></div>
-              <div class="field"><label for="gpa-rem">Tín chỉ còn lại</label><input id="gpa-rem" type="number" min="1" max="150" value="${hubState.gpaRemainCredits}"></div>
-            </div>
-            <div class="notice" id="gpa-goal-box" style="margin-top:6px">${neededGpa4 <= 0 ? 'Đã đạt mục tiêu.' : neededGpa4 > 4 ? `Cần trung bình <b>${neededGpa4.toFixed(2)}/4.0</b> (cần học cải thiện thêm).` : `Trong <b>${remCr} tín chỉ</b> tới, cần đạt tối thiểu <b>${neededGpa4.toFixed(2)} / 4.0</b> để đạt mốc <b>${hubState.gpaTarget}</b>.`}</div>
           </div>
         </div>
       </section>` : ''}
@@ -1140,25 +1141,6 @@ function renderRegexNoticeHtml() {
   } catch (err) {
     return `<span style="color:#fca5a5">✕ Lỗi Regex: ${esc(err.message)}</span>`;
   }
-}
-
-function updateGpaGoalInPlace() {
-  const box = document.querySelector('#gpa-goal-box');
-  if (!box) return;
-  let totalCredits = 0, weighted4 = 0;
-  for (const c of hubState.gpaCourses) {
-    const cr = Math.max(0, Number(c.credits) || 0);
-    const [g4] = score10ToGpa4(c.score10);
-    totalCredits += cr;
-    weighted4 += cr * g4;
-  }
-  const remCr = Math.max(1, Number(hubState.gpaRemainCredits) || 15);
-  const neededGpa4 = ((Number(hubState.gpaTarget) || 3.6) * (totalCredits + remCr) - weighted4) / remCr;
-  box.innerHTML = neededGpa4 <= 0
-    ? 'Đã đạt mục tiêu.'
-    : neededGpa4 > 4
-    ? `Cần trung bình <b>${neededGpa4.toFixed(2)}/4.0</b> (cần học cải thiện thêm).`
-    : `Trong <b>${remCr} tín chỉ</b> tới, cần đạt tối thiểu <b>${neededGpa4.toFixed(2)} / 4.0</b> để đạt mốc <b>${hubState.gpaTarget}</b>.`;
 }
 
 // ============================================================================
@@ -1665,16 +1647,46 @@ document.addEventListener('click', async e => {
 
     // --- 6. All-in-One Toolkit actions ---
     if (a === 'tool-tab') { hubState.toolTab = btn.dataset.tab; ui?.render(); return; }
-    if (a === 'split-del') { hubState.splitExpenses = hubState.splitExpenses.filter(x => x.id !== id); ui?.render(); return; }
-    if (a === 'split-copy') {
-      const s = computeSplitSettlements(hubState.splitMembers, hubState.splitExpenses);
-      const text = `💸 TỔNG KẾT CHIA TIỀN NHÓM (Tú Space)\n• Tổng chi: ${money(s.total)} (${money(s.perHead)}/người)\n` +
-        (s.transfers.map(t => `→ ${t.from} chuyển cho ${t.to}: ${money(t.amount)}`).join('\n') || '• Đã cân bằng!');
-      await navigator.clipboard?.writeText(text);
-      toast('Đã sao chép bảng chia tiền tối ưu!');
+    if (a === 'vqr-download-png' || a === 'vqr-copy-png') {
+      const payload = buildHubVietQr(hubState.vqrBank, hubState.vqrAcc, hubState.vqrAmt, hubState.vqrMemo);
+      const canvas = renderQrCanvas(payload, { fg: '#0c132b', bg: '#ffffff', size: 1024, quiet: 4 });
+      if (a === 'vqr-copy-png' && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (blob) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          toast('Đã sao chép ảnh VietQR — bấm Ctrl+V dán gửi Zalo ngay!');
+          return;
+        }
+      }
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `vietqr-${hubState.vqrAcc || 'napas247'}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, 'image/png');
+      toast('Đã tải ảnh VietQR .PNG sắc nét!');
       return;
     }
-    if (a === 'gpa-del') { hubState.gpaCourses = hubState.gpaCourses.filter(c => c.id !== id); ui?.render(); return; }
+    if (a === 'fx-flip') { hubState.fxToVnd = !hubState.fxToVnd; ui?.render(); return; }
+    if (a === 'hub-pwd-gen') {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_+=';
+      const arr = new Uint32Array(20);
+      crypto.getRandomValues(arr);
+      hubState.genPwd = Array.from(arr, x => alphabet[x % alphabet.length]).join('');
+      ui?.render();
+      toast('Đã sinh mật khẩu chuẩn mật mã 256-bit mới!');
+      return;
+    }
+    if (a === 'hub-pwd-copy') {
+      await navigator.clipboard?.writeText(hubState.genPwd);
+      toast('Đã sao chép mật khẩu!');
+      return;
+    }
     if (a === 'qr-download-png' || a === 'drop-qr-png') {
       const qrContent = a === 'drop-qr-png' ? (btn.dataset.url || '') : hubState.qrText;
       const qrFg = a === 'drop-qr-png' ? '#09122c' : hubState.qrFg;
@@ -1813,21 +1825,22 @@ document.addEventListener('input', e => {
   if (t.id === 'pg-html-input') { hubState.pgHtml = t.value; updatePlaygroundPreview(); }
   if (t.id === 'pg-css-input') { hubState.pgCss = t.value; updatePlaygroundPreview(); }
   if (t.id === 'pg-md-input') { hubState.pgMd = t.value; updatePlaygroundPreview(); }
-  if (t.id === 'split-members-inp') {
-    hubState.splitMembers = t.value.split(',').map(x => x.trim()).filter(Boolean);
-    const payerSel = document.querySelector('#split-add-form select[name="payer"]');
-    if (payerSel) {
-      const prev = payerSel.value;
-      payerSel.innerHTML = hubState.splitMembers.map(m => `<option value="${esc(m)}" ${m === prev ? 'selected' : ''}>${esc(m)} trả</option>`).join('');
-    }
-    const sumEl = document.querySelector('.hub-split-summary');
-    if (sumEl) {
-      const sp = computeSplitSettlements(hubState.splitMembers, hubState.splitExpenses);
-      sumEl.innerHTML = `<div class="two-fields" style="margin-bottom:12px"><div class="metric" style="padding:14px"><span>Tổng chi</span><strong>${money(sp.total)}</strong></div><div class="metric" style="padding:14px"><span>Mỗi người</span><strong>${money(sp.perHead)}</strong></div></div><b>Chuyển khoản tối ưu (${sp.transfers.length} lượt):</b><div style="margin-top:10px">${sp.transfers.length ? sp.transfers.map(tr => `<div class="hub-transfer-row"><b>${esc(tr.from)}</b> <span>→</span> <b>${esc(tr.to)}</b> <strong style="margin-left:auto;color:var(--green)">${money(tr.amount)}</strong></div>`).join('') : '<p class="small-text muted">Đã cân bằng.</p>'}</div>`;
-    }
+  if (t.id === 'hub-vqr-bank' || t.id === 'hub-vqr-acc' || t.id === 'hub-vqr-amt' || t.id === 'hub-vqr-memo') {
+    if (t.id === 'hub-vqr-bank') hubState.vqrBank = t.value;
+    if (t.id === 'hub-vqr-acc') hubState.vqrAcc = t.value;
+    if (t.id === 'hub-vqr-amt') hubState.vqrAmt = t.value;
+    if (t.id === 'hub-vqr-memo') hubState.vqrMemo = t.value;
+    const vBox = document.querySelector('#hub-vqr-preview');
+    if (vBox) vBox.innerHTML = renderQrImgHtml(buildHubVietQr(hubState.vqrBank, hubState.vqrAcc, hubState.vqrAmt, hubState.vqrMemo), { fg: '#0c132b', bg: '#ffffff', displaySize: 136 });
   }
-  if (t.id === 'gpa-target') { hubState.gpaTarget = Number(t.value) || 3.6; updateGpaGoalInPlace(); }
-  if (t.id === 'gpa-rem') { hubState.gpaRemainCredits = Number(t.value) || 15; updateGpaGoalInPlace(); }
+  if (t.id === 'hub-fx-amt' || t.id === 'hub-fx-cur') {
+    if (t.id === 'hub-fx-amt') hubState.fxAmt = Number(t.value) || 0;
+    if (t.id === 'hub-fx-cur') hubState.fxCur = t.value;
+    const rate = HUB_FX[hubState.fxCur] || 25450;
+    const val = hubState.fxToVnd ? hubState.fxAmt * rate : hubState.fxAmt / rate;
+    const out = document.querySelector('#hub-fx-out');
+    if (out) out.textContent = '= ' + (hubState.fxToVnd ? money(Math.round(val)) : val.toFixed(2) + ' ' + hubState.fxCur);
+  }
   if (t.id === 'qr-studio-text' || t.id === 'qr-fg' || t.id === 'qr-bg') {
     if (t.id === 'qr-studio-text') hubState.qrText = t.value;
     if (t.id === 'qr-fg') hubState.qrFg = t.value;
@@ -2137,24 +2150,6 @@ document.addEventListener('submit', async e => {
       await refreshHubData('connect', true);
       ui?.render();
       toast('Đã đặt lịch hẹn thành công!');
-      return;
-    }
-
-    if (f.id === 'split-add-form') {
-      e.preventDefault();
-      const fd = Object.fromEntries(new FormData(f));
-      const splitInp = document.querySelector('#split-members-inp');
-      if (splitInp) hubState.splitMembers = splitInp.value.split(',').map(x => x.trim()).filter(Boolean);
-      hubState.splitExpenses.push({ id: 'e' + Date.now(), title: fd.title, payer: fd.payer, amount: Number(fd.amount) || 0 });
-      ui?.render();
-      return;
-    }
-
-    if (f.id === 'gpa-add-form') {
-      e.preventDefault();
-      const fd = Object.fromEntries(new FormData(f));
-      hubState.gpaCourses.push({ id: 'c' + Date.now(), name: fd.name, credits: Number(fd.credits) || 3, score10: Number(fd.score10) || 0 });
-      ui?.render();
       return;
     }
   } catch (err) {

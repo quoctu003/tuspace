@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d43';
+} from './royal-mind-games.js?v=3d44';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -86,13 +86,27 @@ export function renderRealPlayingCard(c, opts = {}) {
 }
 
 const GAME_TABS = [
-  ['king', '♚ KING'],
-  ['ace', '♠ ACE'],
-  ['mind', 'Ψ MIND'],
-  ['detective', '🔍 ÁN'],
-  ['riddle', '❂ MÃ'],
-  ['legend', '👑 ĐẤU']
+  ['king', 'I · ♚'],
+  ['ace', 'II · ♠'],
+  ['mind', 'III · Ψ'],
+  ['detective', 'IV · 🔍'],
+  ['riddle', 'V · ❂'],
+  ['legend', 'VI · ♛']
 ];
+
+export const CARD_ART_MAP = {
+  king: 1, caro: 1, drop4: 1,
+  ace: 2, joker21: 2, hilo: 2,
+  mind: 3,
+  detective: 4,
+  riddle: 5,
+  legend: 6
+};
+
+export function renderCardMini(id) {
+  const n = CARD_ART_MAP[id] || 1;
+  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d44" alt="" width="39" height="60" decoding="async"></span>`;
+}
 
 // ============================================================================
 // PROCEDURAL PHYSICAL FOLEY AUDIO ENGINE (Wood, Linen Card, Clay Chip, Steel, Dice)
@@ -277,15 +291,18 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
   if (activeCleanup) { activeCleanup(); activeCleanup = null; }
   modal.classList.add('open');
 
-  const renderGenericShell = (innerHtml, titleText, activeTabId, wide = false) => {
+  const renderGenericShell = (innerHtml, titleText, activeTabId, wide = false, kickerText = 'TÚ SPACE ARCANA') => {
     modal.setAttribute('aria-label', titleText);
     modal.innerHTML = `
-      <div class="jduel-box rgame-box ${wide ? 'wide' : ''} glass">
+      <div class="jduel-box rgame-box ${wide ? 'wide' : ''} theme-${activeTabId} glass">
         ${renderArcadeTabs(activeTabId)}
         <div class="jduel-head">
-          <div>
-            <span class="jduel-badge">TÚ SPACE ROYAL DECK</span>
-            <h3>${titleText}</h3>
+          <div class="rgame-head-brand">
+            ${renderCardMini(activeTabId)}
+            <div>
+              <span class="jduel-badge">${kickerText}</span>
+              <h3>${titleText}</h3>
+            </div>
           </div>
           <div class="rgame-head-right">
             <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
@@ -592,9 +609,12 @@ function mountCaro(modal, duelTarget = 0) {
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('king')}
         <div class="jduel-head">
-          <div>
-            <span class="jduel-badge">♚ THE KING · ĐẤU TRƯỜNG BÀN CỜ</span>
-            <h3>Cờ Caro Đá Cẩm Thạch 11×11</h3>
+          <div class="rgame-head-brand">
+            ${renderCardMini('king')}
+            <div>
+              <span class="jduel-badge">LÁ BÀI I · KỲ ĐÀI HOÀNG GIA</span>
+              <h3>Cờ Caro Đá Cẩm Thạch 11×11</h3>
+            </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak"><i class="stone-mini black"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="stone-mini white"></i></span>
@@ -1241,9 +1261,12 @@ function mountHiLo(modal) {
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('ace')}
         <div class="jduel-head">
-          <div>
-            <span class="jduel-badge">♠ THE ACE · SÒNG BÀI HOÀNG GIA</span>
-            <h3>Cao Hay Thấp · Chuỗi 52 Lá</h3>
+          <div class="rgame-head-brand">
+            ${renderCardMini('ace')}
+            <div>
+              <span class="jduel-badge">LÁ BÀI II · SÒNG BÀI HOÀNG GIA</span>
+              <h3>Cao Hay Thấp · Chuỗi 52 Lá</h3>
+            </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak">🪙 <b>${chips}</b> · 🔥 x<b>${streak}</b> · 🏆 <b>${best}</b></span>
@@ -1602,9 +1625,12 @@ function mountDrop4(modal) {
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('king')}
         <div class="jduel-head">
-          <div>
-            <span class="jduel-badge">♚ THE KING · KHUNG TRỌNG LỰC 7×6</span>
-            <h3>Cờ Thả 4 Hàng</h3>
+          <div class="rgame-head-brand">
+            ${renderCardMini('king')}
+            <div>
+              <span class="jduel-badge">LÁ BÀI I · KHUNG TRỌNG LỰC 7×6</span>
+              <h3>Cờ Thả 4 Hàng</h3>
+            </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak"><i class="d4-mini gold"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="d4-mini ruby"></i></span>

@@ -72,10 +72,10 @@ const BRAIN_TRAPS = [
   { q: 'Một người đàn ông sống ở tầng 20. Mỗi sáng đi làm ông đi thang máy xuống tầng G. Chiều về nếu trời mưa hoặc đi cùng người khác thì ông bấm thẳng lên tầng 20; nếu đi một mình ngày nắng thì ông bấm tầng 14 rồi đi bộ 6 tầng. Vì sao?', opts: ['Ông muốn tập thể dục ngày nắng', 'Ông thấp người chỉ với tới nút 14 (trời mưa dùng cán ô bấm nút 20)', 'Thang máy tiết kiệm điện buổi chiều', 'Bạn ông sống ở tầng 14'], ans: 1, exp: 'Ông có vóc dáng thấp bé nên tay chỉ với tới nút 14; ngày mưa ông có cây dù dài để chọc nút 20, hoặc nhờ người đi cùng bấm giúp!' },
   { q: 'Hai người cha và hai người con cùng đi câu cá, mỗi người đều câu được đúng 1 con cá mang về, không con nào bị thả lại. Nhưng trong giỏ chỉ có tổng cộng 3 con cá. Tại sao?', opts: ['Một con cá nằm ở xô khác', 'Đó là Ông nội – Bố – Con trai (3 người)', 'Một con bị mèo ăn', 'Hai người câu chung 1 con'], ans: 1, exp: 'Chỉ có 3 người đi câu: Ông nội và Bố (2 người cha), Bố và Con trai (2 người con)!' },
   { q: 'Trước khi đỉnh Everest được con người khám phá và đo đạc vào năm 1852, ngọn núi nào cao nhất Trái Đất?', opts: ['Đỉnh K2', 'Núi Phú Sĩ', 'Đỉnh Kilimanjaro', 'Vẫn là đỉnh Everest'], ans: 3, exp: 'Dù con người đã phát hiện ra hay chưa thì đỉnh Everest vẫn sừng sững là ngọn núi cao nhất Trái Đất!' },
-  { q: 'Cái gì bạn có thể giữ bằng tay phải nhưng tuyệt đối không bao giờ cầm được bằng chính bàn tay phải đó?', opts: ['Nước lỏng', 'Khuỷu tay phải / Bàn tay trái? Không — Khuỷu tay phải!', 'Ánh sáng', 'Tờ giấy mỏng'], ans: 1, exp: 'Bàn tay phải của bạn có thể nắm lấy cổ tay trái, nhưng không thể tự nắm lấy chính KHUỶU TAY PHẢI của mình!' },
+  { q: 'Cái gì bạn có thể giữ bằng bàn tay phải của mình, nhưng tuyệt đối không bao giờ cầm được bằng bàn tay trái?', opts: ['Nước lỏng', 'Bàn tay trái của chính bạn', 'Tia sáng', 'Cơn gió'], ans: 1, exp: 'Bàn tay phải của bạn có thể nắm lấy bàn tay trái, nhưng bàn tay trái không thể tự nắm lấy chính nó!' },
   { q: 'Một nông dân có 17 con cừu. Sau cơn bão, tất cả trừ 9 con bị sổng chuồng chạy mất. Hỏi ông còn lại mấy con cừu trong chuồng?', opts: ['8 con', '9 con', '17 con', '0 con'], ans: 1, exp: '"Tất cả TRỪ 9 con" bị chạy mất — tức là 9 con không chạy mất và vẫn còn ở lại trong chuồng!' },
-  { q: 'Từ nào trong từ điển Tiếng Việt luôn luôn được viết "sai"?', opts: ['Từ "nghiêng"', 'Từ "lỗi"', 'Chính là từ "sai"', 'Không có từ nào'], ans: 2, exp: 'Trong từ điển, mục từ "sai" đương nhiên luôn được viết là chữ "s-a-i"!' },
-  { q: 'Có bao nhiêu chữ C trong câu sau đây: "Cơm, canh, cháo gì tớ cũng thích ăn!"?', opts: ['1 chữ C', '3 chữ C', '4 chữ C', '5 chữ C'], ans: 0, exp: 'Đọc kỹ đề: có bao nhiêu chữ C (in hoa) hoặc trong cụm "câu sau đây"? Không — chữ "Cơm" có đúng 1 chữ C viết hoa đầu câu (hoặc tính cả c thường là 4). Nhưng ở đây chỉ duy nhất chữ "C" viết hoa trong "Cơm"!' },
+  { q: 'Từ nào trong từ điển Tiếng Việt luôn luôn được viết "sai"?', opts: ['Từ "nghiêng"', 'Từ "lỗi"', 'Chính là từ "sai"', 'Không có từ nào'], ans: 2, exp: 'Trong từ điển, mục từ "sai" đương nhiên luôn được viết chính xác là chữ "s-a-i"!' },
+  { q: 'Có bao nhiêu tháng trong năm có ngày 28?', opts: ['Chỉ 1 tháng (Tháng 2)', '6 tháng', '7 tháng', 'Cả 12 tháng'], ans: 3, exp: 'Tháng nào trong năm từ tháng 1 đến tháng 12 cũng đều đi qua ngày 28 (chỉ tháng 2 mới dừng ở ngày 28/29)!' },
   { q: 'Nếu 5 cỗ máy dệt mất 5 phút để tạo ra 5 chiếc áo, thì 100 cỗ máy như vậy mất bao nhiêu phút để tạo ra 100 chiếc áo?', opts: ['100 phút', '20 phút', '5 phút', '1 phút'], ans: 2, exp: 'Mỗi cỗ máy mất 5 phút để dệt xong 1 chiếc áo. Khi 100 máy chạy song song cùng lúc, sau đúng 5 phút sẽ xong cả 100 chiếc áo!' },
   { q: 'Trên mặt hồ có một đám bèo tây cứ mỗi ngày lại nở gấp đôi diện tích. Biết sau 48 ngày thì bèo phủ kín cả mặt hồ. Hỏi mất bao nhiêu ngày để bèo phủ kín MỘT NỬA mặt hồ?', opts: ['24 ngày', '36 ngày', '47 ngày', '46 ngày'], ans: 2, exp: 'Vì mỗi ngày diện tích tăng gấp đôi nên trước ngày phủ kín toàn bộ (ngày 48) đúng 1 ngày — tức ngày thứ 47 — bèo đã phủ một nửa hồ!' },
   { q: 'Cái gì càng lấy bớt đi thì nó lại càng to lớn hơn?', opts: ['Ngọn lửa', 'Cái hố đào trên đất', 'Đám mây', 'Niềm vui'], ans: 1, exp: 'Cái hố: bạn càng xúc bớt đất đá lấy đi bao nhiêu thì cái hố càng rộng và sâu hơn bấy nhiêu!' },
@@ -228,29 +228,45 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
     let bodyHtml = '';
 
     if (subMode === 'reader') {
-      bodyHtml = `<div class="rg-stage-card">
-        <span class="rg-kicker">🔮 ẢO THUẬT ĐỌC TÂM TRÍ TOÁN HỌC</span>
+      bodyHtml = `<div class="rg-stage-card mind-velvet-table">
+        <span class="rg-kicker">🔮 QUẢ CẦU PHA LÊ · ĐỌC TÂM TRÍ</span>
         ${readerStep === 0 ? `
-          <p class="rg-question" style="font-size:14px">1️⃣ Nghĩ thầm trong đầu một số bất kỳ có <b>2 chữ số</b> (ví dụ <b>42</b>).<br>2️⃣ Lấy số đó trừ đi tổng 2 chữ số của nó (ví dụ: <b>42 - (4 + 2) = 36</b>).<br>3️⃣ Tìm kết quả của bạn trong bảng dưới đây, <b>nhìn thật kỹ ký hiệu cạnh số đó</b> rồi nhấn nút Đọc Tâm Trí!</p>
+          <p class="rg-question" style="font-size:13.8px">1️⃣ Nghĩ thầm một số bất kỳ có <b>2 chữ số</b> (ví dụ <b>42</b>).<br>2️⃣ Lấy số đó trừ đi tổng 2 chữ số của nó (ví dụ: <b>42 − (4 + 2) = 36</b>).<br>3️⃣ Nhìn thật kỹ <b>ký hiệu cổ ngữ</b> cạnh kết quả của bạn rồi chạm vào Quả Cầu Pha Lê!</p>
           <div class="mind-grid">${runeMap.map(([n, sym]) => `<div class="mind-cell">${n}<b>${sym}</b></div>`).join('')}</div>
           <div class="jduel-actions" style="margin-top:10px">
-            <button type="button" class="btn main" data-mind-reveal="1">🔮 Đọc Suy Nghĩ Của Tôi</button>
-            <button type="button" class="btn" data-mind-reroll="1">↺ Đổi Bảng Ký Hiệu Khác</button>
+            <button type="button" class="btn main" data-mind-reveal="1">🔮 Chạm Quả Cầu Pha Lê</button>
+            <button type="button" class="btn" data-mind-reroll="1">↺ Xáo Lại Cổ Ngữ</button>
           </div>
         ` : `
-          <div class="vtk-result-wheel" style="padding:24px">
-            <div style="font-size:52px;line-height:1;margin-bottom:8px">${targetRune}</div>
-            <div>Ký hiệu trong đầu bạn chính xác là <b>${targetRune}</b>!</div>
-            <p style="font:400 12.5px/1.5 var(--body);color:#cbd5e1;margin:8px 0 0">Bí mật toán học: Mọi số có 2 chữ số $\\overline{ab} = 10a + b$ khi trừ đi $(a + b)$ luôn bằng $9a$ (bội số của 9), và bảng ký hiệu tự biến hóa sau mỗi lượt!</p>
+          <div class="crystal-orb-stage">
+            <div class="crystal-orb-globe">
+              <svg class="crystal-orb-svg" viewBox="0 0 140 140" aria-hidden="true">
+                <defs>
+                  <radialGradient id="orbCore" cx="38%" cy="32%" r="65%">
+                    <stop offset="0%" stop-color="#f5d0fe" stop-opacity=".95"/>
+                    <stop offset="38%" stop-color="#a855f7" stop-opacity=".75"/>
+                    <stop offset="78%" stop-color="#3b0764" stop-opacity=".94"/>
+                    <stop offset="100%" stop-color="#0f0722"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="70" cy="126" rx="42" ry="8" fill="rgba(0,0,0,.65)"/>
+                <path d="M44 114h52l-6 12H50z" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+                <circle cx="70" cy="64" r="52" fill="url(#orbCore)" stroke="#fde68a" stroke-width="2"/>
+                <ellipse cx="52" cy="42" rx="16" ry="9" transform="rotate(-28 52 42)" fill="rgba(255,255,255,.45)"/>
+              </svg>
+              <span class="crystal-orb-rune">${targetRune}</span>
+            </div>
+            <div class="crystal-orb-title">Ký hiệu trong tâm trí bạn chính là <b>${targetRune}</b>!</div>
+            <p style="font:400 12.5px/1.5 var(--body);color:#e9d5ff;margin:6px 0 0">Giải mã đại số: Mọi số có 2 chữ số (10a + b) khi trừ đi (a + b) luôn bằng 9×a (bội số của 9), và cổ ngữ tự hoán vị mới sau mỗi ván!</p>
           </div>
           <div class="jduel-actions">
-            <button type="button" class="btn main" data-mind-reroll="1">🔮 Thử Lại Với Số Khác</button>
+            <button type="button" class="btn main" data-mind-reroll="1">🔮 Thử Lại Với Con Số Khác</button>
           </div>
         `}
       </div>`;
     } else if (subMode === 'create') {
-      bodyHtml = `<form id="mind-custom-form" class="rg-stage-card">
-        <span class="rg-kicker">✍ SÁNG TÁC CÂU ĐỐ CỘNG ĐỒNG</span>
+      bodyHtml = `<form id="mind-custom-form" class="rg-stage-card mind-velvet-table">
+        <span class="rg-kicker">✍ KHẮC CÂU ĐỐ LÊN THẺ BÀI</span>
         <div class="vtk-field"><label>Câu hỏi mẹo của bạn</label><input name="q" required maxlength="260" placeholder="Ví dụ: Cái gì càng rửa càng bẩn?"></div>
         <div class="vtk-grid2">
           <div class="vtk-field"><label>Đáp án A (Đáp án ĐÚNG)</label><input name="a0" required maxlength="100" placeholder="Nước"></div>
@@ -262,23 +278,25 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
         <div class="jduel-actions"><button type="submit" class="btn main">✨ Lưu &amp; Đưa Vào Bộ Đề Ngay</button></div>
       </form>`;
     } else if (gameOver) {
-      bodyHtml = `<div class="rg-stage-card" style="text-align:center">
+      bodyHtml = `<div class="rg-stage-card mind-velvet-table" style="text-align:center">
         <span class="rg-kicker">🏁 KẾT THÚC LƯỢT CHƠI</span>
         <h4 style="font:800 22px/1.3 var(--head);color:#fde68a;margin:6px 0">Tổng điểm: ${score} · Kỷ lục: ${best}</h4>
-        <p style="color:#cbd5e1;font-size:13.5px;margin:0 0 14px">Bạn có thể phục thù ngay hoặc gửi link thách đấu xem bạn bè có vượt nổi điểm của bạn không!</p>
+        <p style="color:#e9d5ff;font-size:13.5px;margin:0 0 14px">Bạn có thể phục thù ngay hoặc gửi link thách đấu xem bạn bè có vượt nổi điểm của bạn không!</p>
         <div class="jduel-actions">
           <button type="button" class="btn main" data-mind-restart="1">↻ Chơi Ván Mới</button>
           <button type="button" class="btn" data-mind-duel="1">🔗 Thách Đấu Bạn Bè</button>
         </div>
       </div>`;
     } else if (cur) {
-      bodyHtml = `<div class="rg-stage-card">
-        <span class="rg-kicker">${playMode === 'daily' ? '📅 CÂU ĐỐ ĐỘC QUYỀN HÔM NAY' : cur.q.startsWith('[MÀN BÍ ẨN') ? '👑 SECRET PARADOX BOSS' : `🧠 BẪY TƯ DUY · CHUỖI 🔥${streak}`}</span>
-        <p class="rg-question">${esc(cur.q)}</p>
+      bodyHtml = `<div class="rg-stage-card mind-velvet-table">
+        <div class="tarot-scroll-box">
+          <span class="rg-kicker">${playMode === 'daily' ? '📅 MẬT THƯ ĐỘC QUYỀN HÔM NAY' : cur.q.startsWith('[MÀN BÍ ẨN') ? '👑 SECRET PARADOX BOSS' : `🧠 BẪY TƯ DUY · CHUỖI 🔥${streak}`}</span>
+          <p class="rg-question">${esc(cur.q)}</p>
+        </div>
         <div class="rg-options">
           ${cur.opts.map((opt, idx) => {
             const cls = picked === -1 ? '' : idx === cur.ans ? 'correct' : idx === picked ? 'wrong' : '';
-            return `<button type="button" class="rg-opt ${cls}" data-mind-opt="${idx}" ${picked !== -1 ? 'disabled' : ''}>
+            return `<button type="button" class="rg-opt mind-plaque ${cls}" data-mind-opt="${idx}" ${picked !== -1 ? 'disabled' : ''}>
               <span class="rg-opt-key">${['A', 'B', 'C', 'D'][idx]}</span>
               <span>${esc(opt)}</span>
             </button>`;
@@ -289,7 +307,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
         </div>` : ''}
       </div>
       <div class="jduel-actions">
-        ${picked !== -1 && playMode !== 'daily' ? `<button type="button" class="btn main" data-mind-next="1">Câu Tiếp Theo →</button>` : ''}
+        ${picked !== -1 && playMode !== 'daily' ? `<button type="button" class="btn main" data-mind-next="1">Lá Tiếp Theo →</button>` : ''}
         <button type="button" class="btn" data-mind-ai="1" ${aiBusy ? 'disabled' : ''}>✦ ${aiBusy ? 'Đang tạo...' : 'AI Tạo Đố Mới'}</button>
         <button type="button" class="btn" data-mind-duel="1">🔗 Thách Đấu</button>
       </div>`;
@@ -301,7 +319,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
           <button type="button" class="rg-pill ${subMode === 'trap' && playMode === 'survival' ? 'active' : ''}" data-mind-mode="survival">❤️ Sinh Tồn</button>
           <button type="button" class="rg-pill ${subMode === 'trap' && playMode === 'blitz' ? 'active' : ''}" data-mind-mode="blitz">⚡ 60 Giây</button>
           <button type="button" class="rg-pill ${subMode === 'trap' && playMode === 'daily' ? 'active' : ''}" data-mind-mode="daily">📅 Hôm Nay</button>
-          <button type="button" class="rg-pill ${subMode === 'reader' ? 'active' : ''}" data-mind-sub="reader">🔮 Đọc Tâm Trí</button>
+          <button type="button" class="rg-pill ${subMode === 'reader' ? 'active' : ''}" data-mind-sub="reader">🔮 Quả Cầu Pha Lê</button>
           <button type="button" class="rg-pill ${subMode === 'create' ? 'active' : ''}" data-mind-sub="create">✍ Tự Tạo Đố</button>
         </div>
       </div>
@@ -312,7 +330,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
       </div>` : ''}
       ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:9px">${esc(notice)}</p>` : ''}
       ${bodyHtml}
-    `, 'Ψ THE MIND · Bẫy Tư Duy', 'mind', true);
+    `, 'Thánh Điện Tư Duy & Đọc Tâm Trí', 'mind', true, 'LÁ BÀI III · MẬT THƯ TÂM TRÍ');
 
     modal.querySelectorAll('[data-mind-mode]').forEach(b => b.addEventListener('click', () => {
       subMode = 'trap'; notice = ''; playTone('tap'); startMode(b.dataset.mindMode);
@@ -641,7 +659,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
       </div>
       ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${outOfBadges ? `
-        <div class="rg-stage-card" style="text-align:center">
+        <div class="rg-stage-card noir-desk-table" style="text-align:center">
           <span class="rg-kicker">📁 KHÉP HỒ SƠ THÁM TỬ</span>
           <h4 style="font:800 21px/1.3 var(--head);color:#fde68a;margin:6px 0">Điểm tổng kết: ${score} · Kỷ lục: ${best}</h4>
           <div class="jduel-actions" style="margin-top:12px">
@@ -650,40 +668,46 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
           </div>
         </div>
       ` : cur ? `
-        <div class="rg-stage-card">
-          <span class="rg-kicker">📁 ${esc(cur.code || 'HS')} · ${esc(cur.title)}</span>
-          <p class="rg-question" style="font-size:14px;font-weight:500">${esc(cur.scene)}</p>
-          <div class="det-clues">
-            ${(cur.clues || []).map(([head, detail], idx) => {
-              const open = inspected.has(idx) || picked !== -1 || hintShown;
-              return `<button type="button" class="det-clue ${open ? 'inspected' : ''}" data-det-clue="${idx}">
-                🔍 ${esc(head)}
-                <small>${open ? esc(detail) : 'Chạm kính lúp để soi vật chứng...'}</small>
-              </button>`;
-            }).join('')}
+        <div class="rg-stage-card noir-desk-table">
+          <div class="case-dossier-folder">
+            <div class="case-dossier-top">
+              <span class="case-folder-tab">📁 HỒ SƠ ${esc(cur.code || 'HS')} · ${esc(cur.title)}</span>
+              <span class="crimson-stamp">${cur.code === 'HS-08' ? 'TUYỆT MẬT S-RANK' : 'HỒ SƠ MẬT'}</span>
+            </div>
+            <p class="case-scene-text">${esc(cur.scene)}</p>
+            <div class="det-clues">
+              ${(cur.clues || []).map(([head, detail], idx) => {
+                const open = inspected.has(idx) || picked !== -1 || hintShown;
+                return `<button type="button" class="det-clue det-evidence-card ${open ? 'inspected' : ''}" data-det-clue="${idx}">
+                  <i class="det-pin" aria-hidden="true"></i>
+                  <strong>🔍 ${esc(head)}</strong>
+                  <small>${open ? esc(detail) : 'Chạm kính lúp để soi vật chứng...'}</small>
+                </button>`;
+              }).join('')}
+            </div>
           </div>
-          <div style="font:700 12px/1.2 var(--head);color:#fde68a;margin-bottom:6px">CHỈ ĐỊNH NGHI PHẠM NÓI DỐI / THỦ PHẠM:</div>
+          <div class="det-accuse-title">⚖️ VẠCH TRẦN LỜI KHAI GIẢ / CHỈ ĐỊNH THỦ PHẠM:</div>
           <div class="rg-options" style="grid-template-columns:1fr">
             ${(cur.suspects || []).map(([name, quote], idx) => {
               const cls = picked === -1 ? '' : idx === cur.culprit ? 'correct' : idx === picked ? 'wrong' : '';
-              return `<button type="button" class="rg-opt ${cls}" data-det-accuse="${idx}" ${picked !== -1 ? 'disabled' : ''}>
-                <span class="rg-opt-key">${idx + 1}</span>
+              return `<button type="button" class="rg-opt suspect-dossier ${cls}" data-det-accuse="${idx}" ${picked !== -1 ? 'disabled' : ''}>
+                <span class="rg-opt-key">0${idx + 1}</span>
                 <span><b style="color:#fde68a">${esc(name)}:</b> ${esc(quote)}</span>
               </button>`;
             }).join('')}
           </div>
           ${picked !== -1 ? `<div class="rg-explain ${picked === cur.culprit ? '' : 'bad'}">
-            <b>${picked === cur.culprit ? '🕵️ Phá án xuất sắc!' : '❌ Chưa chính xác!'}</b> ${esc(cur.deduction)}
+            <b>${picked === cur.culprit ? '🕵️ Kết luận chuẩn xác!' : '❌ Hung thủ đã lọt lưới!'}</b> ${esc(cur.deduction)}
           </div>` : ''}
         </div>
         <div class="jduel-actions">
           ${picked !== -1 && mode !== 'daily' ? `<button type="button" class="btn main" data-det-next="1">Hồ Sơ Tiếp Theo →</button>` : ''}
-          ${picked === -1 ? `<button type="button" class="btn" data-det-hint="1">💡 Soi Toàn Bộ Vật Chứng</button>` : ''}
+          ${picked === -1 ? `<button type="button" class="btn" data-det-hint="1">🔍 Soi Toàn Bộ Vật Chứng</button>` : ''}
           <button type="button" class="btn" data-det-ai="1" ${aiBusy ? 'disabled' : ''}>✦ ${aiBusy ? 'Đang dựng án...' : 'AI Dựng Án Mới'}</button>
           <button type="button" class="btn" data-det-duel="1">🔗 Thách Đấu</button>
         </div>
       ` : ''}
-    `, '🔍 THE DETECTIVE · Thám Tử 60s', 'detective', true);
+    `, 'Bàn Điều Tra Hồ Sơ Mật 60 Giây', 'detective', true, 'LÁ BÀI IV · SỞ THÁM TỬ HOÀNG GIA');
 
     modal.querySelectorAll('[data-det-mode]').forEach(b => b.addEventListener('click', () => { notice = ''; playTone('tap'); startDetective(b.dataset.detMode); }));
     modal.querySelectorAll('[data-det-clue]').forEach(b => b.addEventListener('click', () => {
@@ -876,39 +900,39 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         if (ch === ' ') return '<span class="rebus-slot space"></span>';
         const pos = charCursor++;
         const bIdx = typed[pos];
-        return `<button type="button" class="rebus-slot" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
+        return `<button type="button" class="rebus-slot ivory-tile-slot ${bIdx >= 0 ? 'filled' : ''}" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
       }).join('');
 
-      stageHtml = `<div class="rg-stage-card">
-        <span class="rg-kicker">🖼️ ĐUỔI HÌNH BẮT CHỮ · MÀN ${rebusIdx + 1}/${VISUAL_REBUS.length}</span>
-        <div class="rebus-canvas">
-          ${curRebus.cards.map(([emo, cap], idx) => `${idx > 0 ? '<span class="rebus-plus">+</span>' : ''}<div class="rebus-card"><span class="rebus-emoji">${emo}</span><small style="color:#cbd5e1;font-size:11px">${esc(cap)}</small></div>`).join('')}
+      stageHtml = `<div class="rg-stage-card atelier-brass-table">
+        <span class="rg-kicker">🖼️ TRIỂN LÃM MẬT HỌA · TRANH ${rebusIdx + 1}/${VISUAL_REBUS.length}</span>
+        <div class="rebus-canvas gallery-wall">
+          ${curRebus.cards.map(([emo, cap], idx) => `${idx > 0 ? '<span class="rebus-plus">✦</span>' : ''}<div class="rebus-card gilded-art-frame"><span class="rebus-emoji">${emo}</span><small>${esc(cap)}</small></div>`).join('')}
         </div>
-        <p style="text-align:center;color:#cbd5e1;font-size:12.5px;margin:0 0 6px">💡 ${esc(curRebus.hint)}</p>
+        <p class="rebus-hint-line">💡 ${esc(curRebus.hint)}</p>
         <div class="rebus-slots">${slotsHtml}</div>
         <div class="rebus-bank">
-          ${letters.map((it, idx) => `<button type="button" class="rebus-letter" data-rb-pick="${idx}" ${it.used || rebusSolved ? 'disabled' : ''}>${esc(it.ch)}</button>`).join('')}
+          ${letters.map((it, idx) => `<button type="button" class="rebus-letter brass-keycap-letter" data-rb-pick="${idx}" ${it.used || rebusSolved ? 'disabled' : ''}>${esc(it.ch)}</button>`).join('')}
         </div>
       </div>
       <div class="jduel-actions">
-        ${rebusSolved ? `<button type="button" class="btn main" data-rb-next="1">Hình Tiếp Theo →</button>` : `
-          <button type="button" class="btn" data-rb-hint="1">💡 Mở 1 Chữ</button>
-          <button type="button" class="btn" data-rb-clear="1">⌫ Xóa Làm Lại</button>
-          <button type="button" class="btn" data-rb-next="1">Đổi Hình Khác</button>
+        ${rebusSolved ? `<button type="button" class="btn main" data-rb-next="1">Bức Tranh Tiếp →</button>` : `
+          <button type="button" class="btn" data-rb-hint="1">💡 Mở 1 Ô Chữ</button>
+          <button type="button" class="btn" data-rb-clear="1">⌫ Xếp Lại</button>
+          <button type="button" class="btn" data-rb-next="1">Đổi Tranh Khác</button>
         `}
         <button type="button" class="btn" data-riddle-duel="1">🔗 Thách Đấu</button>
       </div>`;
     } else if (sub === 'matrix') {
-      stageHtml = `<div class="rg-stage-card" style="text-align:center">
-        <span class="rg-kicker">📐 MA TRẬN QUY LUẬT THỊ GIÁC 3×3 (RAVEN IQ)</span>
+      stageHtml = `<div class="rg-stage-card atelier-brass-table" style="text-align:center">
+        <span class="rg-kicker">📐 BẢN VẼ MA TRẬN HÌNH HỌC 3×3 (RAVEN IQ)</span>
         <div class="iq-matrix">
           ${iq.cells.map(c => `<div class="iq-cell">${renderIqSvg(c.shape, c.rot, c.fill)}</div>`).join('')}
           <div class="iq-cell missing">?</div>
         </div>
-        <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 8px">Chọn mảnh ghép đúng quy luật cho ô dấu hỏi:</p>
+        <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 8px">Chọn mảnh ghép đúng quy luật xoay &amp; đối xứng cho ô dấu hỏi:</p>
         <div class="iq-opts">
           ${iq.opts.map((o, idx) => {
-            const border = iqPicked === -1 ? '' : idx === iq.ansIdx ? 'border-color:#34d399;background:rgba(16,185,129,.22)' : idx === iqPicked ? 'border-color:#fb7185;background:rgba(244,63,94,.2)' : '';
+            const border = iqPicked === -1 ? '' : idx === iq.ansIdx ? 'border-color:#34d399;background:rgba(16,185,129,.24)' : idx === iqPicked ? 'border-color:#fb7185;background:rgba(244,63,94,.22)' : '';
             return `<button type="button" class="iq-opt" style="${border}" data-iq-pick="${idx}" ${iqPicked !== -1 ? 'disabled' : ''}>${renderIqSvg(o.shape, o.rot, o.fill)}</button>`;
           }).join('')}
         </div>
@@ -919,23 +943,31 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         <button type="button" class="btn" data-riddle-duel="1">🔗 Thách Đấu</button>
       </div>`;
     } else {
-      stageHtml = `<div class="rg-stage-card">
-        <span class="rg-kicker">🔐 KHÓA LA BÀN CỔ ĐẠI (4 KÝ HIỆU · TỐI ĐA 7 LƯỢT)</span>
-        <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 8px">Chạm vào từng ô bên dưới để xoay ký hiệu, sau đó bấm <b>Thử Mở Khóa</b>. 🟡 = Đúng ký hiệu &amp; đúng vị trí · ⚪ = Đúng ký hiệu nhưng lệch vị trí.</p>
-        <div style="display:flex;justify-content:center;gap:10px;margin:10px 0">
-          ${cipherSlot.map((symIdx, pos) => `<button type="button" class="iq-opt" style="width:56px;height:56px;font-size:24px" data-cp-cycle="${pos}" ${cipherWon || cipherLog.length >= 7 ? 'disabled' : ''}>${CIPHER_SYMS[symIdx]}</button>`).join('')}
+      stageHtml = `<div class="rg-stage-card atelier-brass-table">
+        <span class="rg-kicker">🔐 Ổ KHÓA ĐỒNG CRYPTEX (4 TRỤ XOAY · 7 LƯỢT)</span>
+        <p style="font-size:12.5px;color:#cbd5e1;margin:0 0 8px">Chạm vào từng trục đồng để xoay cổ ngữ rồi bấm <b>Vặn Mở Khóa</b>. 🟡 = Đúng vị trí · ⚪ = Đúng ký hiệu nhưng lệch trục.</p>
+        <div class="cryptex-drum-housing">
+          ${cipherSlot.map((symIdx, pos) => {
+            const prevSym = CIPHER_SYMS[(symIdx + CIPHER_SYMS.length - 1) % CIPHER_SYMS.length];
+            const nextSym = CIPHER_SYMS[(symIdx + 1) % CIPHER_SYMS.length];
+            return `<button type="button" class="cryptex-wheel" data-cp-cycle="${pos}" ${cipherWon || cipherLog.length >= 7 ? 'disabled' : ''} aria-label="Trục khóa ${pos + 1}">
+              <small>${prevSym}</small>
+              <b>${CIPHER_SYMS[symIdx]}</b>
+              <small>${nextSym}</small>
+            </button>`;
+          }).join('')}
         </div>
-        <div style="max-height:150px;overflow-y:auto;margin-top:8px">
+        <div style="max-height:146px;overflow-y:auto;margin-top:8px">
           ${cipherLog.map((row, idx) => `<div class="vtk-list-row">
             <span>Lượt ${idx + 1}: <b style="letter-spacing:6px;font-size:16px;color:#fde68a">${row.guess.map(i => CIPHER_SYMS[i]).join('')}</b></span>
             <span>${'🟡'.repeat(row.exact)}${'⚪'.repeat(row.near) || '—'}</span>
-          </div>`).join('') || '<p style="text-align:center;color:#94a3b8;font-size:12px;margin:4px 0">Chưa có lượt thử nào.</p>'}
+          </div>`).join('') || '<p style="text-align:center;color:#94a3b8;font-size:12px;margin:4px 0">Chưa có lượt vặn khóa nào.</p>'}
         </div>
       </div>
       <div class="jduel-actions">
         ${cipherWon || cipherLog.length >= 7
-          ? `<button type="button" class="btn main" data-cp-reset="1">↻ Tạo Ổ Khóa Mới</button>`
-          : `<button type="button" class="btn main" data-cp-submit="1">🗝️ Thử Mở Khóa (${7 - cipherLog.length} lượt còn)</button>`}
+          ? `<button type="button" class="btn main" data-cp-reset="1">↻ Tạo Ổ Khóa Đồng Mới</button>`
+          : `<button type="button" class="btn main" data-cp-submit="1">🗝️ Vặn Mở Khóa (${7 - cipherLog.length} lượt còn)</button>`}
         <button type="button" class="btn" data-riddle-duel="1">🔗 Thách Đấu</button>
       </div>`;
     }
@@ -945,7 +977,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         <div class="rg-pills">
           <button type="button" class="rg-pill ${sub === 'rebus' ? 'active' : ''}" data-rd-sub="rebus">🖼️ Đuổi Hình Bắt Chữ</button>
           <button type="button" class="rg-pill ${sub === 'matrix' ? 'active' : ''}" data-rd-sub="matrix">📐 Ma Trận IQ</button>
-          <button type="button" class="rg-pill ${sub === 'cipher' ? 'active' : ''}" data-rd-sub="cipher">🔐 Khóa Cổ Đại</button>
+          <button type="button" class="rg-pill ${sub === 'cipher' ? 'active' : ''}" data-rd-sub="cipher">🔐 Khóa Đồng Cryptex</button>
         </div>
       </div>
       <div class="rg-hud-strip">
@@ -954,7 +986,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       </div>
       ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${stageHtml}
-    `, '❂ THE RIDDLE · Mật Mã Thị Giác', 'riddle', true);
+    `, 'Phòng Giải Mã Tranh & Khóa Cổ Cryptex', 'riddle', true, 'LÁ BÀI V · BẢO TÀNG MẬT MÃ');
 
     modal.querySelectorAll('[data-rd-sub]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.rdSub; notice = ''; playTone('card'); paint(); }));
     modal.querySelectorAll('[data-rb-pick]').forEach(b => b.addEventListener('click', () => {
@@ -1048,7 +1080,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
 const TRIVIA_BANK = [
   { cat: 'tech', q: 'Trong khoa học máy tính, cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (Vào sau – Ra trước)?', opts: ['Queue (Hàng đợi)', 'Stack (Ngăn xếp)', 'Linked List', 'Binary Heap'], ans: 1, exp: 'Stack (Ngăn xếp) xử lý phần tử mới thêm vào cuối cùng trước tiên (Last-In, First-Out).' },
   { cat: 'tech', q: 'Kiến trúc mạng nơ-ron sâu nào là nền tảng cốt lõi đằng sau các mô hình ngôn ngữ lớn (LLM) như Gemini và GPT?', opts: ['Transformer (Self-Attention)', 'Perceptron đơn tầng', 'K-Means Clustering', 'Decision Tree'], ans: 0, exp: 'Kiến trúc Transformer (2017, "Attention Is All You Need") tạo bước ngoặt cho AI tạo sinh hiện đại.' },
-  { cat: 'tech', q: 'Độ phức tạp thời gian trung bình của thuật toán Tìm kiếm nhị phân (Binary Search) trên mảng đã sắp xếp $n$ phần tử là gì?', opts: ['O(n)', 'O(n log n)', 'O(log n)', 'O(n²)'], ans: 2, exp: 'Mỗi bước Binary Search chia đôi không gian tìm kiếm nên chỉ tốn O(log₂ n) phép so sánh.' },
+  { cat: 'tech', q: 'Độ phức tạp thời gian trung bình của thuật toán Tìm kiếm nhị phân (Binary Search) trên mảng đã sắp xếp n phần tử là gì?', opts: ['O(n)', 'O(n log n)', 'O(log n)', 'O(n²)'], ans: 2, exp: 'Mỗi bước Binary Search chia đôi không gian tìm kiếm nên chỉ tốn O(log₂ n) phép so sánh.' },
   { cat: 'tech', q: 'Giao thức HTTPS mã hóa luồng dữ liệu truyền giữa trình duyệt và máy chủ nhờ tầng bảo mật nào?', opts: ['TLS / SSL', 'FTP', 'ARP', 'DHCP'], ans: 0, exp: 'HTTPS sử dụng giao thức mật mã TLS (Transport Layer Security) để chống nghe lén và giả mạo.' },
   { cat: 'science', q: 'Hành tinh nào trong Hệ Mặt Trời tự quay quanh trục theo chiều ngược lại (từ Đông sang Tây) so với Trái Đất?', opts: ['Sao Hỏa', 'Sao Kim (Venus)', 'Sao Mộc', 'Sao Thủy'], ans: 1, exp: 'Sao Kim quay nghịch chiều nên trên Sao Kim, Mặt Trời mọc ở đằng Tây và lặn ở đằng Đông!' },
   { cat: 'science', q: 'Nguyên tố hóa học nào dẫn điện tốt nhất ở điều kiện nhiệt độ phòng?', opts: ['Vàng (Au)', 'Đồng (Cu)', 'Bạc (Ag)', 'Nhôm (Al)'], ans: 2, exp: 'Bạc (Ag) có độ dẫn điện và dẫn nhiệt cao nhất trong tất cả các kim loại tự nhiên!' },
@@ -1201,6 +1233,12 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
 
   function paint() {
     const ended = (mode === 'arena' && lives <= 0) || (mode === 'blitz' && timeLeft <= 0);
+    const towerSteps = [1, 2, 3, 4, 5, 6].map(st => {
+      const done = level > st;
+      const curSt = level === st || (st === 6 && level >= 6);
+      return `<span class="arena-step ${done ? 'done' : ''} ${curSt ? 'current' : ''}">${st === 6 ? '👑 BOSS' : 'C' + st}</span>`;
+    }).join('');
+
     renderShell(`
       <div class="rg-subbar">
         <div class="rg-pills">
@@ -1217,9 +1255,10 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
         ${mode === 'arena' ? `<span>Mạng: <b>${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}</b></span>` : ''}
         ${mode === 'blitz' ? `<span class="rg-timer-badge ${timeLeft <= 12 ? 'danger' : ''}" data-lg-timer>⏱ ${timeLeft}s</span>` : ''}
       </div>
+      ${mode === 'arena' ? `<div class="arena-tower-bar" aria-label="Tháp cấp độ">${towerSteps}</div>` : ''}
       ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${ended ? `
-        <div class="rg-stage-card" style="text-align:center">
+        <div class="rg-stage-card imperial-arena-table" style="text-align:center">
           <span class="rg-kicker">👑 BẢNG VÀNG ĐẤU TRƯỜNG</span>
           <h4 style="font:800 22px/1.3 var(--head);color:#fde68a;margin:6px 0">Đạt Cấp ${level} · ${score} Điểm</h4>
           <div class="jduel-actions" style="margin-top:12px">
@@ -1228,22 +1267,24 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
           </div>
         </div>
       ` : cur ? `
-        <div class="rg-stage-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <div class="rg-stage-card imperial-arena-table">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
             <span class="rg-kicker" style="margin:0">${mode === 'daily' ? '📅 CÂU HỎI NGÀY' : `👑 ĐẤU TRƯỜNG CẤP ${level}`}</span>
-            <div style="display:flex;gap:5px">
-              <button type="button" class="rg-pill" data-lg-life="fifty" ${!lifelines.fifty || picked !== -1 ? 'disabled style="opacity:.35"' : ''}>50:50</button>
-              <button type="button" class="rg-pill" data-lg-life="poll" ${!lifelines.poll || picked !== -1 ? 'disabled style="opacity:.35"' : ''}>📊 Khán giả</button>
-              <button type="button" class="rg-pill" data-lg-life="sage" ${!lifelines.sage || picked !== -1 ? 'disabled style="opacity:.35"' : ''}>💡 Cố vấn</button>
+            <div class="arena-lifelines">
+              <button type="button" class="lifeline-medallion" data-lg-life="fifty" ${!lifelines.fifty || picked !== -1 ? 'disabled' : ''}>50:50</button>
+              <button type="button" class="lifeline-medallion" data-lg-life="poll" ${!lifelines.poll || picked !== -1 ? 'disabled' : ''}>📊 Khán giả</button>
+              <button type="button" class="lifeline-medallion" data-lg-life="sage" ${!lifelines.sage || picked !== -1 ? 'disabled' : ''}>💡 Cố vấn</button>
             </div>
           </div>
-          <p class="rg-question">${esc(cur.q)}</p>
-          ${lifelineMsg ? `<p style="font-size:12.5px;color:#7dd3fc;margin:0 0 9px;padding:7px 10px;border-radius:9px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3)">${esc(lifelineMsg)}</p>` : ''}
+          <div class="arena-spotlight-q">
+            <p class="rg-question" style="margin:0">${esc(cur.q)}</p>
+          </div>
+          ${lifelineMsg ? `<p style="font-size:12.5px;color:#fde68a;margin:0 0 9px;padding:8px 11px;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(253,224,71,.4)">${esc(lifelineMsg)}</p>` : ''}
           <div class="rg-options">
             ${cur.opts.map((opt, idx) => {
               const elim = hiddenOpts.has(idx);
               const cls = picked === -1 ? (elim ? 'eliminated' : '') : idx === cur.ans ? 'correct' : idx === picked ? 'wrong' : '';
-              return `<button type="button" class="rg-opt ${cls}" data-lg-opt="${idx}" ${picked !== -1 || elim ? 'disabled' : ''}>
+              return `<button type="button" class="rg-opt arena-pod ${cls}" data-lg-opt="${idx}" ${picked !== -1 || elim ? 'disabled' : ''}>
                 <span class="rg-opt-key">${['A', 'B', 'C', 'D'][idx]}</span>
                 <span>${esc(opt)}</span>
               </button>`;
@@ -1259,7 +1300,7 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
           <button type="button" class="btn" data-lg-duel="1">🔗 Thách Đấu</button>
         </div>
       ` : ''}
-    `, '👑 THE LEGEND · Đấu Trường Tri Thức', 'legend', true);
+    `, 'Đấu Trường Đỉnh Tri Thức', 'legend', true, 'LÁ BÀI VI · ĐÀI VINH QUANG');
 
     modal.querySelectorAll('[data-lg-mode]').forEach(b => b.addEventListener('click', () => { notice = ''; playTone('tap'); startArena(b.dataset.lgMode); }));
     modal.querySelector('#lg-topic-select')?.addEventListener('change', e => {

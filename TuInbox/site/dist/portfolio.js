@@ -1,9 +1,9 @@
 import {applySiteSettings} from './site-appearance.js';
 import {startMotion} from './portfolio-motion.js?v=3d39';
 import {startFx} from './portfolio-fx.js?v=3d39';
-import {initRoyalDeck} from './royal-deck.js?v=3d43';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d43';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d43';
+import {initRoyalDeck} from './royal-deck.js?v=3d44';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d44';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d44';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -22,12 +22,7 @@ const I18N={
   navHome:'Trang chủ',navAbout:'Giới thiệu',navSkills:'Kỹ năng',navProjects:'Dự án',navJourney:'Hành trình',navContact:'Mạng xã hội',navToolkit:'Tiện ích',navResume:'CV',navLogin:'Đăng nhập',navRegister:'Đăng ký',navLogout:'Đăng xuất',navMySpace:'Không gian của tôi',navInbox:'Phòng Chat & Tiện ích',
   heroHi:'Xin chào, mình là',heroBtnProjects:'Khám phá dự án',heroBtnCv:'CV ↗',heroBtnSocial:'Kết nối mạng xã hội',heroBtnWorkspace:'Đăng nhập không gian',heroBtnWorkspaceOpen:'Không gian làm việc',wsGateLocked:'🔒 Đăng nhập',wsGateOpen:'✓ Đã mở',
   deckPlayBtn:'♠ Mở Bàn Bài',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
-  cardKingSub:'Đánh cờ',cardKingBack:'Vua Bàn Cờ',cardKingDesc:'Caro 5 Ô · Cờ Thả 4 Hàng · Giải thế cờ',cardKingBtn:'♚ Vào Ván Cờ',
-  cardAceSub:'Đánh bài',cardAceBack:'Át Chủ Bài',cardAceDesc:'Xì Dách 21 Ngũ Linh & Cao-Thấp 52 lá',cardAceBtn:'♠ Mở Bàn Bài',
-  cardMindSub:'Câu hỏi mẹo',cardMindBack:'Bẫy Tư Duy',cardMindDesc:'Đố mẹo xoắn não & Ảo thuật đọc tâm trí',cardMindBtn:'✦ Thử Trí Tuệ',
-  cardDetSub:'Phá án bí ẩn',cardDetBack:'Thám Tử 60s',cardDetDesc:'Soi vật chứng · Vạch trần lời khai giả',cardDetBtn:'🔍 Mở Hồ Sơ Án',
-  cardRiddleSub:'Giải mã hình ảnh',cardRiddleBack:'Mật Mã Thị Giác',cardRiddleDesc:'Đuổi hình bắt chữ · Ma trận IQ · Khóa cổ',cardRiddleBtn:'❂ Giải Mật Mã',
-  cardLegendSub:'Đấu trường kiến thức',cardLegendBack:'Đỉnh Tri Thức',cardLegendDesc:'5 lĩnh vực · 3 trợ giúp · Thách đấu bạn bè',cardLegendBtn:'👑 Chinh Phục',
+  cardMystery1:'Ẩn Số I',cardMystery2:'Ẩn Số II',cardMystery3:'Ẩn Số III',cardMystery4:'Ẩn Số IV',cardMystery5:'Ẩn Số V',cardMystery6:'Ẩn Số VI',cardRevealBtn:'✦ Mở Lá Bài',
   aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
@@ -45,7 +40,7 @@ const I18N={
   wsDropTitle:'Tú Drop',wsDropDesc:'Chuyển ảnh gốc, tệp và văn bản giữa các thiết bị qua PIN 6 số.',
   wsStudioTitle:'Bảng trắng & Code',wsStudioDesc:'Vẽ sơ đồ xuất ảnh PNG và thử giao diện HTML/CSS trực tiếp.',
   wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
-  wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'Chia tiền nhóm, tính GPA, nén ảnh, tạo QR, Regex & nhạc tập trung.',
+  wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'VietQR ngân hàng, đóng dấu ảnh bảo vệ, đổi tiền tệ, mật khẩu & Dev Studio.',
   contactKicker:'06 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
   footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
  },
@@ -53,12 +48,7 @@ const I18N={
   navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
   heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
   deckPlayBtn:'♠ Royal Cards',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
-  cardKingSub:'Board Strategy',cardKingBack:'Board Sovereign',cardKingDesc:'Gomoku 5 · Gravity 4 · Daily Endgame',cardKingBtn:'♚ Play Board',
-  cardAceSub:'Card Table',cardAceBack:'Royal Ace',cardAceDesc:'Blackjack 21 & 52-Card Hi-Lo Streak',cardAceBtn:'♠ Open Table',
-  cardMindSub:'Brain Traps',cardMindBack:'The Mind',cardMindDesc:'Lateral riddles & Math Mind Reader',cardMindBtn:'✦ Enter Mind',
-  cardDetSub:'60s Mystery',cardDetBack:'Detective 60s',cardDetDesc:'Inspect clues · Catch the liar',cardDetBtn:'🔍 Open Case',
-  cardRiddleSub:'Visual Cipher',cardRiddleBack:'The Riddle',cardRiddleDesc:'Visual Rebus · IQ Matrix · Rune Lock',cardRiddleBtn:'❂ Decode Now',
-  cardLegendSub:'Trivia Arena',cardLegendBack:'The Legend',cardLegendDesc:'5 domains · 3 lifelines · Friend Duel',cardLegendBtn:'👑 Enter Arena',
+  cardMystery1:'Arcana I',cardMystery2:'Arcana II',cardMystery3:'Arcana III',cardMystery4:'Arcana IV',cardMystery5:'Arcana V',cardMystery6:'Arcana VI',cardRevealBtn:'✦ Reveal Card',
   aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
@@ -76,7 +66,7 @@ const I18N={
   wsDropTitle:'Tú Drop',wsDropDesc:'Send original photos, files, and snippets across devices via 6-digit PIN.',
   wsStudioTitle:'Whiteboard & Code',wsStudioDesc:'Draw diagrams with PNG export and preview HTML/CSS live.',
   wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
-  wsToolsTitle:'Quick Tools',wsToolsDesc:'Split bills, GPA calculator, image compressor, QR, Regex & Lofi.',
+  wsToolsTitle:'Quick Tools',wsToolsDesc:'Bank VietQR, ID photo watermark, currency/world clock, passwords & Dev Studio.',
   contactKicker:'06 · CONNECT',contactTitle:'Personal Socials',
   footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',allCat:'All',viewDetail:'Explore ↗'
  }

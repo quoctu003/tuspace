@@ -187,8 +187,8 @@
         "tải tệp",
         "thu chi",
         "thói quen",
-        "chia tiền",
-        "gpa",
+        "vietqr",
+        "ngoại tệ",
         "regex"
       ],
       "questions": [
@@ -196,7 +196,7 @@
         "Tải tệp tối đa bao nhiêu MB?",
         "Trạm công cụ có những tiện ích gì?"
       ],
-      "content": "Bạn có thể kéo chọn trạng thái công việc trên bảng Kanban (#tasks), bấm trực tiếp lên ô ngày ở Lịch tháng (#calendar), lưu trữ tệp riêng tư tối đa 10 MB/tệp (#files), ghi sổ Thu chi xuất CSV (#finance), duy trì Chuỗi thói quen (#habits) và dùng Trạm công cụ Đa năng (#tools: Chia tiền nhóm tối ưu, Tính GPA đại học, Nén/đổi đuôi ảnh WebP cục bộ, Tạo QR Vector, Diff code, Regex Tester, UUID v4 & SHA-256).",
+      "content": "Bạn có thể kéo chọn trạng thái công việc trên bảng Kanban (#tasks), bấm trực tiếp lên ô ngày ở Lịch tháng (#calendar), lưu trữ tệp riêng tư tối đa 10 MB/tệp (#files), ghi sổ Thu chi xuất CSV (#finance), duy trì Chuỗi thói quen (#habits) và dùng Trạm công cụ Đa năng (#tools: Tạo mã VietQR Ngân hàng Napas 247 xuất ảnh .PNG HD, Đổi ngoại tệ & Giờ quốc tế, Mật khẩu WebCrypto, Nén/đổi đuôi ảnh WebP cục bộ, Diff code, Regex Tester, UUID v4 & SHA-256).",
       "url": "#tools"
     },
     {
