@@ -1,9 +1,9 @@
 import {applySiteSettings} from './site-appearance.js';
 import {startMotion} from './portfolio-motion.js?v=3d39';
 import {startFx} from './portfolio-fx.js?v=3d39';
-import {initRoyalDeck} from './royal-deck.js?v=3d44';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d44';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d44';
+import {initRoyalDeck} from './royal-deck.js?v=3d45';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d45';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d45';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -22,7 +22,7 @@ const I18N={
   navHome:'Trang chủ',navAbout:'Giới thiệu',navSkills:'Kỹ năng',navProjects:'Dự án',navJourney:'Hành trình',navContact:'Mạng xã hội',navToolkit:'Tiện ích',navResume:'CV',navLogin:'Đăng nhập',navRegister:'Đăng ký',navLogout:'Đăng xuất',navMySpace:'Không gian của tôi',navInbox:'Phòng Chat & Tiện ích',
   heroHi:'Xin chào, mình là',heroBtnProjects:'Khám phá dự án',heroBtnCv:'CV ↗',heroBtnSocial:'Kết nối mạng xã hội',heroBtnWorkspace:'Đăng nhập không gian',heroBtnWorkspaceOpen:'Không gian làm việc',wsGateLocked:'🔒 Đăng nhập',wsGateOpen:'✓ Đã mở',
   deckPlayBtn:'♠ Mở Bàn Bài',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
-  cardMystery1:'Ẩn Số I',cardMystery2:'Ẩn Số II',cardMystery3:'Ẩn Số III',cardMystery4:'Ẩn Số IV',cardMystery5:'Ẩn Số V',cardMystery6:'Ẩn Số VI',cardRevealBtn:'✦ Mở Lá Bài',
+  cardMystery1:'Ẩn Số I',cardMystery2:'Ẩn Số II',cardMystery3:'Ẩn Số III',cardMystery4:'Ẩn Số IV',cardMystery5:'Ẩn Số V',cardMystery6:'Ẩn Số VI',cardRevealBtn:'Mở lá bài',
   aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
@@ -48,7 +48,7 @@ const I18N={
   navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
   heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
   deckPlayBtn:'♠ Royal Cards',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
-  cardMystery1:'Arcana I',cardMystery2:'Arcana II',cardMystery3:'Arcana III',cardMystery4:'Arcana IV',cardMystery5:'Arcana V',cardMystery6:'Arcana VI',cardRevealBtn:'✦ Reveal Card',
+  cardMystery1:'Arcana I',cardMystery2:'Arcana II',cardMystery3:'Arcana III',cardMystery4:'Arcana IV',cardMystery5:'Arcana V',cardMystery6:'Arcana VI',cardRevealBtn:'Reveal Card',
   aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',

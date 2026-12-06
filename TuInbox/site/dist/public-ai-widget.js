@@ -11,7 +11,8 @@ function formatRichMd(raw) {
   let text = String(raw || '').replace(/\r\n/g, '\n');
   text = text.replace(/```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
     const idx = blocks.length;
-    blocks.push(`<pre class="pai-code">${lang ? `<span class="pai-code-lang">${escHtml(lang)}</span>` : ''}<code>${escHtml(code.replace(/\n$/, ''))}</code></pre>`);
+    const cleanCode = code.replace(/\n$/, '');
+    blocks.push(`<pre class="pai-code"><div class="pai-code-head"><span>${escHtml(lang || 'code')}</span><button type="button" class="pai-code-copy" data-pai-copy-code>Chép code</button></div><code>${escHtml(cleanCode)}</code></pre>`);
     return `\u0000CODE${idx}\u0000`;
   });
   const lines = text.split('\n');
@@ -125,11 +126,11 @@ export function initPublicAiWidget() {
         </div>
       </header>
       <div class="pai-mode-switch" role="tablist" aria-label="Chọn tiện ích">
-        <button type="button" class="pai-mode-tab active" data-pai-tab="ai">✦ AI</button>
-        <button type="button" class="pai-mode-tab" data-open-visitor-toolkit="qr">⚡ Tiện ích</button>
-        <button type="button" class="pai-mode-tab" data-pai-tab="direct">💬 Nhắn Tú</button>
-        <button type="button" class="pai-mode-tab" data-pai-tab="drop">📥 Drop</button>
-        <button type="button" class="pai-mode-tab" data-pai-tab="guestbook">✍ Lưu bút</button>
+        <button type="button" class="pai-mode-tab active" data-pai-tab="ai">Trợ lý AI</button>
+        <button type="button" class="pai-mode-tab" data-open-visitor-toolkit="qr">Tiện ích</button>
+        <button type="button" class="pai-mode-tab" data-pai-tab="direct">Nhắn Tú</button>
+        <button type="button" class="pai-mode-tab" data-pai-tab="drop">Tú Drop</button>
+        <button type="button" class="pai-mode-tab" data-pai-tab="guestbook">Lưu bút</button>
       </div>
       <div class="pai-personas" id="tuspace-ai-personas" role="tablist" aria-label="Chế độ hỗ trợ">
         ${PERSONAS.map(([id, label]) => `<button type="button" class="pai-persona ${id === persona ? 'active' : ''}" data-pai-persona="${id}">${label}</button>`).join('')}
@@ -140,9 +141,9 @@ export function initPublicAiWidget() {
       </div>
       <div class="pai-messages" id="tuspace-ai-messages"></div>
       <form id="tuspace-ai-widget-form" class="pai-composer">
-        <button type="button" class="pai-mic-btn" id="tuspace-ai-mic" title="Ra lệnh giọng nói / Đọc câu hỏi (AI Voice)" aria-label="Nhập bằng giọng nói">🎙</button>
-        <textarea id="tuspace-ai-input" rows="1" maxlength="5000" placeholder="Hỏi bất kỳ điều gì hoặc bấm 🎙 nói lệnh..." aria-label="Nhập nội dung"></textarea>
-        <button type="submit" class="pai-send-btn" id="tuspace-ai-send" aria-label="Gửi">➤</button>
+        <button type="button" class="pai-mic-btn" id="tuspace-ai-mic" title="Nhập câu hỏi bằng giọng nói" aria-label="Nhập bằng giọng nói"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button>
+        <textarea id="tuspace-ai-input" rows="1" maxlength="5000" placeholder="Nhập câu hỏi bất kỳ..." aria-label="Nhập nội dung"></textarea>
+        <button type="submit" class="pai-send-btn" id="tuspace-ai-send" aria-label="Gửi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
       </form>
     </div>
   `;
@@ -280,7 +281,7 @@ export function initPublicAiWidget() {
       msgBox.innerHTML = messages.map((m, idx) => `
         <article class="pai-msg ${m.role === 'user' ? 'user' : 'assistant'}">
           <div class="pai-bubble">${m.role === 'user' ? `<p>${escHtml(m.content)}</p>` : formatRichMd(m.content)}</div>
-          ${m.role === 'assistant' ? `<div class="pai-meta"><span>${escHtml(m.model || 'Gemini AI')}</span><button type="button" class="pai-copy-btn" data-pai-speak="${idx}">🔊 Đọc</button><button type="button" class="pai-copy-btn" data-pai-copy="${idx}">Sao chép</button></div>` : ''}
+          ${m.role === 'assistant' ? `<div class="pai-meta"><span>${escHtml(m.model || 'Gemini AI')}</span><button type="button" class="pai-copy-btn" data-pai-speak="${idx}">Nghe đọc</button><button type="button" class="pai-copy-btn" data-pai-copy="${idx}">Sao chép</button></div>` : ''}
         </article>
       `).join('') + (busy ? `<div class="pai-typing" aria-live="polite"><span></span><span></span><span></span><small>Đang suy luận…</small></div>` : '');
     }
@@ -494,6 +495,16 @@ export function initPublicAiWidget() {
     const tabBtn = e.target.closest('[data-pai-tab]');
     if (e.target.closest('[data-open-visitor-toolkit]')) {
       toggleOpen(false);
+      return;
+    }
+    const copyCodeBtn = e.target.closest('[data-pai-copy-code]');
+    if (copyCodeBtn) {
+      const codeEl = copyCodeBtn.closest('pre')?.querySelector('code');
+      if (codeEl && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(codeEl.textContent || '');
+        copyCodeBtn.textContent = 'Đã chép ✓';
+        setTimeout(() => { copyCodeBtn.textContent = 'Chép code'; }, 1400);
+      }
       return;
     }
     if (tabBtn) {

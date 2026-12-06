@@ -5,12 +5,13 @@ import {
   closeRoyalArcade,
   renderArcadeTabs,
   renderCardMini,
+  renderSpeakerSvg,
   renderRealPlayingCard,
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d44';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d44';
+} from './royal-games.js?v=3d45';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d45';
 
 const DESTINY_GAMES = ['king', 'ace', 'mind', 'detective', 'riddle', 'legend'];
 
@@ -108,6 +109,13 @@ export function initRoyalDeck() {
     const card = e.target.closest('.rdeck-card');
     if (card) {
       playArcadeTone('card');
+      if (card.classList.contains('is-flipped') && !e.target.closest('[data-flip-back-only]')) {
+        const gameTarget = card.querySelector('[data-open-deck-game]')?.dataset.openDeckGame;
+        if (gameTarget) {
+          openRoyalGameModal(gameTarget, openJokerDuelModal);
+          return;
+        }
+      }
       card.classList.toggle('is-flipped');
     }
   });
@@ -463,20 +471,20 @@ export function openJokerDuelModal(duelTarget = 0) {
           <div class="rgame-head-brand">
             ${renderCardMini('ace')}
             <div>
-              <span class="jduel-badge">LÁ BÀI II · SÒNG BÀI HOÀNG GIA</span>
+              <span class="jduel-badge">Lá bài II · Bàn bài hoàng gia</span>
               <h3>Xì Dách 21 &amp; Ngũ Linh</h3>
             </div>
           </div>
           <div class="rgame-head-right">
-            <span class="jduel-streak">🪙 <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>
-            <button type="button" class="jduel-close" data-jduel-mute aria-label="Âm thanh">${isArcadeMuted() ? '🔇' : '🔊'}</button>
+            <span class="jduel-streak">Phỉnh: <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>
+            <button type="button" class="jduel-close" data-jduel-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(isArcadeMuted())}</button>
             <button type="button" class="jduel-close" data-jduel-close aria-label="Đóng">×</button>
           </div>
         </div>
         <div class="rg-subbar">
           <div class="rg-pills">
-            <button type="button" class="rg-pill active">🃏 Xì Dách 21 &amp; Ngũ Linh</button>
-            <button type="button" class="rg-pill" data-rgame-switch="hilo">♦ Cao Hay Thấp 52 Lá</button>
+            <button type="button" class="rg-pill active">Xì Dách 21 &amp; Ngũ Linh</button>
+            <button type="button" class="rg-pill" data-rgame-switch="hilo">Cao Hay Thấp 52 Lá</button>
           </div>
         </div>
 
@@ -511,13 +519,13 @@ export function openJokerDuelModal(duelTarget = 0) {
 
         <div class="jduel-actions">
           ${!finished ? `
-            <button type="button" class="btn main" data-jduel-hit ${dealerDrawing ? 'disabled' : ''}>♠ Rút Bài</button>
-            <button type="button" class="btn" data-jduel-stand ${dealerDrawing ? 'disabled' : ''}>✋ Dừng</button>
-            ${canDouble ? `<button type="button" class="btn jduel-double-btn" data-jduel-double>⚡ Nhân Đôi (${activeBet * 2})</button>` : ''}
-            <button type="button" class="btn" data-jduel-odds ${dealerDrawing ? 'disabled' : ''}>💡 Xác Suất</button>
+            <button type="button" class="btn main" data-jduel-hit ${dealerDrawing ? 'disabled' : ''}>Rút bài</button>
+            <button type="button" class="btn" data-jduel-stand ${dealerDrawing ? 'disabled' : ''}>Dừng bài</button>
+            ${canDouble ? `<button type="button" class="btn jduel-double-btn" data-jduel-double>Nhân đôi (${activeBet * 2})</button>` : ''}
+            <button type="button" class="btn" data-jduel-odds ${dealerDrawing ? 'disabled' : ''}>Tính xác suất</button>
           ` : `
-            <button type="button" class="btn main" data-jduel-new>${chips <= 0 ? '↻ Cấp Lại 200 Phỉnh · Chia Bài' : `↻ Chia Ván Mới (Cược ${Math.min(chips, bet)})`}</button>
-            <button type="button" class="btn" data-jduel-duel>🔗 Thách Đấu</button>
+            <button type="button" class="btn main" data-jduel-new>${chips <= 0 ? 'Cấp lại 200 Phỉnh · Chia bài' : `Chia ván mới (Cược ${Math.min(chips, bet)})`}</button>
+            <button type="button" class="btn" data-jduel-duel>Thách đấu bạn bè</button>
           `}
         </div>
       </div>
@@ -551,7 +559,7 @@ export function openJokerDuelModal(duelTarget = 0) {
     }
     const muteBtn = e.target.closest('[data-jduel-mute]');
     if (muteBtn) {
-      muteBtn.textContent = toggleArcadeMute() ? '🔇' : '🔊';
+      muteBtn.innerHTML = renderSpeakerSvg(toggleArcadeMute());
       return;
     }
     const betBtn = e.target.closest('[data-jduel-bet]');

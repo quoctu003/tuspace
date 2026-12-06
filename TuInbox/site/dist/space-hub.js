@@ -968,7 +968,7 @@ export function superToolsView(timerTextFn) {
     <div class="tool-grid">
       ${show('vietqr') ? `<section class="panel" style="grid-column:1/-1">
         <div class="panel-head">
-          <h3>🏦 Tạo mã VietQR Chuyển khoản Ngân hàng (Napas 247)</h3>
+          <h3>Tạo mã VietQR Chuyển khoản Ngân hàng (Napas 247)</h3>
           <span class="tag green">EMVCo · PNG HD</span>
         </div>
         <div class="grid-two">
@@ -995,7 +995,7 @@ export function superToolsView(timerTextFn) {
 
       ${show('fx') ? `<section class="panel" style="grid-column:1/-1">
         <div class="panel-head">
-          <h3>🌍 Đổi Ngoại Tệ · Giờ Quốc Tế &amp; Tạo Mật Khẩu Mạnh</h3>
+          <h3>Đổi Ngoại Tệ · Giờ Quốc Tế &amp; Tạo Mật Khẩu Mạnh</h3>
           <span class="tag purple">WebCrypto · 24/7</span>
         </div>
         <div class="grid-two">
@@ -1009,7 +1009,7 @@ export function superToolsView(timerTextFn) {
               <button type="button" class="btn outline small" data-action="fx-flip">⇄ Đảo chiều</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-              ${[['🇻🇳 HN', 'Asia/Ho_Chi_Minh'], ['🇯🇵 Tokyo', 'Asia/Tokyo'], ['🇰🇷 Seoul', 'Asia/Seoul'], ['🇬🇧 London', 'Europe/London'], ['🇺🇸 NY', 'America/New_York']].map(([lbl, tz]) => `<span class="tag">${lbl}: <b>${fmtTz(tz)}</b></span>`).join('')}
+              ${[['Hà Nội', 'Asia/Ho_Chi_Minh'], ['Tokyo', 'Asia/Tokyo'], ['Seoul', 'Asia/Seoul'], ['London', 'Europe/London'], ['New York', 'America/New_York']].map(([lbl, tz]) => `<span class="tag">${lbl}: <b>${fmtTz(tz)}</b></span>`).join('')}
             </div>
           </div>
           <div>

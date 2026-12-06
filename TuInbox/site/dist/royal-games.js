@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d44';
+} from './royal-mind-games.js?v=3d45';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -86,12 +86,12 @@ export function renderRealPlayingCard(c, opts = {}) {
 }
 
 const GAME_TABS = [
-  ['king', 'I · ♚'],
-  ['ace', 'II · ♠'],
-  ['mind', 'III · Ψ'],
-  ['detective', 'IV · 🔍'],
-  ['riddle', 'V · ❂'],
-  ['legend', 'VI · ♛']
+  ['king', 'Lá I', 1],
+  ['ace', 'Lá II', 2],
+  ['mind', 'Lá III', 3],
+  ['detective', 'Lá IV', 4],
+  ['riddle', 'Lá V', 5],
+  ['legend', 'Lá VI', 6]
 ];
 
 export const CARD_ART_MAP = {
@@ -105,7 +105,13 @@ export const CARD_ART_MAP = {
 
 export function renderCardMini(id) {
   const n = CARD_ART_MAP[id] || 1;
-  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d44" alt="" width="39" height="60" decoding="async"></span>`;
+  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d45" alt="" width="39" height="60" decoding="async"></span>`;
+}
+
+export function renderSpeakerSvg(muted) {
+  return muted
+    ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 }
 
 // ============================================================================
@@ -251,8 +257,9 @@ let activeCleanup = null;
 let onSwitchToJoker21 = null;
 
 export function renderArcadeTabs(currentId) {
-  return `<div class="rgame-tabs" role="tablist" aria-label="Chọn trò chơi">${GAME_TABS.map(([id, label]) =>
-    `<button type="button" class="rgame-tab ${id === currentId ? 'active' : ''}" data-rgame-switch="${id}">${label}</button>`
+  const mappedId = currentId === 'drop4' ? 'king' : currentId === 'hilo' ? 'ace' : currentId;
+  return `<div class="rgame-tabs" role="tablist" aria-label="Chọn lá bài">${GAME_TABS.map(([id, label, cardN]) =>
+    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d45" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
   ).join('')}</div>`;
 }
 
@@ -305,7 +312,7 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
             </div>
           </div>
           <div class="rgame-head-right">
-            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(sfxMuted)}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
           </div>
         </div>
@@ -331,7 +338,7 @@ function bindModalShell(modal, currentId) {
   modal.querySelector('[data-rgame-close]')?.addEventListener('click', closeRoyalArcade);
   modal.querySelector('[data-rgame-mute]')?.addEventListener('click', e => {
     toggleArcadeMute();
-    e.currentTarget.textContent = sfxMuted ? '🔇' : '🔊';
+    e.currentTarget.innerHTML = renderSpeakerSvg(sfxMuted);
   });
   modal.querySelectorAll('[data-rgame-switch]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -612,22 +619,22 @@ function mountCaro(modal, duelTarget = 0) {
           <div class="rgame-head-brand">
             ${renderCardMini('king')}
             <div>
-              <span class="jduel-badge">LÁ BÀI I · KỲ ĐÀI HOÀNG GIA</span>
+              <span class="jduel-badge">Lá bài I · Kỳ đài chiến thuật</span>
               <h3>Cờ Caro Đá Cẩm Thạch 11×11</h3>
             </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak"><i class="stone-mini black"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="stone-mini white"></i></span>
-            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(sfxMuted)}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
           </div>
         </div>
         <div class="rg-subbar">
           <div class="rg-pills">
-            <button type="button" class="rg-pill ${!twoPlayer && !dailyMode ? 'active' : ''}" data-king-vs-ai="1">🤖 Đấu AI</button>
-            <button type="button" class="rg-pill ${twoPlayer ? 'active' : ''}" data-king-2p="1">👥 2 Người</button>
-            <button type="button" class="rg-pill ${dailyMode ? 'active' : ''}" data-king-daily="1">📅 Thế Cờ Ngày</button>
-            <button type="button" class="rg-pill" data-rgame-switch="drop4">🟡 Cờ Thả 4 Hàng</button>
+            <button type="button" class="rg-pill ${!twoPlayer && !dailyMode ? 'active' : ''}" data-king-vs-ai="1">Đấu với máy</button>
+            <button type="button" class="rg-pill ${twoPlayer ? 'active' : ''}" data-king-2p="1">2 người chơi</button>
+            <button type="button" class="rg-pill ${dailyMode ? 'active' : ''}" data-king-daily="1">Thế cờ hôm nay</button>
+            <button type="button" class="rg-pill" data-rgame-switch="drop4">Cờ thả 4 hàng</button>
           </div>
         </div>
 
@@ -659,11 +666,11 @@ function mountCaro(modal, duelTarget = 0) {
         </div>
 
         <div class="jduel-actions">
-          ${!twoPlayer ? `<button type="button" class="btn ${hardMode ? 'main' : ''}" data-caro-mode>${hardMode ? '🔥 AI: Cao Thủ' : '🙂 AI: Thư Giãn'}</button>` : ''}
-          <button type="button" class="btn" data-caro-hint ${finished || aiThinking ? 'disabled' : ''}>💡 Gợi Ý</button>
-          <button type="button" class="btn" data-caro-undo ${history.length === 0 || aiThinking || finished ? 'disabled' : ''}>↩ Đi Lại</button>
-          <button type="button" class="btn ${finished ? 'main' : ''}" data-caro-reset>↻ Ván Mới</button>
-          <button type="button" class="btn" data-caro-duel>🔗 Thách Đấu</button>
+          ${!twoPlayer ? `<button type="button" class="btn ${hardMode ? 'main' : ''}" data-caro-mode>${hardMode ? 'Mức khó: Cao thủ' : 'Mức khó: Thư giãn'}</button>` : ''}
+          <button type="button" class="btn" data-caro-hint ${finished || aiThinking ? 'disabled' : ''}>Gợi ý nước đi</button>
+          <button type="button" class="btn" data-caro-undo ${history.length === 0 || aiThinking || finished ? 'disabled' : ''}>Đi lại</button>
+          <button type="button" class="btn ${finished ? 'main' : ''}" data-caro-reset>Ván mới</button>
+          <button type="button" class="btn" data-caro-duel>Thách đấu</button>
         </div>
       </div>
     `;
@@ -1264,20 +1271,20 @@ function mountHiLo(modal) {
           <div class="rgame-head-brand">
             ${renderCardMini('ace')}
             <div>
-              <span class="jduel-badge">LÁ BÀI II · SÒNG BÀI HOÀNG GIA</span>
+              <span class="jduel-badge">Lá bài II · Bàn bài hoàng gia</span>
               <h3>Cao Hay Thấp · Chuỗi 52 Lá</h3>
             </div>
           </div>
           <div class="rgame-head-right">
-            <span class="jduel-streak">🪙 <b>${chips}</b> · 🔥 x<b>${streak}</b> · 🏆 <b>${best}</b></span>
-            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <span class="jduel-streak">Phỉnh: <b>${chips}</b> · Chuỗi: <b>${streak}</b> · Kỷ lục: <b>${best}</b></span>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(sfxMuted)}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
           </div>
         </div>
         <div class="rg-subbar">
           <div class="rg-pills">
-            <button type="button" class="rg-pill" data-rgame-switch="ace">🃏 Xì Dách 21 &amp; Ngũ Linh</button>
-            <button type="button" class="rg-pill active">♦ Cao Hay Thấp 52 Lá</button>
+            <button type="button" class="rg-pill" data-rgame-switch="ace">Xì Dách 21 &amp; Ngũ Linh</button>
+            <button type="button" class="rg-pill active">Cao Hay Thấp 52 Lá</button>
           </div>
         </div>
 
@@ -1628,20 +1635,20 @@ function mountDrop4(modal) {
           <div class="rgame-head-brand">
             ${renderCardMini('king')}
             <div>
-              <span class="jduel-badge">LÁ BÀI I · KHUNG TRỌNG LỰC 7×6</span>
+              <span class="jduel-badge">Lá bài I · Khung trọng lực 7×6</span>
               <h3>Cờ Thả 4 Hàng</h3>
             </div>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak"><i class="d4-mini gold"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="d4-mini ruby"></i></span>
-            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(sfxMuted)}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
           </div>
         </div>
         <div class="rg-subbar">
           <div class="rg-pills">
-            <button type="button" class="rg-pill" data-rgame-switch="king">⚫ Cờ Caro 5 Ô</button>
-            <button type="button" class="rg-pill active">🟡 Cờ Thả 4 Hàng</button>
+            <button type="button" class="rg-pill" data-rgame-switch="king">Cờ Caro 11×11</button>
+            <button type="button" class="rg-pill active">Cờ thả 4 hàng</button>
           </div>
         </div>
         <div class="jduel-status ${winCells.size && board[[...winCells][0]] === 1 ? 'is-highlight' : ''}">${status}</div>
@@ -1649,13 +1656,13 @@ function mountDrop4(modal) {
           <div class="d4-mahogany-rack">
             <div class="d4-chute-row" aria-hidden="false">${colChutes}</div>
             <div class="d4-grid" role="grid" aria-label="Khung 7 cột 6 hàng">${cellsHtml}</div>
-            <div class="d4-brass-base" aria-hidden="true"><span>ROYAL GRAVITY FOUR ✦ 7×6</span></div>
+            <div class="d4-brass-base" aria-hidden="true"><span>ROYAL GRAVITY FOUR · 7×6</span></div>
           </div>
         </div>
         <div class="jduel-actions">
-          <button type="button" class="btn main" data-d4-reset>↻ Ván Mới</button>
-          <button type="button" class="btn" data-d4-undo ${history.length < 2 || aiThinking ? 'disabled' : ''}>↶ Đi Lại</button>
-          <button type="button" class="btn" data-d4-diff>AI: ${hardMode ? '🔥 Cao Thủ' : '🌿 Chuẩn'}</button>
+          <button type="button" class="btn main" data-d4-reset>Ván mới</button>
+          <button type="button" class="btn" data-d4-undo ${history.length < 2 || aiThinking ? 'disabled' : ''}>Đi lại</button>
+          <button type="button" class="btn" data-d4-diff>Mức khó: ${hardMode ? 'Cao thủ' : 'Chuẩn'}</button>
         </div>
       </div>
     `;

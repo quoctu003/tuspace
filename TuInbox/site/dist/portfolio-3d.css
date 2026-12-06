@@ -2694,3 +2694,306 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .arena-pod:hover:not(:disabled){
  border-color:#fde68a!important;background:linear-gradient(160deg,rgba(180,83,9,.32),rgba(20,26,48,.96))!important;
 }
+
+/* =========================================================================
+   v=3d45 · HUMAN-CRAFTED TACTILE STUDIO, VECTOR ART & ERGONOMIC CONTROLS
+   ========================================================================= */
+.toolkit-grid-ico{width:14px;height:14px;flex-shrink:0;color:#fde68a}
+.rdeck-unflip-btn{
+ position:absolute!important;top:8px;right:8px;z-index:4;
+ width:24px;height:24px;border-radius:50%;padding:0;cursor:pointer;
+ display:grid;place-items:center;
+ background:rgba(15,23,42,.72);border:1px solid rgba(245,208,118,.42);
+ color:#fde68a;font-size:12px;line-height:1;transition:background .15s,transform .15s;
+}
+.rdeck-unflip-btn:hover{background:rgba(245,208,118,.24);transform:scale(1.08)}
+
+/* Game Tabs with Miniature Card Thumbnails */
+.rgame-tab{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ padding:5.5px 7px!important;font-weight:700!important;letter-spacing:.01em;
+}
+.rgame-tab-thumb{
+ width:16px;height:24px;border-radius:3px;object-fit:cover;flex-shrink:0;
+ border:1px solid rgba(245,208,118,.55);box-shadow:0 2px 5px rgba(0,0,0,.55);
+}
+@media(max-width:480px){
+ .rgame-tab{padding:5px 4px!important;font-size:11px!important;gap:4px}
+ .rgame-tab-thumb{width:13px;height:20px}
+}
+.jduel-badge{text-transform:none;letter-spacing:.03em;font-weight:700;font-size:11px;padding:3.5px 10px}
+
+/* Tactile Life Pips (Replacing Emoji Hearts/Shields) */
+.rg-life-group{display:inline-flex;align-items:center;gap:5px}
+.rg-life-pip{
+ width:10px;height:10px;border-radius:50%;
+ background:rgba(148,163,184,.2);border:1px solid rgba(148,163,184,.35);
+}
+.rg-life-pip.on{
+ background:radial-gradient(circle at 35% 35%,#fda4af,#e11d48);
+ border-color:#fecdd3;box-shadow:0 0 8px rgba(244,63,94,.55);
+}
+
+/* Game III Guided Mind Reader Steps & Helper Slider */
+.mind-steps-bar{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;
+}
+@media(max-width:560px){.mind-steps-bar{grid-template-columns:1fr}}
+.mind-step-item{
+ display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:9px;
+ background:rgba(15,10,32,.68);border:1px solid rgba(216,180,254,.24);
+ font-size:12px;color:#f3e8ff;
+}
+.mind-step-item b{
+ flex-shrink:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(245,208,118,.2);border:1px solid rgba(245,208,118,.55);color:#fde68a;font:800 11px/1 var(--head);
+}
+.mind-helper-row{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;
+}
+.mind-slider-calc{
+ display:flex;align-items:center;gap:10px;flex:1;min-width:220px;
+ padding:5px 10px;border-radius:9px;background:rgba(168,85,247,.16);border:1px solid rgba(216,180,254,.35);
+ font-size:12.5px;color:#f3e8ff;
+}
+.mind-slider-calc strong{color:#fde68a;font-size:14px}
+.mind-slider-calc input{flex:1;accent-color:#fde68a}
+.mind-cell.is-focus{
+ background:rgba(245,208,118,.28)!important;border-color:#fde68a!important;
+ box-shadow:0 0 12px rgba(245,208,118,.45);transform:scale(1.05);
+}
+
+/* Game IV Detective Clue Counter & Suspect Hover Tag */
+.det-clue-head{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ font:700 11.5px/1.3 var(--head);color:#fde68a;margin-bottom:4px;
+}
+.det-evidence-card strong{display:flex;align-items:center;gap:5px}
+.suspect-pick-tag{
+ flex-shrink:0;font:700 11px/1 var(--head);font-style:normal;color:#fde68a;
+ padding:4px 8px;border-radius:99px;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35);
+ opacity:.78;transition:opacity .15s,background .15s;
+}
+.suspect-dossier:hover:not(:disabled) .suspect-pick-tag{opacity:1;background:rgba(245,158,11,.28)}
+
+/* Game V Bespoke Vector Art Plaques & 2-Way Cryptex + Metallic Pins */
+.rebus-art-svg{width:52px;height:52px;display:block;margin:0 auto}
+.rebus-art-svg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.cryptex-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cryptex-step{
+ width:58px;height:22px;border-radius:6px;border:1px solid rgba(245,208,118,.35);
+ background:rgba(15,23,42,.75);color:#fde68a;font-size:10px;cursor:pointer;
+ display:grid;place-items:center;transition:background .14s;
+}
+.cryptex-step:hover:not(:disabled){background:rgba(245,208,118,.2)}
+.cryptex-pin-row{display:inline-flex;gap:5px;align-items:center}
+.cryptex-pin{
+ width:11px;height:11px;border-radius:50%;display:inline-block;
+ background:rgba(148,163,184,.15);border:1px solid rgba(148,163,184,.28);
+}
+.cryptex-pin.exact{
+ background:radial-gradient(circle at 35% 35%,#fef9c3,#eab308);
+ border-color:#fef08a;box-shadow:0 0 8px rgba(234,179,8,.55);
+}
+.cryptex-pin.near{
+ background:radial-gradient(circle at 35% 35%,#fff,#94a3b8);
+ border-color:#e2e8f0;
+}
+
+/* Game VI Audience Poll Horizontal Bar Chart */
+.arena-poll-chart{
+ display:grid;gap:5px;padding:9px 12px;border-radius:10px;margin-bottom:9px;
+ background:rgba(15,23,42,.82);border:1px solid rgba(245,208,118,.3);
+}
+.arena-poll-row{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--head);color:#e2e8f0}
+.arena-poll-row b{width:16px;color:#fde68a}
+.arena-poll-track{flex:1;height:8px;border-radius:99px;background:rgba(148,163,184,.18);overflow:hidden}
+.arena-poll-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fde047)}
+.arena-poll-row span{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#fde68a}
+
+/* Visitor Quick Toolkit — Refined Studio Layout */
+.vtk-box{width:min(740px,100%)!important;background:linear-gradient(168deg,#111729 0%,#0b101f 100%)!important;border-color:rgba(148,163,184,.28)!important}
+.vtk-calm-kicker{display:inline-block;font:600 11.5px/1.2 var(--head);color:#94a3b8;margin-bottom:2px}
+.vtk-toast-bar{
+ padding:7px 12px;border-radius:9px;margin:0 0 9px;
+ background:rgba(16,185,129,.14);border:1px solid rgba(52,211,153,.38);
+ color:#d1fae5;font:600 12.5px/1.35 var(--body);
+}
+.vtk-tab{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ padding:9px 6px!important;border-radius:11px!important;
+ background:rgba(255,255,255,.035)!important;border:1px solid rgba(148,163,184,.16)!important;
+ color:#94a3b8!important;font:600 11.5px/1.2 var(--head)!important;
+}
+.vtk-tab:hover{color:#f1f5f9!important;background:rgba(255,255,255,.07)!important;border-color:rgba(148,163,184,.32)!important}
+.vtk-tab.active{
+ color:#f8fafc!important;background:rgba(56,189,248,.13)!important;
+ border-color:rgba(125,211,252,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.vtk-tab-ico{width:19px;height:19px;display:block;color:currentColor}
+.vtk-tab.active .vtk-tab-ico{color:#7dd3fc}
+.vtk-tab-ico svg{width:100%;height:100%;display:block}
+
+.vtk-panel{background:rgba(15,23,42,.62)!important;border:1px solid rgba(148,163,184,.18)!important;padding:15px!important}
+.vtk-seg-bar{
+ display:inline-flex;gap:4px;padding:4px;border-radius:10px;
+ background:rgba(7,11,24,.78);border:1px solid rgba(148,163,184,.18);
+ margin-bottom:12px;flex-wrap:wrap;
+}
+.vtk-seg{
+ padding:6px 12px;border-radius:7px;border:0;background:transparent;
+ color:#94a3b8;font:600 12.5px/1.2 var(--head);cursor:pointer;transition:all .15s;
+}
+.vtk-seg:hover{color:#e2e8f0}
+.vtk-seg.active{background:rgba(255,255,255,.11);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+.vtk-qr-layout{display:grid;grid-template-columns:1fr 224px;gap:16px;align-items:start}
+@media(max-width:640px){.vtk-qr-layout{grid-template-columns:1fr}}
+.vtk-qr-preview-col{display:flex;justify-content:center}
+
+/* Realistic Printable Bank VietQR / Wi-Fi Card Preview */
+.vqr-card-sheet{
+ width:216px;border-radius:16px;overflow:hidden;background:#ffffff;color:#0f172a;
+ box-shadow:0 16px 34px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.15);
+ text-align:center;
+}
+.vqr-card-head{padding:10px 12px;color:#fff}
+.vqr-card-head small{display:block;font:700 9px/1.2 var(--head);letter-spacing:.08em;opacity:.86}
+.vqr-card-head strong{display:block;font:800 14.5px/1.25 var(--head);margin-top:2px}
+.vqr-card-qr{padding:12px 12px 6px;display:flex;justify-content:center}
+.vqr-card-qr img{border-radius:8px;border:1px solid #e2e8f0}
+.vqr-card-foot{padding:4px 12px 12px;display:grid;gap:2px}
+.vqr-holder{font:800 11.5px/1.25 var(--head);color:#0f172a}
+.vqr-acc{font:600 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:#334155}
+.vqr-amt{font:800 14px/1.25 var(--head);margin-top:2px}
+.vqr-memo{font:500 10.5px/1.3 var(--body);color:#64748b}
+
+.vtk-chip-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#94a3b8}
+.vtk-mini-chip{
+ padding:4.5px 10px;border-radius:7px;cursor:pointer;
+ background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.24);
+ color:#cbd5e1;font:600 11.5px/1.2 var(--head);transition:all .14s;
+}
+.vtk-mini-chip:hover{border-color:#7dd3fc;color:#fff;background:rgba(56,189,248,.12)}
+.vtk-mini-chip.primary{background:rgba(56,189,248,.18);border-color:#38bdf8;color:#e0f2fe}
+.vtk-color-pill{
+ display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;cursor:pointer;
+ background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.22);color:#cbd5e1;font:600 11.5px/1 var(--head);
+}
+.vtk-color-pill.active{border-color:#7dd3fc;color:#fff}
+.vtk-color-pill i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
+.vtk-color-dot{width:28px!important;height:26px!important;padding:2px!important;border-radius:7px!important;cursor:pointer}
+.vtk-action-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vtk-action-row .btn{display:inline-flex;align-items:center;gap:6px}
+.vtk-text-link{
+ background:none;border:0;padding:4px 6px;color:#7dd3fc;font:600 12px/1 var(--head);
+ cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+}
+.vtk-subtle-note{font-size:12px;color:#94a3b8;margin:4px 0 0;line-height:1.45}
+
+/* Writing & Translation Split Sheets */
+.vtk-ai-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:620px){.vtk-ai-split{grid-template-columns:1fr}}
+.vtk-sheet{
+ border-radius:11px;background:rgba(8,13,28,.82);border:1px solid rgba(148,163,184,.22);
+ display:flex;flex-direction:column;overflow:hidden;
+}
+.vtk-sheet-head{
+ display:flex;justify-content:space-between;align-items:center;padding:7px 11px;
+ border-bottom:1px solid rgba(148,163,184,.14);font:600 11.5px/1 var(--head);color:#94a3b8;
+}
+.vtk-sheet textarea{
+ border:0!important;border-radius:0!important;background:transparent!important;
+ padding:10px 11px!important;resize:vertical;min-height:126px;font:400 13.5px/1.5 var(--body);color:#f8fafc;
+}
+.vtk-ai-outbox{
+ padding:10px 11px;min-height:126px;max-height:200px;overflow-y:auto;
+ white-space:pre-wrap;font:400 13.5px/1.55 var(--body);color:#e2e8f0;
+}
+.vtk-placeholder{color:#64748b;font-size:13px}
+.vtk-loading-pulse{color:#7dd3fc;font-weight:600}
+
+/* Image Studio Live Preview & Dropzone */
+.vtk-img-layout{display:grid;grid-template-columns:1fr 210px;gap:14px;align-items:start}
+@media(max-width:640px){.vtk-img-layout{grid-template-columns:1fr}}
+.vtk-dropzone{
+ display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;cursor:pointer;
+ background:rgba(56,189,248,.06);border:1.5px dashed rgba(125,211,252,.42);transition:border-color .15s,background .15s;
+}
+.vtk-dropzone:hover{border-color:#7dd3fc;background:rgba(56,189,248,.11)}
+.vtk-dropzone svg{width:26px;height:26px;flex-shrink:0;color:#7dd3fc}
+.vtk-dropzone strong{display:block;font:700 13px/1.3 var(--head);color:#f1f5f9}
+.vtk-dropzone small{display:block;font-size:11.5px;color:#94a3b8;margin-top:2px}
+.vtk-img-preview-box{
+ padding:11px;border-radius:12px;background:rgba(8,13,28,.85);
+ border:1px solid rgba(148,163,184,.2);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:215px;justify-content:center;
+}
+.vtk-img-thumb{max-width:100%;max-height:150px;border-radius:8px;object-fit:contain;background:#020617;border:1px solid rgba(255,255,255,.1)}
+.vtk-img-meta{text-align:center}
+.vtk-img-meta strong{display:block;font:700 12px/1.3 var(--head);color:#6ee7b7}
+.vtk-img-meta small{font-size:11px;color:#94a3b8}
+.vtk-img-empty{text-align:center;color:#64748b;font-size:12px;padding:14px 8px;display:grid;gap:8px;justify-items:center}
+.vtk-img-empty svg{width:28px;height:28px;opacity:.6}
+
+/* Voice Bar, Dual FX & World Clocks */
+.vtk-voice-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vtk-compact-select{
+ padding:7px 10px;border-radius:9px;background:#0f172a;color:#e2e8f0;
+ border:1px solid rgba(148,163,184,.28);font:600 12px/1.2 var(--head);outline:none;
+}
+.vtk-stat-pill{font:600 11.5px/1.2 var(--head);color:#94a3b8;font-variant-numeric:tabular-nums}
+.btn.is-recording{background:rgba(244,63,94,.24)!important;border-color:#fb7185!important;color:#ffe4e6!important}
+
+.vtk-dual-fx{
+ display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+ padding:11px 12px;border-radius:11px;background:rgba(8,13,28,.78);border:1px solid rgba(148,163,184,.2);
+}
+@media(max-width:560px){.vtk-dual-fx{grid-template-columns:1fr}.vtk-fx-eq{display:none}}
+.vtk-fx-box label{display:block;font:600 11.5px/1.2 var(--head);color:#94a3b8;margin-bottom:5px}
+.vtk-fx-box input{
+ width:100%;padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,.28);
+ color:#f8fafc;font:700 15px/1.2 var(--head);font-variant-numeric:tabular-nums;outline:none;
+}
+.vtk-fx-box input:focus{border-color:#38bdf8}
+.vtk-fx-eq{font-size:18px;color:#7dd3fc;padding-top:16px}
+.vtk-unit-strip{
+ display:flex;gap:12px;flex-wrap:wrap;padding:8px 11px;border-radius:9px;margin:8px 0 12px;
+ background:rgba(56,189,248,.07);border:1px solid rgba(125,211,252,.22);font-size:12.5px;color:#e2e8f0;
+}
+.vtk-unit-strip b{color:#7dd3fc}
+.vtk-clock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+@media(max-width:520px){.vtk-clock-grid{grid-template-columns:repeat(2,1fr)}}
+.vtk-clock-card{
+ padding:8px 10px;border-radius:9px;background:rgba(8,13,28,.75);border:1px solid rgba(148,163,184,.16);
+ display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.vtk-clock-city{display:flex;align-items:center;gap:5px;font:600 12px/1.2 var(--head);color:#cbd5e1}
+.vtk-clock-city small{font-size:10px;color:#64748b;font-weight:500}
+.vtk-day-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.vtk-day-dot.day{background:#fbbf24;box-shadow:0 0 6px rgba(251,191,36,.6)}
+.vtk-day-dot.night{background:#818cf8}
+.vtk-clock-card strong{font:700 12.5px/1 var(--head);color:#f8fafc;font-variant-numeric:tabular-nums}
+
+/* Password Meter & Circular Pomodoro Ring */
+.vtk-pass-display{display:flex;gap:6px;align-items:center}
+.vtk-pass-display input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;font-weight:700!important;color:#e0f2fe!important}
+.vtk-strength-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+.vtk-strength-bars i{height:5px;border-radius:99px;display:block;transition:background .2s}
+.vtk-pomo-card{
+ padding:12px;border-radius:12px;background:rgba(8,13,28,.8);border:1px solid rgba(148,163,184,.18);
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
+}
+.vtk-pomo-ring-wrap{position:relative;width:118px;height:118px;display:grid;place-items:center;margin:2px 0}
+.vtk-pomo-svg{width:100%;height:100%;display:block}
+.vtk-pomo-time{position:absolute;font:800 24px/1 var(--head);color:#f8fafc;font-variant-numeric:tabular-nums}
+
+/* Public AI Code Block Header & Copy Button */
+.pai-code-head{
+ display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:5px;
+ border-bottom:1px solid rgba(148,163,184,.18);font:600 11px/1 var(--head);color:#94a3b8;
+}
+.pai-code-copy{
+ background:rgba(255,255,255,.07);border:1px solid rgba(148,163,184,.25);color:#e2e8f0;
+ border-radius:6px;padding:3px 8px;font:600 10.5px/1 var(--head);cursor:pointer;
+}
+.pai-code-copy:hover{border-color:#7dd3fc;color:#fff}
