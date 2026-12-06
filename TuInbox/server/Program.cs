@@ -16,6 +16,7 @@ using TuInbox;
 using Channel = TuInbox.Channel;
 
 Console.InputEncoding=System.Text.Encoding.UTF8;Console.OutputEncoding=System.Text.Encoding.UTF8;
+TaskScheduler.UnobservedTaskException+=(_,e)=>e.SetObserved();
 if(args.Contains("--healthcheck")){
  try{
   var p=Environment.GetEnvironmentVariable("PORT") is {Length:>0} cp&&int.TryParse(cp,out var pn)?pn:8080;
@@ -49,6 +50,7 @@ builder.Services.AddHttpContextAccessor(); builder.Services.AddScoped<Tenant>();
 static SocketsHttpHandler CreateIpv4Handler()=>new(){ConnectCallback=async(ctx,ct)=>{var addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,AddressFamily.InterNetwork,ct);if(addrs.Length==0)addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,ct);var sock=new Socket(addrs[0].AddressFamily,SocketType.Stream,ProtocolType.Tcp){NoDelay=true};try{await sock.ConnectAsync(new IPEndPoint(addrs[0],ctx.DnsEndPoint.Port),ct);return new NetworkStream(sock,ownsSocket:true);}catch{sock.Dispose();throw;}}};
 builder.Services.AddHttpClient("platform",c=>c.Timeout=TimeSpan.FromSeconds(18)).ConfigurePrimaryHttpMessageHandler(CreateIpv4Handler);
 builder.Services.AddHttpClient("gemini",c=>c.Timeout=TimeSpan.FromSeconds(45)).ConfigurePrimaryHttpMessageHandler(CreateIpv4Handler);
+builder.Services.Configure<HostOptions>(o=>o.BackgroundServiceExceptionBehavior=BackgroundServiceExceptionBehavior.Ignore);
 builder.Services.AddSingleton<SocialTickets>();builder.Services.AddScoped<SocialLogin>();builder.Services.AddScoped<ChannelHistory>();builder.Services.AddHostedService<SocialTokenRefresh>();
 builder.Services.AddHostedService(sp=>new SpaceMaintenanceWorker(sp.GetRequiredService<IServiceScopeFactory>(),sp.GetRequiredService<ILogger<SpaceMaintenanceWorker>>(),storage));
 builder.Services.AddAntiforgery(o=>{o.HeaderName="X-CSRF-TOKEN";o.Cookie.Name="TuInbox.Csrf";o.Cookie.SameSite=SameSiteMode.Strict;o.Cookie.SecurePolicy=builder.Environment.IsDevelopment()?CookieSecurePolicy.SameAsRequest:CookieSecurePolicy.Always;});
@@ -57,7 +59,7 @@ builder.Services.AddAuthentication("Cookies").AddCookie(o=>{
  o.ExpireTimeSpan=TimeSpan.FromDays(7);o.SlidingExpiration=true;
  o.Events.OnRedirectToLogin=c=>{c.Response.StatusCode=401;return Task.CompletedTask;};
  o.Events.OnRedirectToAccessDenied=c=>{c.Response.StatusCode=403;return Task.CompletedTask;};
- o.Events.OnValidatePrincipal=async c=>{var db=c.HttpContext.RequestServices.GetRequiredService<InboxDb>();var id=c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);var stamp=c.Principal?.FindFirstValue("stamp");var ver=c.Principal?.FindFirstValue("auth_v");if(ver!="2"||!await db.Accounts.AnyAsync(u=>u.Id==id&&u.Stamp==stamp&&!u.Disabled)){c.RejectPrincipal();await c.HttpContext.SignOutAsync("Cookies");}};
+ o.Events.OnValidatePrincipal=async c=>{var id=c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);var stamp=c.Principal?.FindFirstValue("stamp");var ver=c.Principal?.FindFirstValue("auth_v");if(ver!="2"||string.IsNullOrEmpty(id)||string.IsNullOrEmpty(stamp)){c.RejectPrincipal();await c.HttpContext.SignOutAsync("Cookies");return;}try{var db=c.HttpContext.RequestServices.GetRequiredService<InboxDb>();if(!await db.Accounts.AsNoTracking().AnyAsync(u=>u.Id==id&&u.Stamp==stamp&&!u.Disabled)){c.RejectPrincipal();await c.HttpContext.SignOutAsync("Cookies");}}catch{}};
 });
 builder.Services.AddAuthorization();
 builder.Services.AddHsts(o=>{o.MaxAge=TimeSpan.FromDays(365);o.IncludeSubDomains=true;});
@@ -129,7 +131,7 @@ app.Use(async(ctx,next)=>{
  ctx.Response.Headers["X-XSS-Protection"]="0";
  var connectSrc=app.Environment.IsDevelopment()?"'self' http://localhost:* ws://localhost:* wss://localhost:*":"'self'";
  var isDownload=ctx.Request.Path.StartsWithSegments("/api/files")||ctx.Request.Path.StartsWithSegments("/api/drop/file");
- ctx.Response.Headers["Content-Security-Policy"]=isDownload?"sandbox; default-src 'none'":$"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src {connectSrc}; frame-src https://open.spotify.com https://www.youtube-nocookie.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
+ ctx.Response.Headers["Content-Security-Policy"]=isDownload?"sandbox; default-src 'none'":$"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https: blob: data:; connect-src {connectSrc}; frame-src https://open.spotify.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
  if(isDownload)ctx.Response.Headers["X-Download-Options"]="noopen";
  if(ctx.Request.Path.StartsWithSegments("/api")||ctx.Request.Path.StartsWithSegments("/files"))ctx.Response.Headers.CacheControl="no-store";
  try{await next();}catch(InboxFault e){if(!ctx.Response.HasStarted){ctx.Response.StatusCode=e.Status;await ctx.Response.WriteAsJsonAsync(new{error=e.Message});}}
@@ -160,7 +162,7 @@ app.UseStaticFiles(new StaticFileOptions{
  }
 });
 
-app.MapMethods("/health",["GET","HEAD"],async(InboxDb db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ok",application="TuSpace",database="ok",instance=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(storage.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..16]}):Results.Json(new{status="error",application="TuSpace",database="unavailable"},statusCode:503));
+app.MapMethods("/health",["GET","HEAD"],async(InboxDb db)=>{var ok=false;try{ok=await db.Database.CanConnectAsync();}catch{}return ok?Results.Ok(new{status="ok",application="TuSpace",database="ok",instance=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(storage.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..16]}):Results.Json(new{status="error",application="TuSpace",database="unavailable"},statusCode:503);});
 app.MapGet("/api/session",async(HttpContext ctx,InboxDb db,IAntiforgery csrf,SiteStore site)=>{
  var id=ctx.User.FindFirstValue(ClaimTypes.NameIdentifier);var user=await db.Accounts.FirstOrDefaultAsync(u=>u.Id==id);
  var shops=user==null?[]:await (from m in db.Members join s in db.Shops on m.ShopId equals s.Id where m.UserId==id&&m.Active select new{s.Id,s.Name,m.Role}).ToListAsync();

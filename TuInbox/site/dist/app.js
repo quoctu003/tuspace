@@ -47,7 +47,7 @@ function render() {
     auth();
     return;
   }
-  const drafts = (!state.skipDraftRestore && ["profile", "settings", "tools", "admin", "ailab", "drop", "studio", "connect", "lifeos", "brain"].includes(state.renderedRoute) ? [...root.querySelectorAll('input:not([type="password"]):not([type="file"]):not([readonly]),textarea:not([readonly]),select')] : []).filter(el => el.id).map(el => ({
+  const drafts = (!state.skipDraftRestore && ["profile", "settings", "tools", "music", "admin", "ailab", "drop", "studio", "connect", "lifeos", "brain"].includes(state.renderedRoute) ? [...root.querySelectorAll('input:not([type="password"]):not([type="file"]):not([readonly]),textarea:not([readonly]),select')] : []).filter(el => el.id).map(el => ({
     id: el.id,
     value: el.value,
     checked: el.checked
@@ -65,8 +65,14 @@ function render() {
   state.route = rawRoute === 'inbox' ? 'lounge' : rawRoute;
   if (!views[state.route]) state.route = 'overview';
   if (['profile', 'admin'].includes(state.route) && !state.session.isSiteOwner) state.route = 'overview';
-  if (!state.selected && state.data.conversations.length) state.selected = [...state.data.conversations].sort((a, b) => new Date(b.lastAt) - new Date(a.lastAt))[0].id;
-  root.innerHTML = shell(views[state.route]());
+  if (!state.selected && state.data?.conversations?.length) state.selected = [...state.data.conversations].sort((a, b) => new Date(b.lastAt) - new Date(a.lastAt))[0].id;
+  let viewHtml = '';
+  try {
+    viewHtml = views[state.route]();
+  } catch (err) {
+    viewHtml = empty('Đang tự động khôi phục giao diện', esc(err?.message || 'Đã bỏ qua một dữ liệu tạm thời chưa đồng bộ.'), 'refresh', '<button class="btn primary small" data-action="inbox-refresh">Làm mới ngay</button>');
+  }
+  root.innerHTML = shell(viewHtml);
   applySiteSettings(state.session.settings);
   if (state.renderedRoute === state.route) for (const saved of drafts) {
     const el = document.getElementById(saved.id);
@@ -1288,6 +1294,7 @@ setInterval(() => {
         osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.22);
         gain.gain.setValueAtTime(0.08, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
         osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.62);
+        setTimeout(() => ctx.close?.().catch(() => {}), 800);
       }
     } catch {}
     toast(`Đã hoàn thành phiên ${doneMins} phút tập trung! Dành một chút thời gian nghỉ nhé.`);
@@ -1309,15 +1316,15 @@ try {
   document.body.classList.toggle('dark', localStorage.getItem('tuspace-theme') !== 'light');
   await initialize();
   if (state.session?.user) {
-    await loadProfile();
-    await loadAdmin();
+    await loadProfile().catch(() => {});
+    await loadAdmin().catch(() => {});
   }
   const params = new URLSearchParams(location.search);
   {
     render();
     if (state.session?.user) {
       connectEvents();
-      await refreshHubData(state.route);
+      await refreshHubData(state.route).catch(() => {});
     }
     if (state.session.user && params.get('invite')) {
       const result = await api('join', 'POST', {

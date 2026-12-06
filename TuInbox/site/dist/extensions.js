@@ -62,61 +62,181 @@ function avatarStudioWidget(p, fileInputId, standaloneForm = false) {
 export function configureExtensions(callbacks) {
   ui = callbacks;
 }
+let activeLocalAudioBlobUrl = '';
+
 export function musicEmbed(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return null;
+  if (raw.startsWith('blob:')) {
+    return { kind: 'audio', provider: 'Máy của bạn', src: raw, original: '' };
+  }
   try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:') return null;
-    if (url.hostname === 'open.spotify.com') {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    const host = url.hostname.toLowerCase().replace(/^m\./, '');
+    const pathLower = url.pathname.toLowerCase();
+
+    // 1. Direct Audio Stream / File (.mp3, .m4a, .aac, .ogg, .wav, .flac, radio stream)
+    if (/\.(mp3|m4a|aac|ogg|opus|wav|flac)(\?.*)?$/i.test(pathLower) ||
+        host.includes('ilovemusic.de') || host.includes('srg-ssr.ch') || host.includes('nightride.fm') || host.includes('somafm.com')) {
+      return { kind: 'audio', provider: 'Audio Trực Tiếp', src: url.href, original: url.href };
+    }
+
+    // 2. Spotify (track, album, playlist, artist, show, episode + direct fallback for collection/tracks)
+    if (host === 'open.spotify.com' || host === 'play.spotify.com') {
       const parts = url.pathname.split('/').filter(Boolean);
       if (parts[0]?.startsWith('intl-')) parts.shift();
-      if (['track', 'album', 'playlist', 'artist', 'show', 'episode'].includes(parts[0]) && /^[a-zA-Z0-9]+$/.test(parts[1] || '') && parts.length === 2) return {
-        provider: 'Spotify',
-        src: `https://open.spotify.com/embed/${parts[0]}/${parts[1]}?utm_source=generator`,
-        original: url.href
-      };
+      if (['track', 'album', 'playlist', 'artist', 'show', 'episode'].includes(parts[0]) && /^[a-zA-Z0-9]+$/.test(parts[1] || '')) {
+        return {
+          kind: 'iframe',
+          provider: 'Spotify',
+          src: `https://open.spotify.com/embed/${parts[0]}/${parts[1]}?utm_source=generator&theme=0`,
+          original: `https://open.spotify.com/${parts[0]}/${parts[1]}`
+        };
+      }
+      return { kind: 'external', provider: 'Spotify', src: url.href, original: url.href };
     }
-    if (['youtu.be', 'youtube.com', 'www.youtube.com', 'music.youtube.com'].includes(url.hostname)) {
-      const id = url.hostname === 'youtu.be' ? url.pathname.replace(/^\/|\/$/g, '') : url.pathname === '/watch' ? url.searchParams.get('v') : null;
-      const list = url.searchParams.get('list');
-      if (/^[a-zA-Z0-9_-]{11}$/.test(id || '')) return {
-        provider: 'YouTube',
-        src: 'https://www.youtube-nocookie.com/embed/' + id + (list && /^[a-zA-Z0-9_-]+$/.test(list) ? '?list=' + list : ''),
-        original: url.href
-      };
-      if (url.pathname === '/playlist' && /^[a-zA-Z0-9_-]+$/.test(list || '')) return {
-        provider: 'YouTube',
-        src: 'https://www.youtube-nocookie.com/embed/videoseries?list=' + list,
-        original: url.href
-      };
+
+    // 3. YouTube & YouTube Music (watch, youtu.be, shorts, live, embed, playlist)
+    if (['youtu.be', 'youtube.com', 'www.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+      const parts = url.pathname.split('/').filter(Boolean);
+      let id = '';
+      if (host === 'youtu.be') id = parts[0] || '';
+      else if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+      else if (['shorts', 'live', 'embed', 'v'].includes(parts[0])) id = parts[1] || '';
+      const list = url.searchParams.get('list') || '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+        const qs = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0' });
+        if (list && /^[a-zA-Z0-9_-]+$/.test(list)) qs.set('list', list);
+        return {
+          kind: 'iframe',
+          provider: host === 'music.youtube.com' ? 'YouTube Music' : 'YouTube',
+          src: `https://www.youtube-nocookie.com/embed/${id}?${qs.toString()}`,
+          original: url.href
+        };
+      }
+      if (list && /^[a-zA-Z0-9_-]+$/.test(list)) {
+        return {
+          kind: 'iframe',
+          provider: 'YouTube Playlist',
+          src: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&playsinline=1`,
+          original: url.href
+        };
+      }
+      return { kind: 'external', provider: 'YouTube', src: url.href, original: url.href };
     }
+
+    // 4. SoundCloud
+    if (host === 'soundcloud.com' || host === 'www.soundcloud.com' || host === 'on.soundcloud.com') {
+      if (host !== 'on.soundcloud.com' && url.pathname.split('/').filter(Boolean).length >= 2) {
+        return {
+          kind: 'iframe',
+          provider: 'SoundCloud',
+          src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.href)}&color=%2338bdf8&auto_play=true&visual=false`,
+          original: url.href
+        };
+      }
+      return { kind: 'external', provider: 'SoundCloud', src: url.href, original: url.href };
+    }
+
+    // 5. Any other direct HTTPS music link (ZingMP3, Apple Music, NhacCuaTui, etc.)
+    const cleanHost = host.replace(/^www\./, '');
+    return { kind: 'external', provider: cleanHost, src: url.href, original: url.href };
   } catch {}
   return null;
 }
-const MUSIC_PRESETS = [
-  ['Lofi Chill · Làm Việc', 'https://youtu.be/jfKfPfyJRdk'],
-  ['Piano Thư Giãn', 'https://youtu.be/4Tr0otuiQuU'],
-  ['Ambient Tập Trung', 'https://youtu.be/S_MOd40zlYU']
+
+function guessMusicTitle(urlStr, embed) {
+  try {
+    const u = new URL(/^https?:\/\//i.test(urlStr) ? urlStr : 'https://' + urlStr);
+    const file = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '');
+    if (/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(file)) return file.replace(/\.[^.]+$/, '').slice(0, 120);
+    if (u.pathname.includes('/collection/tracks')) return 'Spotify · Bài hát đã thích';
+  } catch {}
+  return `${embed?.provider || 'Nhạc'} · Phát trực tiếp`;
+}
+
+const LIVE_AUDIO_CHANNELS = [
+  ['🎧 Lofi Chillhop · Làm Việc', 'https://streams.ilovemusic.de/iloveradio17.mp3'],
+  ['☕ Chill Beats · Thư Giãn', 'https://streams.ilovemusic.de/iloveradio7.mp3'],
+  ['🎹 Piano & Giao Hưởng', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128'],
+  ['🎷 Jazz & Acoustic', 'https://stream.srg-ssr.ch/m/rsj/mp3_128'],
+  ['🌌 Synthwave · Tập Trung Code', 'https://stream.nightride.fm/chillsynth.mp3']
 ];
+
+const DIRECT_PLATFORMS = [
+  ['Spotify · Bài hát đã thích', 'https://open.spotify.com/collection/tracks'],
+  ['Spotify Web', 'https://open.spotify.com'],
+  ['YouTube Music', 'https://music.youtube.com'],
+  ['SoundCloud', 'https://soundcloud.com/discover']
+];
+
 export function musicView() {
   const rows = state.data.records.filter(r => r.kind === 'music');
-  const presetsBar = `<div class="music-preset-bar"><div class="small-text"><b>Bật nhanh:</b></div><div class="music-preset-pills">${MUSIC_PRESETS.map(([title, url]) => `<button type="button" class="btn outline small" data-action="music-preset" data-title="${esc(title)}" data-url="${esc(url)}">${icon('play')}${esc(title)}</button>`).join('')}</div></div>`;
-  return `<div class="page-content">${heading('Âm nhạc', 'Phát nhạc nền từ Spotify và YouTube.', '<button class="btn primary" data-action="music-add">' + icon('plus') + 'Thêm nhạc</button>')}${presetsBar}<div class="channel-grid">${rows.map(r => {
+  const quickPlayPanel = `<section class="panel music-direct-panel">
+    <form id="ext-music-quick" class="music-direct-form">
+      <input id="music-quick-url" name="url" type="text" required maxlength="1000" placeholder="Dán trực tiếp link Spotify, YouTube, SoundCloud hoặc .mp3 vào đây rồi nhấn Enter..." aria-label="Liên kết nhạc trực tiếp">
+      <input id="music-quick-title" name="title" type="text" maxlength="160" placeholder="Tên gợi nhớ (tùy chọn)" aria-label="Tên bản nhạc">
+      <button type="submit" class="btn primary small" data-submit-mode="play">${icon('play')}Phát ngay</button>
+      <button type="submit" class="btn outline small" data-submit-mode="save">${icon('plus')}Lưu &amp; Phát</button>
+      <label class="btn outline small music-file-btn" for="music-local-file" title="Mở tệp MP3/WAV/M4A có sẵn trong máy">${icon('upload')}File từ máy<input id="music-local-file" type="file" accept="audio/*" hidden></label>
+    </form>
+    <div class="music-direct-links">
+      <span class="small-text muted"><b>Nghe 1 chạm (Audio trực tiếp):</b></span>
+      ${LIVE_AUDIO_CHANNELS.map(([title, url]) => `<button type="button" class="btn outline small music-live-pill" data-action="music-direct-stream" data-title="${esc(title)}" data-url="${esc(url)}">${esc(title)}</button>`).join('')}
+    </div>
+    <div class="music-direct-links" style="margin-top:8px">
+      <span class="small-text muted"><b>Mở thẳng nền tảng gốc:</b></span>
+      ${DIRECT_PLATFORMS.map(([label, href]) => `<a class="btn plain small music-ext-pill" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}
+    </div>
+  </section>`;
+
+  return `<div class="page-content">${heading('Âm nhạc', 'Dán link nghe ngay lập tức, bật kênh Lofi trực tiếp hoặc mở thẳng trình phát gốc không qua trung gian.')}${quickPlayPanel}${rows.length ? `<div class="channel-grid">${rows.map(r => {
     const embed = musicEmbed(r.body);
-    return `<article class="channel-card"><div class="channel-card-top"><div class="music-symbol ${embed?.provider === 'Spotify' ? 'spotify' : 'youtube'}">${embed?.provider === 'Spotify' ? '≋' : '▷'}</div><div><h3>${esc(r.title)}</h3><p>${embed?.provider || 'Liên kết chưa hợp lệ'}</p></div></div><div class="channel-card-footer"><span>${date(r.createdAt)}</span><div><button class="btn primary small" data-action="music-play" data-id="${r.id}">${icon('play')}Phát</button><button class="icon-btn" data-action="music-edit" data-id="${r.id}" aria-label="Sửa mục nhạc">${icon('edit')}</button></div></div></article>`;
-  }).join('')}</div>${!rows.length ? empty('Chưa có danh sách nhạc', 'Thêm liên kết Spotify hoặc YouTube để phát ngay trên ứng dụng.', 'music', '<button class="btn outline" data-action="music-add">Thêm nhạc</button>') : ''}</div>`;
+    const badgeCls = embed?.provider === 'Spotify' ? 'spotify' : 'youtube';
+    const badgeSym = embed?.kind === 'audio' ? '♫' : embed?.provider === 'Spotify' ? '≋' : '▷';
+    return `<article class="channel-card"><div class="channel-card-top"><div class="music-symbol ${badgeCls}">${badgeSym}</div><div style="min-width:0;flex:1"><h3 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.title)}</h3><p>${esc(embed?.provider || 'Liên kết trực tiếp')}</p></div></div><div class="channel-card-footer"><span>${date(r.createdAt)}</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${embed?.kind !== 'external' ? `<button type="button" class="btn primary small" data-action="music-play" data-id="${r.id}">${icon('play')}Phát</button>` : ''}${embed?.original ? `<a class="btn outline small" href="${esc(embed.original)}" target="_blank" rel="noopener noreferrer" title="Mở liên kết trực tiếp">${embed.kind === 'external' ? 'Nghe trực tiếp ↗' : 'Mở gốc ↗'}</a>` : ''}<button type="button" class="icon-btn" data-action="music-edit" data-id="${r.id}" aria-label="Sửa mục nhạc" title="Sửa">${icon('edit')}</button><button type="button" class="icon-btn" data-action="ext-delete" data-id="${r.id}" aria-label="Xóa mục nhạc" title="Xóa">${icon('trash')}</button></div></div></article>`;
+  }).join('')}</div>` : ''}</div>`;
 }
+
 function musicForm(id) {
   const r = state.data.records.find(r => r.id === id) || {};
-  ui.modal(r.id ? 'Chỉnh sửa mục nhạc' : 'Lưu một bản nhạc', `<form id="ext-music" data-id="${r.id || ''}">${ui.field('Tên bạn muốn đặt', 'title', r.title || '', 'text', 'required maxlength="200"')}${ui.field('Liên kết Spotify hoặc YouTube', 'url', r.body || '', 'url', 'required placeholder="https://open.spotify.com/playlist/..."')}<p class="small-text muted">Hỗ trợ Spotify track/album/playlist/artist/show/episode và YouTube video/playlist.</p><p class="error-text" data-form-error></p><div class="modal-footer"><button type="button" class="btn outline" data-action="close-modal">Hủy</button>${r.id ? `<button type="button" class="btn danger" data-action="ext-delete" data-id="${r.id}">Xóa mục</button>` : ''}<button class="btn primary" type="submit">Lưu vào thư viện</button></div></form>`);
+  ui.modal(r.id ? 'Chỉnh sửa mục nhạc' : 'Lưu liên kết nhạc', `<form id="ext-music" data-id="${r.id || ''}">${ui.field('Tên hiển thị', 'title', r.title || '', 'text', 'required maxlength="200"')}${ui.field('Liên kết trực tiếp (Spotify, YouTube, SoundCloud, MP3...)', 'url', r.body || '', 'url', 'required placeholder="https://open.spotify.com/... hoặc https://youtu.be/..."')}<p class="error-text" data-form-error></p><div class="modal-footer"><button type="button" class="btn outline" data-action="close-modal">Hủy</button>${r.id ? `<button type="button" class="btn danger" data-action="ext-delete" data-id="${r.id}">Xóa mục</button>` : ''}<button class="btn primary" type="submit">Lưu thay đổi</button></div></form>`);
 }
+
+function openMusicDock(title, embed, keepBlob = false) {
+  if (!embed) throw new Error('Hãy nhập một liên kết nhạc hợp lệ.');
+  if (!keepBlob && activeLocalAudioBlobUrl) {
+    try { URL.revokeObjectURL(activeLocalAudioBlobUrl); } catch {}
+    activeLocalAudioBlobUrl = '';
+  }
+  if (embed.kind === 'external') {
+    window.open(embed.original || embed.src, '_blank', 'noopener,noreferrer');
+    toast('Đã mở trực tiếp ' + embed.provider + ' trong tab mới!');
+    return;
+  }
+  const dock = document.querySelector('#music-dock');
+  if (!dock) return;
+  dock.classList.remove('minimized');
+  dock.classList.toggle('audio-mode', embed.kind === 'audio');
+  document.body.classList.add('music-playing');
+  const tagColor = embed.provider === 'Spotify' ? 'green' : embed.kind === 'audio' ? 'purple' : 'red';
+  const openOriginalHtml = embed.original ? `<a class="small-text muted" href="${esc(embed.original)}" target="_blank" rel="noopener noreferrer" style="white-space:nowrap">Mở gốc ↗</a>` : '';
+  const bodyHtml = embed.kind === 'audio'
+    ? `<div class="music-audio-wrap"><audio id="dock-native-audio" controls autoplay preload="auto" src="${esc(embed.src)}"></audio></div>`
+    : `<iframe title="${esc(embed.provider + ' · ' + title)}" src="${esc(embed.src)}" height="${embed.provider === 'SoundCloud' ? '126' : '168'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  dock.innerHTML = `<div class="music-dock-info"><span class="tag ${tagColor}">${esc(embed.provider)}</span><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(title)}</b>${openOriginalHtml}<button class="icon-btn" data-action="music-min" aria-label="Thu gọn hoặc mở rộng trình phát" title="Thu gọn / Mở rộng">${icon('down')}</button><button class="icon-btn" data-action="music-close" aria-label="Đóng trình phát">${icon('close')}</button></div>${bodyHtml}`;
+  if (embed.kind === 'audio') {
+    const audioEl = dock.querySelector('#dock-native-audio');
+    audioEl?.play?.().catch(() => {});
+  }
+}
+
 function playMusic(id) {
   const r = state.data.records.find(r => r.id === id);
   const embed = r && musicEmbed(r.body);
   if (!embed) throw new Error('Liên kết nhạc chưa hợp lệ.');
-  const dock = document.querySelector('#music-dock');
-  dock.classList.remove('minimized');
-  document.body.classList.add('music-playing');
-  dock.innerHTML = `<div class="music-dock-info"><span class="tag ${embed.provider === 'Spotify' ? 'green' : 'red'}">${embed.provider}</span><b>${esc(r.title)}</b><a class="small-text muted" href="${esc(embed.original)}" target="_blank" rel="noopener noreferrer">Mở trên ${embed.provider}</a><button class="icon-btn" data-action="music-min" aria-label="Thu gọn hoặc mở rộng trình phát" title="Thu gọn / Mở rộng">${icon('down')}</button><button class="icon-btn" data-action="music-close" aria-label="Đóng trình phát">${icon('close')}</button></div><iframe title="${esc(embed.provider + ' · ' + r.title)}" src="${esc(embed.src)}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  openMusicDock(r.title, embed);
 }
 function chatRows() {
   return state.data.records.filter(r => r.kind === 'chat').sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -396,11 +516,17 @@ document.addEventListener('click', async e => {
       ui.render();
       toast('Đã ngắt kết nối Gemini.');
     }
+    if (a === 'music-direct-stream') {
+      const url = target.dataset.url, title = target.dataset.title || 'Nhạc trực tiếp';
+      const embed = musicEmbed(url);
+      openMusicDock(title, embed);
+      toast('Đang phát trực tiếp: ' + title);
+    }
     if (a === 'music-preset') {
       const url = target.dataset.url, title = target.dataset.title;
       let existing = state.data.records.find(r => r.kind === 'music' && r.body === url);
       if (!existing) {
-        existing = await mutate('records', 'POST', { kind: 'music', title, body: url, status: 'todo', tags: 'YouTube' });
+        existing = await mutate('records', 'POST', { kind: 'music', title, body: url, status: 'todo', tags: 'Audio' });
       }
       ui.render();
       playMusic(existing.id);
@@ -412,8 +538,12 @@ document.addEventListener('click', async e => {
       document.querySelector('#music-dock')?.classList.toggle('minimized');
     }
     if (a === 'music-close') {
+      if (activeLocalAudioBlobUrl) {
+        try { URL.revokeObjectURL(activeLocalAudioBlobUrl); } catch {}
+        activeLocalAudioBlobUrl = '';
+      }
       const dock = document.querySelector('#music-dock');
-      if (dock) { dock.innerHTML = ''; dock.classList.remove('minimized'); }
+      if (dock) { dock.innerHTML = ''; dock.classList.remove('minimized', 'audio-mode'); }
       document.body.classList.remove('music-playing');
     }
     if (a === 'chat-history') {
@@ -567,6 +697,20 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'music-local-file') {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (activeLocalAudioBlobUrl) {
+        try { URL.revokeObjectURL(activeLocalAudioBlobUrl); } catch {}
+      }
+      activeLocalAudioBlobUrl = URL.createObjectURL(file);
+      const cleanName = file.name.replace(/\.[^.]+$/, '') || 'Tệp nhạc từ máy';
+      openMusicDock(cleanName, { kind: 'audio', provider: 'Máy của bạn', src: activeLocalAudioBlobUrl, original: '' }, true);
+      toast('Đang phát tệp nhạc: ' + cleanName);
+      e.target.value = '';
+    }
+    return;
+  }
   if (e.target.matches?.('[data-avatar-input]')) {
     const file = e.target.files?.[0];
     if (file) {
@@ -610,14 +754,42 @@ document.addEventListener('submit', async e => {
       if(state.admin)state.admin.settings=saved;
       ui.render();toast('Đã lưu cài đặt website. Trang chủ cập nhật khi tải lại.');
     }
+    if (f.id === 'ext-music-quick') {
+      const rawUrl = String(data.url || '').trim();
+      const normUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+      const embed = musicEmbed(normUrl);
+      if (!embed) throw new Error('Liên kết chưa đúng định dạng URL. Hãy dán link Spotify, YouTube, SoundCloud hoặc .mp3.');
+      const title = String(data.title || '').trim() || guessMusicTitle(normUrl, embed);
+      const mode = e.submitter?.dataset?.submitMode || 'play';
+      if (mode === 'save') {
+        const saved = await mutate('records', 'POST', {
+          kind: 'music',
+          title,
+          body: normUrl,
+          status: 'todo',
+          tags: embed.provider
+        });
+        f.reset();
+        ui.render();
+        playMusic(saved.id);
+        toast('Đã lưu & phát: ' + title);
+      } else {
+        openMusicDock(title, embed);
+        f.reset();
+        toast('Đang phát trực tiếp: ' + title);
+      }
+    }
     if (f.id === 'ext-music') {
-      if (!musicEmbed(data.url)) throw new Error('Hãy dùng liên kết Spotify hoặc YouTube được hỗ trợ.');
+      const rawUrl = String(data.url || '').trim();
+      const normUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+      const embed = musicEmbed(normUrl);
+      if (!embed) throw new Error('Hãy nhập một liên kết HTTPS hợp lệ.');
       await mutate('records' + (f.dataset.id ? '/' + f.dataset.id : ''), f.dataset.id ? 'PATCH' : 'POST', {
         kind: 'music',
-        title: data.title,
-        body: data.url,
+        title: String(data.title || '').trim() || guessMusicTitle(normUrl, embed),
+        body: normUrl,
         status: 'todo',
-        tags: musicEmbed(data.url).provider
+        tags: embed.provider
       });
       ui.closeModal();
       ui.render();

@@ -37,7 +37,9 @@ public static class PostgresConfig
                 SslMode = SslMode.Require,
                 Pooling = true,
                 MaxPoolSize = 15,
-                KeepAlive = 30,
+                ConnectionIdleLifetime = 45,
+                ConnectionPruningInterval = 10,
+                KeepAlive = 20,
                 Timeout = 20,
                 CommandTimeout = 30
             };

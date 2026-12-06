@@ -244,3 +244,41 @@ export function renderQrSvg(text, { fg = '#0b1026', bg = '#ffffff', size = 210, 
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${view} ${view}" width="${Number(size) || 210}" height="${Number(size) || 210}" shape-rendering="geometricPrecision" role="img" aria-label="Mã QR"><rect width="${view}" height="${view}" rx="1.6" fill="${safeBg}"/><path d="${path}" fill="${safeFg}"/></svg>`;
 }
+
+export function renderQrCanvas(text, { fg = '#0b1026', bg = '#ffffff', size = 1024, quiet = 4 } = {}) {
+  const safeFg = /^#[0-9a-fA-F]{3,8}$/.test(fg) ? fg : '#0b1026';
+  const safeBg = /^#[0-9a-fA-F]{3,8}$/.test(bg) ? bg : '#ffffff';
+  const mat = buildQrMatrix(text);
+  const n = mat.length;
+  const totalModules = n + quiet * 2;
+  const scale = Math.max(4, Math.round((Number(size) || 1024) / totalModules));
+  const pxSize = totalModules * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = pxSize;
+  canvas.height = pxSize;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = safeBg;
+  ctx.fillRect(0, 0, pxSize, pxSize);
+  ctx.fillStyle = safeFg;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (mat[y][x]) {
+        ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+      }
+    }
+  }
+  return canvas;
+}
+
+export function renderQrPngDataUrl(text, opts = {}) {
+  if (typeof document === 'undefined') return '';
+  return renderQrCanvas(text, opts).toDataURL('image/png');
+}
+
+export function renderQrImgHtml(text, { fg = '#0b1026', bg = '#ffffff', displaySize = 136 } = {}) {
+  const d = Number(displaySize) || 136;
+  if (typeof document === 'undefined') return renderQrSvg(text, { fg, bg, size: d });
+  const src = renderQrPngDataUrl(text, { fg, bg, size: Math.max(512, d * 4), quiet: 3 });
+  return `<img src="${src}" width="${d}" height="${d}" alt="Ảnh mã QR" style="width:${d}px;height:${d}px;display:block;border-radius:8px">`;
+}

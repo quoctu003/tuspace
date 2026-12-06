@@ -221,12 +221,15 @@ export const state = {
   timerRunning: false
 };
 export async function initialize() {
-  const response = await fetch('/api/session', {
-    headers: {
-      Accept: 'application/json'
-    }
-  });
-  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Không kết nối được máy chủ Tú Space. Khởi động ứng dụng hoặc kiểm tra kết nối; dữ liệu mẫu không được nạp thay thế.');
+  let response;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetch('/api/session', { headers: { Accept: 'application/json' } });
+      if (response.ok) break;
+    } catch {}
+    if (attempt === 0) await new Promise(r => setTimeout(r, 700));
+  }
+  if (!response?.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Không kết nối được máy chủ Tú Space. Khởi động ứng dụng hoặc kiểm tra kết nối; dữ liệu mẫu không được nạp thay thế.');
   state.session = await response.json();
   state.session.settings=applySiteSettings(state.session.settings);
   if (state.session.user) await refresh();
@@ -245,9 +248,17 @@ export async function api(path, method = 'GET', body, _retried = false) {
       body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined
     });
   } catch {
+    if (method === 'GET' && !_retried) {
+      await new Promise(r => setTimeout(r, 650));
+      return api(path, method, body, true);
+    }
     throw new Error('Mất kết nối máy chủ. Thay đổi chưa được xác nhận; hãy thử lại khi có mạng.');
   }
   if (!response.ok) {
+    if (method === 'GET' && !_retried && [502, 503, 504].includes(response.status)) {
+      await new Promise(r => setTimeout(r, 700));
+      return api(path, method, body, true);
+    }
     let error;
     try {
       error = (await response.json()).error;
@@ -280,18 +291,18 @@ export async function mutate(path, method, body) {
   return result;
 }
 export function contactFor(c) {
-  return state.data.contacts.find(x => x.id === c.contactId) || {
+  return state.data?.contacts?.find(x => x.id === c?.contactId) || {
     name: 'Khách hàng'
   };
 }
 export function channelFor(c) {
-  return state.data.channels.find(x => x.id === c.channelId) || {
+  return state.data?.channels?.find(x => x.id === c?.channelId) || {
     type: 'unknown',
     name: 'Kênh không còn kết nối'
   };
 }
 export function memberName(id) {
-  return state.data.members.find(x => x.userId === id)?.name || 'Chưa phân công';
+  return state.data?.members?.find(x => x.userId === id)?.name || 'Chưa phân công';
 }
 export function downloadJson(data, name) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {

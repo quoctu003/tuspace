@@ -1,4 +1,4 @@
-import { renderQrSvg } from './qr-svg.js';
+import { renderQrSvg, renderQrCanvas, renderQrImgHtml } from './qr-svg.js';
 import { state, api, mutate, esc, renderRichText, icon, avatar, toast, money, date, time, shortTime, dayKey, downloadJson } from './core.js';
 
 let ui = null;
@@ -607,7 +607,7 @@ export function dropView() {
         </form>
 
         ${created ? `<div class="hub-drop-ticket">
-          <div class="hub-drop-qr">${renderQrSvg(shareUrl, { size: 148, fg: '#09122c', bg: '#ffffff' })}</div>
+          <div class="hub-drop-qr">${renderQrImgHtml(shareUrl, { displaySize: 148, fg: '#09122c', bg: '#ffffff' })}</div>
           <div class="hub-drop-pin-box">
             <span class="tag green">Sẵn sàng</span>
             <div class="hub-pin-digits">${esc(created.pin.slice(0, 3))} · ${esc(created.pin.slice(3))}</div>
@@ -615,6 +615,7 @@ export function dropView() {
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn primary small" data-action="hub-copy-raw" data-raw="${esc(created.pin)}">${icon('copy')}Copy PIN</button>
               <button type="button" class="btn outline small" data-action="hub-copy-raw" data-raw="${esc(shareUrl)}">${icon('link')}Copy Link</button>
+              <button type="button" class="btn outline small" data-action="drop-qr-png" data-url="${esc(shareUrl)}" data-pin="${esc(created.pin)}">${icon('download')}Tải ảnh QR</button>
             </div>
           </div>
         </div>` : ''}
@@ -1035,17 +1036,21 @@ export function superToolsView(timerTextFn) {
       </section>` : ''}
 
       ${show('qr') ? `<section class="panel">
-        <div class="panel-head"><h3>Tạo mã QR</h3><span class="tag purple">SVG</span></div>
+        <div class="panel-head"><h3>Tạo mã QR</h3><span class="tag green">PNG · HD</span></div>
         <div class="field"><label for="qr-studio-text">Nội dung hoặc liên kết</label><input id="qr-studio-text" value="${esc(hubState.qrText)}" maxlength="240" placeholder="https://..."></div>
         <div class="two-fields">
           <div class="field"><label for="qr-fg">Màu nét</label><input id="qr-fg" type="color" value="${esc(hubState.qrFg)}" style="height:40px;padding:4px"></div>
           <div class="field"><label for="qr-bg">Màu nền</label><input id="qr-bg" type="color" value="${esc(hubState.qrBg)}" style="height:40px;padding:4px"></div>
         </div>
-        <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
-          <div id="qr-studio-preview" class="hub-qr-box">${renderQrSvg(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, size: 132 })}</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <button type="button" class="btn primary small" data-action="qr-download-svg">${icon('download')}Tải .SVG</button>
-            <button type="button" class="btn outline small" data-action="qr-wifi-preset">Mẫu Wi-Fi</button>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap">
+          <div id="qr-studio-preview" class="hub-qr-box">${renderQrImgHtml(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, displaySize: 136 })}</div>
+          <div style="display:grid;gap:8px;flex:1;min-width:150px">
+            <button type="button" class="btn primary small" data-action="qr-download-png">${icon('download')}Tải ảnh .PNG</button>
+            <button type="button" class="btn outline small" data-action="qr-copy-png">${icon('copy')}Sao chép ảnh</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn plain small" data-action="qr-wifi-preset">Mẫu Wi-Fi</button>
+              <button type="button" class="btn plain small" data-action="qr-download-svg">Tải .SVG</button>
+            </div>
           </div>
         </div>
       </section>` : ''}
@@ -1670,6 +1675,42 @@ document.addEventListener('click', async e => {
       return;
     }
     if (a === 'gpa-del') { hubState.gpaCourses = hubState.gpaCourses.filter(c => c.id !== id); ui?.render(); return; }
+    if (a === 'qr-download-png' || a === 'drop-qr-png') {
+      const qrContent = a === 'drop-qr-png' ? (btn.dataset.url || '') : hubState.qrText;
+      const qrFg = a === 'drop-qr-png' ? '#09122c' : hubState.qrFg;
+      const qrBg = a === 'drop-qr-png' ? '#ffffff' : hubState.qrBg;
+      const fileName = a === 'drop-qr-png' ? `tu-drop-${btn.dataset.pin || 'qr'}.png` : 'tu-space-qr.png';
+      const canvas = renderQrCanvas(qrContent, { fg: qrFg, bg: qrBg, size: 1024, quiet: 4 });
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, 'image/png');
+      toast('Đã xuất ảnh mã QR sắc nét (.PNG)!');
+      return;
+    }
+    if (a === 'qr-copy-png') {
+      const canvas = renderQrCanvas(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, size: 1024, quiet: 4 });
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (blob && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        toast('Đã chép ảnh QR vào bộ nhớ tạm — bấm Ctrl+V để dán ngay!');
+      } else {
+        const url = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'tu-space-qr.png';
+        link.click();
+        toast('Đã tải ảnh QR .PNG về máy!');
+      }
+      return;
+    }
     if (a === 'qr-download-svg') {
       const svg = renderQrSvg(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, size: 512 });
       downloadBlob('tu-space-qr.svg', svg, 'image/svg+xml;charset=utf-8');
@@ -1792,7 +1833,7 @@ document.addEventListener('input', e => {
     if (t.id === 'qr-fg') hubState.qrFg = t.value;
     if (t.id === 'qr-bg') hubState.qrBg = t.value;
     const box = document.querySelector('#qr-studio-preview');
-    if (box) box.innerHTML = renderQrSvg(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, size: 132 });
+    if (box) box.innerHTML = renderQrImgHtml(hubState.qrText, { fg: hubState.qrFg, bg: hubState.qrBg, displaySize: 136 });
   }
   if (t.id === 'tool-img-q') {
     const lbl = document.querySelector('#tool-img-q-val');
