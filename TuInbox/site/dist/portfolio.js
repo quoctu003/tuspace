@@ -1,13 +1,15 @@
 import {applySiteSettings} from './site-appearance.js';
 import {startMotion} from './portfolio-motion.js?v=3d39';
 import {startFx} from './portfolio-fx.js?v=3d39';
-import {initRoyalDeck} from './royal-deck.js?v=3d39';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d41';
+import {initRoyalDeck} from './royal-deck.js?v=3d43';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d43';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d43';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
 try{initRoyalDeck();}catch{}
 try{initPublicAiWidget();}catch{}
+try{initVisitorToolkit();}catch{}
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const put=(selector,text)=>all(selector).forEach(el=>el.textContent=text||'');
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
@@ -17,15 +19,15 @@ async function request(path,options){const response=await fetch(path,{headers:{A
 
 const I18N={
  vi:{
-  navHome:'Trang chủ',navAbout:'Giới thiệu',navSkills:'Kỹ năng',navProjects:'Dự án',navJourney:'Hành trình',navContact:'Mạng xã hội',navResume:'CV',navLogin:'Đăng nhập',navRegister:'Đăng ký',navLogout:'Đăng xuất',navMySpace:'Không gian của tôi',navInbox:'Phòng Chat & Tiện ích',
+  navHome:'Trang chủ',navAbout:'Giới thiệu',navSkills:'Kỹ năng',navProjects:'Dự án',navJourney:'Hành trình',navContact:'Mạng xã hội',navToolkit:'Tiện ích',navResume:'CV',navLogin:'Đăng nhập',navRegister:'Đăng ký',navLogout:'Đăng xuất',navMySpace:'Không gian của tôi',navInbox:'Phòng Chat & Tiện ích',
   heroHi:'Xin chào, mình là',heroBtnProjects:'Khám phá dự án',heroBtnCv:'CV ↗',heroBtnSocial:'Kết nối mạng xã hội',heroBtnWorkspace:'Đăng nhập không gian',heroBtnWorkspaceOpen:'Không gian làm việc',wsGateLocked:'🔒 Đăng nhập',wsGateOpen:'✓ Đã mở',
-  deckPlayBtn:'♠ Chơi Joker 21',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
-  cardAceBack:'Ẩn Số I',cardAceBtn:'♠ Mở Bí Ẩn',
-  cardKingBack:'Ẩn Số II',cardKingBtn:'♚ Mở Bí Ẩn',
-  cardQueenBack:'Ẩn Số III',cardQueenBtn:'♥ Mở Bí Ẩn',
-  cardJackBack:'Ẩn Số IV',cardJackBtn:'♦ Mở Bí Ẩn',
-  cardTenBack:'Ẩn Số V',cardTenBtn:'♣ Mở Bí Ẩn',
-  cardJokerBack:'Ẩn Số VI',cardJokerBtn:'★ Mở Bí Ẩn',
+  deckPlayBtn:'♠ Mở Bàn Bài',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
+  cardKingSub:'Đánh cờ',cardKingBack:'Vua Bàn Cờ',cardKingDesc:'Caro 5 Ô · Cờ Thả 4 Hàng · Giải thế cờ',cardKingBtn:'♚ Vào Ván Cờ',
+  cardAceSub:'Đánh bài',cardAceBack:'Át Chủ Bài',cardAceDesc:'Xì Dách 21 Ngũ Linh & Cao-Thấp 52 lá',cardAceBtn:'♠ Mở Bàn Bài',
+  cardMindSub:'Câu hỏi mẹo',cardMindBack:'Bẫy Tư Duy',cardMindDesc:'Đố mẹo xoắn não & Ảo thuật đọc tâm trí',cardMindBtn:'✦ Thử Trí Tuệ',
+  cardDetSub:'Phá án bí ẩn',cardDetBack:'Thám Tử 60s',cardDetDesc:'Soi vật chứng · Vạch trần lời khai giả',cardDetBtn:'🔍 Mở Hồ Sơ Án',
+  cardRiddleSub:'Giải mã hình ảnh',cardRiddleBack:'Mật Mã Thị Giác',cardRiddleDesc:'Đuổi hình bắt chữ · Ma trận IQ · Khóa cổ',cardRiddleBtn:'❂ Giải Mật Mã',
+  cardLegendSub:'Đấu trường kiến thức',cardLegendBack:'Đỉnh Tri Thức',cardLegendDesc:'5 lĩnh vực · 3 trợ giúp · Thách đấu bạn bè',cardLegendBtn:'👑 Chinh Phục',
   aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
@@ -48,15 +50,15 @@ const I18N={
   footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
  },
  en:{
-  navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
+  navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
   heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
-  deckPlayBtn:'♠ Play Joker 21',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
-  cardAceBack:'Mystery I',cardAceBtn:'♠ Reveal',
-  cardKingBack:'Mystery II',cardKingBtn:'♚ Reveal',
-  cardQueenBack:'Mystery III',cardQueenBtn:'♥ Reveal',
-  cardJackBack:'Mystery IV',cardJackBtn:'♦ Reveal',
-  cardTenBack:'Mystery V',cardTenBtn:'♣ Reveal',
-  cardJokerBack:'Mystery VI',cardJokerBtn:'★ Reveal',
+  deckPlayBtn:'♠ Royal Cards',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
+  cardKingSub:'Board Strategy',cardKingBack:'Board Sovereign',cardKingDesc:'Gomoku 5 · Gravity 4 · Daily Endgame',cardKingBtn:'♚ Play Board',
+  cardAceSub:'Card Table',cardAceBack:'Royal Ace',cardAceDesc:'Blackjack 21 & 52-Card Hi-Lo Streak',cardAceBtn:'♠ Open Table',
+  cardMindSub:'Brain Traps',cardMindBack:'The Mind',cardMindDesc:'Lateral riddles & Math Mind Reader',cardMindBtn:'✦ Enter Mind',
+  cardDetSub:'60s Mystery',cardDetBack:'Detective 60s',cardDetDesc:'Inspect clues · Catch the liar',cardDetBtn:'🔍 Open Case',
+  cardRiddleSub:'Visual Cipher',cardRiddleBack:'The Riddle',cardRiddleDesc:'Visual Rebus · IQ Matrix · Rune Lock',cardRiddleBtn:'❂ Decode Now',
+  cardLegendSub:'Trivia Arena',cardLegendBack:'The Legend',cardLegendDesc:'5 domains · 3 lifelines · Friend Duel',cardLegendBtn:'👑 Enter Arena',
   aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',

@@ -8,9 +8,10 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d38';
+} from './royal-games.js?v=3d43';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d43';
 
-const DESTINY_GAMES = ['caro', 'mines', 'memory', 'hilo', 'drop4', 'joker21'];
+const DESTINY_GAMES = ['king', 'ace', 'mind', 'detective', 'riddle', 'legend'];
 
 // Isometric 3D showcase angles [degX, degY] that present each rolled face (1..6) 93% front-and-center while keeping 3D cube bevels visible
 const CUBE_FACE_ANGLES = {
@@ -165,7 +166,7 @@ export function initRoyalDeck() {
       if (cards[pickIdx]) {
         cards.forEach((c, idx) => c.classList.toggle('is-flipped', idx === pickIdx));
       }
-      if (chosenGame === 'joker21') {
+      if (chosenGame === 'ace') {
         closeRoyalArcade();
         openJokerDuelModal();
       } else {
@@ -173,6 +174,21 @@ export function initRoyalDeck() {
       }
     }, 1480);
   }
+
+  // 4) Auto-open Challenge Duel Link (?duel=mind-120, etc.) when shared via Zalo / Messenger
+  try {
+    const duelParam = new URLSearchParams(location.search).get('duel') || '';
+    const m = duelParam.match(/^(king|ace|mind|detective|riddle|legend)-(\d+)$/i);
+    if (m) {
+      const duelGame = m[1].toLowerCase();
+      const duelScore = Number(m[2]) || 60;
+      const idx = DESTINY_GAMES.indexOf(duelGame);
+      setTimeout(() => {
+        if (idx >= 0 && cards[idx]) cards[idx].classList.add('is-flipped');
+        openRoyalGameModal(duelGame, openJokerDuelModal, duelScore);
+      }, 380);
+    }
+  } catch {}
 }
 
 // ============================================================================
@@ -210,7 +226,7 @@ function handScore(hand) {
 
 let dealerTimer = 0;
 
-export function openJokerDuelModal() {
+export function openJokerDuelModal(duelTarget = 0) {
   if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
   let modal = document.getElementById('joker-duel-modal');
   if (!modal) {
@@ -267,7 +283,18 @@ export function openJokerDuelModal() {
     statusMsg = `Cược ${activeBet} Phỉnh — Chọn Rút bài, Dừng hoặc Nhân đôi!`;
     playArcadeTone('card');
 
-    if (handScore(player) === 21) {
+    if (player.length === 2 && player[0].rank === 'A' && player[1].rank === 'A') {
+      holeRevealed = true;
+      finished = true;
+      rounds++;
+      wins++;
+      const bonus = activeBet * 2;
+      chips += bonus;
+      highlightWin = true;
+      statusMsg = `👑 XÌ BÀNG ĐÔI ÁT (A+A)! Thắng tuyệt đối ×2 (+${bonus} Phỉnh)!`;
+      setTimeout(() => playArcadeTone('win'), 90);
+      saveScore();
+    } else if (handScore(player) === 21) {
       holeRevealed = true;
       finished = true;
       rounds++;
@@ -279,10 +306,12 @@ export function openJokerDuelModal() {
         const bonus = Math.round(activeBet * 1.5);
         chips += bonus;
         highlightWin = true;
-        statusMsg = `👑 BLACKJACK 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
+        statusMsg = `👑 XÌ DÁCH 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
         setTimeout(() => playArcadeTone('win'), 90);
       }
       saveScore();
+    } else if (duelTarget > 0 && rounds === 0) {
+      statusMsg = `⚔️ Thách đấu Sòng Bài: Hãy nâng tổng Phỉnh vượt mốc ${duelTarget}!`;
     }
     paint();
   }
@@ -302,10 +331,22 @@ export function openJokerDuelModal() {
       statusMsg = `💥 Quá 21 điểm (${pScore}) — Quắc bài (-${activeBet} Phỉnh)!`;
       setTimeout(() => playArcadeTone('lose'), 70);
       paint();
+    } else if (player.length >= 5) {
+      holeRevealed = true;
+      finished = true;
+      rounds++;
+      wins++;
+      const bonus = activeBet * 2;
+      chips += bonus;
+      highlightWin = true;
+      saveScore();
+      statusMsg = `🌟 NGŨ LINH 5 LÁ (${pScore} điểm ≤ 21)! Thưởng ×2 (+${bonus} Phỉnh)!`;
+      setTimeout(() => playArcadeTone('win'), 80);
+      paint();
     } else if (pScore === 21) {
       stand();
     } else {
-      statusMsg = `Bài của bạn: ${pScore} điểm — Rút tiếp hay Dừng?`;
+      statusMsg = `Bài của bạn: ${pScore} điểm (${player.length}/5 lá) — Rút tiếp săn Ngũ Linh hay Dừng?`;
       paint();
     }
   }
@@ -416,16 +457,22 @@ export function openJokerDuelModal() {
 
     modal.innerHTML = `
       <div class="jduel-box rgame-box glass">
-        ${renderArcadeTabs('joker21')}
+        ${renderArcadeTabs('ace')}
         <div class="jduel-head">
           <div>
-            <span class="jduel-badge">★ SÒNG BÀI MONTE CARLO · BLACKJACK 21</span>
-            <h3>Đấu Bài Xì Dách Hoàng Gia</h3>
+            <span class="jduel-badge">♠ THE ACE · SÒNG BÀI HOÀNG GIA</span>
+            <h3>Xì Dách 21 &amp; Ngũ Linh</h3>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak">🪙 <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>
             <button type="button" class="jduel-close" data-jduel-mute aria-label="Âm thanh">${isArcadeMuted() ? '🔇' : '🔊'}</button>
             <button type="button" class="jduel-close" data-jduel-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        <div class="rg-subbar">
+          <div class="rg-pills">
+            <button type="button" class="rg-pill active">🃏 Xì Dách 21 &amp; Ngũ Linh</button>
+            <button type="button" class="rg-pill" data-rgame-switch="hilo">♦ Cao Hay Thấp 52 Lá</button>
           </div>
         </div>
 
@@ -463,8 +510,10 @@ export function openJokerDuelModal() {
             <button type="button" class="btn main" data-jduel-hit ${dealerDrawing ? 'disabled' : ''}>♠ Rút Bài</button>
             <button type="button" class="btn" data-jduel-stand ${dealerDrawing ? 'disabled' : ''}>✋ Dừng</button>
             ${canDouble ? `<button type="button" class="btn jduel-double-btn" data-jduel-double>⚡ Nhân Đôi (${activeBet * 2})</button>` : ''}
+            <button type="button" class="btn" data-jduel-odds ${dealerDrawing ? 'disabled' : ''}>💡 Xác Suất</button>
           ` : `
             <button type="button" class="btn main" data-jduel-new>${chips <= 0 ? '↻ Cấp Lại 200 Phỉnh · Chia Bài' : `↻ Chia Ván Mới (Cược ${Math.min(chips, bet)})`}</button>
+            <button type="button" class="btn" data-jduel-duel>🔗 Thách Đấu</button>
           `}
         </div>
       </div>
@@ -472,13 +521,28 @@ export function openJokerDuelModal() {
     freshTarget = '';
   }
 
-  modal.onclick = e => {
+  modal.onclick = async e => {
     const sw = e.target.closest('[data-rgame-switch]');
-    if (sw && sw.dataset.rgameSwitch !== 'joker21') {
+    if (sw && sw.dataset.rgameSwitch !== 'ace') {
       if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
       modal.classList.remove('open');
       playArcadeTone('card');
       openRoyalGameModal(sw.dataset.rgameSwitch, openJokerDuelModal);
+      return;
+    }
+    if (e.target.closest('[data-jduel-odds]')) {
+      const safe = deck.filter(c => handScore([...player, c]) <= 21).length;
+      const pct = Math.round((safe / Math.max(1, deck.length)) * 100);
+      statusMsg = `💡 Xác suất an toàn nếu rút thêm: ${pct}% không quắc (${pct >= 52 ? 'Nên cân nhắc Rút' : 'Nên Dừng an toàn'})!`;
+      playArcadeTone('chip');
+      paint();
+      return;
+    }
+    if (e.target.closest('[data-jduel-duel]')) {
+      await copyChallengeLink('ace', Math.max(chips, 250), 'THE ACE · Xì Dách 21');
+      statusMsg = '🔗 Đã sao chép Link Thách Đấu Phỉnh gửi bạn bè qua Zalo / Messenger!';
+      playArcadeTone('chip');
+      paint();
       return;
     }
     const muteBtn = e.target.closest('[data-jduel-mute]');

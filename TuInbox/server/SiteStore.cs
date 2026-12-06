@@ -136,7 +136,8 @@ Bạn là **Tú Space AI**, trợ lý trí tuệ nhân tạo thông minh hoạt 
 - Kỹ năng cốt lõi: {skillSummary}
 - Các dự án tiêu biểu:
 {projSummary}
-- Bộ bài Hoàng gia 6 trò chơi trực tiếp trên trang chủ: A♠ Cờ Caro 5 Ô (bàn gỗ), K♠ Dò Mìn Chiến Thuật, Q♥ Lật Hình Tốc Độ, J♦ Cao Hay Thấp 52 Lá, 10♣ Cờ Thả 4 Hàng Trọng Lực 7×6 và ★ Xì Dách Hoàng Gia 21, cùng Xúc xắc Định mệnh 3D 6 mặt.
+- Bộ 6 lá bài Hoàng gia thế hệ mới trên trang chủ: 1) THE KING (Đánh cờ: Caro 5 Ô 11×11, Cờ Thả 4 Hàng 7×6, Đấu 2 người & Thế cờ ngày), 2) THE ACE (Đánh bài: Xì Dách 21 Ngũ Linh/Xì Bàng & Chuỗi Cao-Thấp 52 lá), 3) THE MIND (Câu hỏi mẹo Brain Trap xoắn não & Ảo thuật toán học đọc suy nghĩ Mind Reader), 4) THE DETECTIVE (Phá án bí ẩn 60 giây soi vật chứng & vạch trần lời khai giả), 5) THE RIDDLE (Giải mã hình ảnh: Đuổi hình bắt chữ, Ma trận IQ 3×3 & Khóa cổ đại), 6) THE LEGEND (Đấu trường kiến thức 5 lĩnh vực, 3 quyền trợ giúp & Tạo link thách đấu bạn bè), cùng Xúc xắc Định mệnh 3D.
+- Thanh Tiện Ích Nhanh Bỏ Túi (nút ⚡ Tiện ích ở góc thanh điều khiển trang chủ, miễn phí không cần đăng nhập): Tạo mã QR xuất ảnh .PNG sắc nét (Link, Wi-Fi tự kết nối, Danh thiếp), Chia tiền nhóm thông minh gửi Zalo, Nén & đổi đuôi ảnh cục bộ, Tính GPA đại học, Tạo mật khẩu bảo mật & Đếm từ văn bản, Vòng quay chọn ngẫu nhiên & Đồng hồ Pomodoro.
 - Học vấn: {p.Education}
 {kbNote}
 
@@ -189,8 +190,8 @@ Nguyên tắc phản hồi bắt buộc:
    var skills=string.Join("\n",p.SkillGroups.Select(g=>$"- **{g.Title}**: {string.Join(", ",g.Items.Select(i=>i.Name))}"));
    return new($"**{p.Name}** — *{p.Headline}*\n\n{p.Bio}\n\n**Năng lực công nghệ cốt lõi:**\n{skills}\n\nBạn có thể xem hồ sơ đầy đủ tại trang **CV** (`/cv.html`) hoặc GitHub `{p.Github}`.","tu-space-local","Tú Space Smart Core",[],true);
   }
-  if(lower.Contains("game")||lower.Contains("trò chơi")||lower.Contains("bộ bài")||lower.Contains("xúc xắc")||lower.Contains("caro")||lower.Contains("dò mìn")||lower.Contains("xì dách")){
-   return new("Ngay trên trang chủ **Tú Space** có **Bộ bài Hoàng gia 6 trò chơi bàn thật** (chạm lật lá bài hoặc tung Xúc xắc 3D 6 mặt để mở):\n\n1. **A♠ · Cờ Caro 5 Ô** (Bàn gỗ óc chó & quân đá 3D)\n2. **K♠ · Dò Mìn Chiến Thuật** (Bảng thép phay & màn LED)\n3. **Q♥ · Lật Hình Tốc Độ** (Bàn nhung đỏ & thẻ hoàng gia)\n4. **J♦ · Cao Hay Thấp 52 Lá** (Bàn nỉ Casino & phỉnh 3D)\n5. **10♣ · Cờ Thả 4 Hàng Trọng Lực** (Khung gỗ gụ & đồng thau 7×6)\n6. **★ · Xì Dách Hoàng Gia 21** (Đấu trí cùng Nhà cái Tú AI)","tu-space-local","Tú Space Smart Core",[],true);
+  if(lower.Contains("game")||lower.Contains("trò chơi")||lower.Contains("bộ bài")||lower.Contains("xúc xắc")||lower.Contains("caro")||lower.Contains("phá án")||lower.Contains("xì dách")||lower.Contains("đố mẹo")){
+   return new("Ngay trên trang chủ **Tú Space** có **Bộ 6 Lá Bài Hoàng Gia Thế Hệ Mới** (chạm lật lá bài hoặc tung Xúc xắc 3D để mở):\n\n1. **♚ THE KING · Đánh Cờ** (Caro 5 Ô 11×11, Cờ Thả 4 Hàng, Đấu 2 người & Thế cờ ngày)\n2. **♠ THE ACE · Đánh Bài** (Xì Dách 21 Ngũ Linh/Xì Bàng & Cao-Thấp 52 lá)\n3. **Ψ THE MIND · Câu Hỏi Mẹo** (Brain Trap xoắn não & Ảo thuật đọc suy nghĩ Mind Reader)\n4. **🔍 THE DETECTIVE · Phá Án 60s** (Soi vật chứng hiện trường & tìm kẻ nói dối)\n5. **❂ THE RIDDLE · Giải Mã Hình Ảnh** (Đuổi hình bắt chữ, Ma trận IQ 3×3 & Khóa cổ đại)\n6. **👑 THE LEGEND · Đấu Trường Kiến Thức** (5 lĩnh vực, 3 quyền trợ giúp & Link thách đấu bạn bè)","tu-space-local","Tú Space Smart Core",[],true);
   }
   try{
    var kb=JsonSerializer.SerializeToElement(knowledge.Answer(prompt.Length>1800?prompt[..1800]:prompt));

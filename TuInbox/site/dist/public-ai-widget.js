@@ -126,8 +126,9 @@ export function initPublicAiWidget() {
       </header>
       <div class="pai-mode-switch" role="tablist" aria-label="Chọn tiện ích">
         <button type="button" class="pai-mode-tab active" data-pai-tab="ai">✦ AI</button>
+        <button type="button" class="pai-mode-tab" data-open-visitor-toolkit="qr">⚡ Tiện ích</button>
         <button type="button" class="pai-mode-tab" data-pai-tab="direct">💬 Nhắn Tú</button>
-        <button type="button" class="pai-mode-tab" data-pai-tab="drop">📥 Tú Drop</button>
+        <button type="button" class="pai-mode-tab" data-pai-tab="drop">📥 Drop</button>
         <button type="button" class="pai-mode-tab" data-pai-tab="guestbook">✍ Lưu bút</button>
       </div>
       <div class="pai-personas" id="tuspace-ai-personas" role="tablist" aria-label="Chế độ hỗ trợ">
@@ -491,6 +492,10 @@ export function initPublicAiWidget() {
     const closeBtn = e.target.closest('[data-pai-close]');
     if (closeBtn) { toggleOpen(false); return; }
     const tabBtn = e.target.closest('[data-pai-tab]');
+    if (e.target.closest('[data-open-visitor-toolkit]')) {
+      toggleOpen(false);
+      return;
+    }
     if (tabBtn) {
       activeTab = tabBtn.dataset.paiTab || 'ai';
       dropNotice = '';

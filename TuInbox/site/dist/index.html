@@ -18,12 +18,12 @@
   <link rel="preload" href="be-vietnam-pro-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="be-vietnam-pro-semibold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="be-vietnam-pro-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="portfolio-fonts.css?v=3d40">
-  <link rel="stylesheet" href="portfolio.css?v=3d40">
-  <link rel="stylesheet" href="portfolio-layout.css?v=3d40">
-  <link rel="stylesheet" href="portfolio-3d.css?v=3d40">
-  <link rel="stylesheet" href="site-appearance.css?v=3d40">
-  <script type="module" src="portfolio.js?v=3d41"></script>
+  <link rel="stylesheet" href="portfolio-fonts.css?v=3d43">
+  <link rel="stylesheet" href="portfolio.css?v=3d43">
+  <link rel="stylesheet" href="portfolio-layout.css?v=3d43">
+  <link rel="stylesheet" href="portfolio-3d.css?v=3d43">
+  <link rel="stylesheet" href="site-appearance.css?v=3d43">
+  <script type="module" src="portfolio.js?v=3d43"></script>
 </head>
 <body>
   <a class="skip-link" href="#hero">Đến nội dung chính</a>
@@ -50,6 +50,7 @@
       <li><a href="#lien-he" data-i18n="navContact">Mạng xã hội</a></li>
     </ul>
     <div class="nav-auth">
+      <button type="button" class="btn nav-toolkit-btn" id="visitor-toolkit-btn" data-open-visitor-toolkit="qr" title="Tiện ích miễn phí dùng ngay: Tạo QR ảnh, Chia tiền nhóm, Nén ảnh, Tính GPA..."><i class="toolkit-spark" aria-hidden="true">⚡</i><span data-i18n="navToolkit">Tiện ích</span></button>
       <button type="button" class="lang-switch" id="lang-toggle" aria-label="Chuyển ngôn ngữ Việt / Anh"><span class="on" data-lang="vi">VI</span><span data-lang="en">EN</span></button>
       <a class="btn nav-cv" href="cv.html" data-i18n="navResume">CV</a>
       <a class="btn main" href="app.html?auth=login" data-login-link data-i18n="navLogin">Đăng nhập</a>
@@ -83,108 +84,150 @@
       <div id="mq"><span>TÚ SPACE</span><span>FULL-STACK .NET 10</span><span>DEEP LEARNING 3D</span><span>WEB3 &amp; AI</span><span>PERSONAL OS</span><span>TÚ SPACE</span><span>FULL-STACK .NET 10</span><span>DEEP LEARNING 3D</span><span>WEB3 &amp; AI</span><span>PERSONAL OS</span></div>
     </div>
 
-    <section id="bo-bai" aria-label="Bộ bài 3D & Xúc xắc">
+    <section id="bo-bai" aria-label="Bộ 6 lá bài Hoàng gia & Xúc xắc 3D">
       <div id="royal-deck-stage">
         <div class="rdeck-hand">
-          <div class="rdeck-card" tabindex="0" role="button" aria-label="Lá Át Bích bí ẩn">
+          <!-- 1. THE KING · Đánh cờ -->
+          <div class="rdeck-card arch-king" tabindex="0" role="button" aria-label="Lá bài THE KING — Đánh cờ chiến thuật">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
                 <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>A<small>♠</small></span><em class="rdeck-tag-pill">ACE</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C8.8 6.4 3.8 10.2 3.8 14.4c0 2.7 2.1 4.6 4.5 4.6 1.4 0 2.5-.6 3.2-1.7-.2 1.9-.9 3.5-2.3 4.9h5.6c-1.4-1.4-2.1-3-2.3-4.9.7 1.1 1.8 1.7 3.2 1.7 2.4 0 4.5-1.9 4.5-4.6C20.2 10.2 15.2 6.4 12 2z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">A<small>♠</small></span></div>
+                <div class="rdeck-idx"><span>K<small>♚</small></span><em class="rdeck-tag-pill">THE KING</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="3 2.5" opacity=".55"/><path fill="currentColor" d="M30 8h4v5h5v3.6h-5V21l8.5 6.5 6.5-7.5 3 18H12l3-18 6.5 7.5L30 21v-4.4h-5V13h5V8zm-15 33h34v4.5H15V41zm3 7.5h28V53H18v-4.5z"/><circle cx="15" cy="17" r="2.3" fill="currentColor"/><circle cx="49" cy="17" r="2.3" fill="currentColor"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE KING</strong>
+                  <small data-i18n="cardKingSub">Đánh cờ</small>
+                </div>
               </div>
               <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">A♠ · ACE</span>
-                <div class="rdeck-back-crest" aria-hidden="true"><span data-ace-crest-sym>♠</span><img class="rdeck-avatar-img" data-profile-photo-card hidden alt=""></div>
-                <h3 data-i18n="cardAceBack">Ẩn Số I</h3>
-                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="caro" data-i18n="cardAceBtn">♠ Mở Bí Ẩn</button></div>
-              </div>
-            </div></div>
-          </div>
-
-          <div class="rdeck-card" tabindex="0" role="button" aria-label="Lá Già Bích bí ẩn">
-            <div class="rdeck-float"><div class="rdeck-inner">
-              <div class="rdeck-face rdeck-front">
-                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>K<small>♠</small></span><em class="rdeck-tag-pill">KING</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v2H3v-2zm0-2L5.5 7l4.5 4 2-6 2 6 4.5-4L21 16H3z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">K<small>♠</small></span></div>
-              </div>
-              <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">K♠ · KING</span>
+                <span class="rdeck-back-kicker">I · THE KING</span>
                 <div class="rdeck-back-crest" aria-hidden="true">♚</div>
-                <h3 data-i18n="cardKingBack">Ẩn Số II</h3>
-                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="mines" data-i18n="cardKingBtn">♚ Mở Bí Ẩn</button></div>
+                <h3 data-i18n="cardKingBack">Vua Bàn Cờ</h3>
+                <p class="rdeck-back-desc" data-i18n="cardKingDesc">Caro 5 Ô · Cờ Thả 4 Hàng · Giải thế cờ</p>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="king" data-i18n="cardKingBtn">♚ Vào Ván Cờ</button></div>
               </div>
             </div></div>
           </div>
 
-          <div class="rdeck-card crimson" tabindex="0" role="button" aria-label="Lá Đầm Cơ bí ẩn">
+          <!-- 2. THE ACE · Đánh bài -->
+          <div class="rdeck-card crimson arch-ace" tabindex="0" role="button" aria-label="Lá bài THE ACE — Đánh bài Hoàng gia">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
                 <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>Q<small>♥</small></span><em class="rdeck-tag-pill">QUEEN</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.4C10.1 19.7 3.4 14.2 3.4 8.5 3.4 5.3 5.9 2.9 9 2.9c1.8 0 3.2.9 3 2.2.2-1.3 1.2-2.2 3-2.2 3.1 0 5.6 2.4 5.6 5.6 0 5.7-6.7 11.2-8.6 12.9z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">Q<small>♥</small></span></div>
+                <div class="rdeck-idx"><span>A<small>♠</small></span><em class="rdeck-tag-pill">THE ACE</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><rect x="15" y="9" width="34" height="46" rx="5" fill="rgba(255,248,231,.12)" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M32 17c-5.4 7.5-13.5 13.5-13.5 20.2 0 4.3 3.3 7.2 7.2 7.2 2.3 0 4.1-1 5.2-2.7-.3 3-1.4 5.5-3.7 7.8h9.6c-2.3-2.3-3.4-4.8-3.7-7.8 1.1 1.7 2.9 2.7 5.2 2.7 3.9 0 7.2-2.9 7.2-7.2C45.5 30.5 37.4 24.5 32 17z"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE ACE</strong>
+                  <small data-i18n="cardAceSub">Đánh bài</small>
+                </div>
               </div>
               <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">Q♥ · QUEEN</span>
-                <div class="rdeck-back-crest" aria-hidden="true">♥</div>
-                <h3 data-i18n="cardQueenBack">Ẩn Số III</h3>
-                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="memory" data-i18n="cardQueenBtn">♥ Mở Bí Ẩn</button></div>
+                <span class="rdeck-back-kicker">II · THE ACE</span>
+                <div class="rdeck-back-crest" aria-hidden="true"><span data-ace-crest-sym>♠</span><img class="rdeck-avatar-img" data-profile-photo-card hidden alt=""></div>
+                <h3 data-i18n="cardAceBack">Át Chủ Bài</h3>
+                <p class="rdeck-back-desc" data-i18n="cardAceDesc">Xì Dách 21 Ngũ Linh &amp; Cao-Thấp 52 lá</p>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="ace" data-i18n="cardAceBtn">♠ Mở Bàn Bài</button></div>
               </div>
             </div></div>
           </div>
 
-          <div class="rdeck-card crimson" tabindex="0" role="button" aria-label="Lá Bồi Rô bí ẩn">
+          <!-- 3. THE MIND · Câu hỏi mẹo -->
+          <div class="rdeck-card violet arch-mind" tabindex="0" role="button" aria-label="Lá bài THE MIND — Câu hỏi mẹo & Đọc suy nghĩ">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
                 <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>J<small>♦</small></span><em class="rdeck-tag-pill">JACK</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c2.2 4.3 5.3 7.7 8.6 10-3.3 2.3-6.4 5.7-8.6 10-2.2-4.3-5.3-7.7-8.6-10C6.7 9.7 9.8 6.3 12 2z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">J<small>♦</small></span></div>
+                <div class="rdeck-idx"><span>Ψ<small>✦</small></span><em class="rdeck-tag-pill">THE MIND</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><path fill="currentColor" opacity=".22" d="M32 10c-11.5 0-20 7.8-20 18.2 0 6.4 3.5 11.7 8.8 14.8L23 52h18l2.2-9c5.3-3.1 8.8-8.4 8.8-14.8C52 17.8 43.5 10 32 10z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M29 48v-7c-7.5-1.2-13-7-13-14.2 0-3.5 1.5-6.6 4-8.8.8-4.4 4.7-7.8 9.4-7.8 1.2 0 2.3.2 3.3.7 1-.5 2.1-.7 3.3-.7 4.7 0 8.6 3.4 9.4 7.8 2.5 2.2 4 5.3 4 8.8 0 7.2-5.5 13-13 14.2v7"/><path fill="currentColor" d="M32 23c-4.8 0-8.8 3.2-10.4 6.5 1.6 3.3 5.6 6.5 10.4 6.5s8.8-3.2 10.4-6.5C40.8 26.2 36.8 23 32 23zm0 9.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE MIND</strong>
+                  <small data-i18n="cardMindSub">Câu hỏi mẹo</small>
+                </div>
               </div>
               <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">J♦ · JACK</span>
-                <div class="rdeck-back-crest" aria-hidden="true">♦</div>
-                <h3 data-i18n="cardJackBack">Ẩn Số IV</h3>
-                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="hilo" data-i18n="cardJackBtn">♦ Mở Bí Ẩn</button></div>
+                <span class="rdeck-back-kicker">III · THE MIND</span>
+                <div class="rdeck-back-crest" aria-hidden="true">Ψ</div>
+                <h3 data-i18n="cardMindBack">Bẫy Tư Duy</h3>
+                <p class="rdeck-back-desc" data-i18n="cardMindDesc">Đố mẹo xoắn não &amp; Ảo thuật đọc tâm trí</p>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="mind" data-i18n="cardMindBtn">✦ Thử Trí Tuệ</button></div>
               </div>
             </div></div>
           </div>
 
-          <div class="rdeck-card emerald" tabindex="0" role="button" aria-label="Lá Mười Chuồn bí ẩn">
+          <!-- 4. THE DETECTIVE · Phá án bí ẩn -->
+          <div class="rdeck-card scarlet arch-detective" tabindex="0" role="button" aria-label="Lá bài THE DETECTIVE — Phá án bí ẩn 60 giây">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
                 <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>10<small>♣</small></span><em class="rdeck-tag-pill">TEN</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a4.1 4.1 0 0 0-4.1 4.1c0 1.4.6 2.5 1.6 3.3a4.1 4.1 0 1 0-2.1 7.5c1.3 0 2.5-.6 3.2-1.7-.2 1.9-.9 3.6-2.4 5.3h7.6c-1.5-1.7-2.2-3.4-2.4-5.3.7 1.1 1.9 1.7 3.2 1.7a4.1 4.1 0 1 0-2.1-7.5c1-.8 1.6-1.9 1.6-3.3A4.1 4.1 0 0 0 12 2.5z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">10<small>♣</small></span></div>
+                <div class="rdeck-idx"><span>44<small>🔍</small></span><em class="rdeck-tag-pill">DETECTIVE</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="14.5" fill="rgba(255,235,190,.12)" stroke="currentColor" stroke-width="3.2"/><circle cx="27" cy="27" r="10" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2.5 2"/><path fill="currentColor" d="M37.5 35.2l14.8 14.8a3.2 3.2 0 0 1-4.5 4.5L33 39.7l4.5-4.5z"/><path fill="currentColor" opacity=".8" d="M23 22a6 6 0 0 1 8 0l-1.5 1.8a3.8 3.8 0 0 0-5 0L23 22z"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE DETECTIVE</strong>
+                  <small data-i18n="cardDetSub">Phá án bí ẩn</small>
+                </div>
               </div>
               <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">10♣ · TEN</span>
-                <div class="rdeck-back-crest" aria-hidden="true">♣</div>
-                <h3 data-i18n="cardTenBack">Ẩn Số V</h3>
-                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="drop4" data-i18n="cardTenBtn">♣ Mở Bí Ẩn</button></div>
+                <span class="rdeck-back-kicker">IV · DETECTIVE</span>
+                <div class="rdeck-back-crest" aria-hidden="true">🔍</div>
+                <h3 data-i18n="cardDetBack">Thám Tử 60s</h3>
+                <p class="rdeck-back-desc" data-i18n="cardDetDesc">Soi vật chứng · Vạch trần lời khai giả</p>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="detective" data-i18n="cardDetBtn">🔍 Mở Hồ Sơ Án</button></div>
               </div>
             </div></div>
           </div>
 
-          <div class="rdeck-card joker" tabindex="0" role="button" aria-label="Lá Joker bí ẩn">
+          <!-- 5. THE RIDDLE · Giải mã hình ảnh -->
+          <div class="rdeck-card sapphire arch-riddle" tabindex="0" role="button" aria-label="Lá bài THE RIDDLE — Giải mã hình ảnh & mật mã">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
                 <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
-                <div class="rdeck-idx"><span>★<small>✦</small></span><em class="rdeck-tag-pill">JOKER</em></div>
-                <div class="rdeck-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 18.5h18V21H3v-2.5zm-.4-1.7L5.2 7.4l4.8 4L12 3.2l2 8.2 4.8-4 2.6 9.4H2.6zM5 4.8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm14 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 .8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg></div>
-                <div class="rdeck-bottom-row"><strong class="rdeck-mystery-seal" aria-hidden="true">✦ ? ✦</strong><span class="rdeck-idx-mirror" aria-hidden="true">★<small>✦</small></span></div>
+                <div class="rdeck-idx"><span>❂<small>◈</small></span><em class="rdeck-tag-pill">THE RIDDLE</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2"/><path fill="currentColor" d="M32 6l3.2 9.5L44.5 19l-9.3 3.5L32 32l-3.2-9.5L19.5 19l9.3-3.5L32 6zm0 26l3.2 9.5 9.3 3.5-9.3 3.5L32 58l-3.2-9.5L19.5 45l9.3-3.5L32 32z" opacity=".88"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE RIDDLE</strong>
+                  <small data-i18n="cardRiddleSub">Giải mã hình ảnh</small>
+                </div>
               </div>
               <div class="rdeck-face rdeck-back">
-                <span class="rdeck-back-kicker">★ · JOKER</span>
-                <div class="rdeck-back-crest" aria-hidden="true">★</div>
-                <h3 data-i18n="cardJokerBack">Ẩn Số VI</h3>
+                <span class="rdeck-back-kicker">V · THE RIDDLE</span>
+                <div class="rdeck-back-crest" aria-hidden="true">❂</div>
+                <h3 data-i18n="cardRiddleBack">Mật Mã Thị Giác</h3>
+                <p class="rdeck-back-desc" data-i18n="cardRiddleDesc">Đuổi hình bắt chữ · Ma trận IQ · Khóa cổ</p>
+                <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="riddle" data-i18n="cardRiddleBtn">❂ Giải Mật Mã</button></div>
+              </div>
+            </div></div>
+          </div>
+
+          <!-- 6. THE LEGEND · Đấu trường kiến thức -->
+          <div class="rdeck-card joker arch-legend" tabindex="0" role="button" aria-label="Lá bài THE LEGEND — Đấu trường kiến thức">
+            <div class="rdeck-float"><div class="rdeck-inner">
+              <div class="rdeck-face rdeck-front">
+                <i class="rdeck-filigree" aria-hidden="true"></i><i class="rdeck-sheen" aria-hidden="true"></i>
+                <div class="rdeck-idx"><span>👑<small>★</small></span><em class="rdeck-tag-pill">THE LEGEND</em></div>
+                <div class="rdeck-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><circle cx="32" cy="28" r="19" fill="rgba(255,216,107,.16)" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M18 46h28l-2.5 6H20.5L18 46zm-2-3l3-17 8 6.5L32 18l5 14.5 8-6.5 3 17H16zm16-33l2.2 4.5 5 .7-3.6 3.5.9 5L32 21.4l-4.5 2.3.9-5-3.6-3.5 5-.7L32 10z"/></svg>
+                </div>
+                <div class="rdeck-arch-meta">
+                  <strong>THE LEGEND</strong>
+                  <small data-i18n="cardLegendSub">Đấu trường kiến thức</small>
+                </div>
+              </div>
+              <div class="rdeck-face rdeck-back">
+                <span class="rdeck-back-kicker">VI · THE LEGEND</span>
+                <div class="rdeck-back-crest" aria-hidden="true">👑</div>
+                <h3 data-i18n="cardLegendBack">Đỉnh Tri Thức</h3>
+                <p class="rdeck-back-desc" data-i18n="cardLegendDesc">5 lĩnh vực · 3 trợ giúp · Thách đấu bạn bè</p>
                 <div class="rdeck-back-btns">
-                  <button type="button" class="rdeck-cta" data-open-joker-game="1" data-i18n="cardJokerBtn">★ Mở Bí Ẩn</button>
+                  <button type="button" class="rdeck-cta" data-open-deck-game="legend" data-i18n="cardLegendBtn">👑 Chinh Phục</button>
                 </div>
               </div>
             </div></div>

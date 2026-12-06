@@ -5,6 +5,14 @@
 // 4) J♦ Cao Hay Thấp (Emerald Casino Felt + Authentic Multi-Pip 52 French Playing Cards + 3D Clay Chips)
 // Pure GPU-composited HTML/CSS/SVG + Procedural Web Audio Foley Acoustics (zero extra <canvas>, zero network calls).
 
+import {
+  mountMindGame,
+  mountDetectiveGame,
+  mountRiddleGame,
+  mountLegendGame,
+  copyChallengeLink
+} from './royal-mind-games.js?v=3d43';
+
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.5C10 19.7 3.2 14.2 3.2 8.4 3.2 5.2 5.8 2.8 8.9 2.8c1.9 0 3.4 1 3.1 2.4-.3-1.4 1.2-2.4 3.1-2.4 3.1 0 5.7 2.4 5.7 5.6 0 5.8-6.8 11.3-8.8 13.1z"/></svg>',
@@ -78,12 +86,12 @@ export function renderRealPlayingCard(c, opts = {}) {
 }
 
 const GAME_TABS = [
-  ['caro', 'A♠'],
-  ['mines', 'K♠'],
-  ['memory', 'Q♥'],
-  ['hilo', 'J♦'],
-  ['drop4', '10♣'],
-  ['joker21', '★']
+  ['king', '♚ KING'],
+  ['ace', '♠ ACE'],
+  ['mind', 'Ψ MIND'],
+  ['detective', '🔍 ÁN'],
+  ['riddle', '❂ MÃ'],
+  ['legend', '👑 ĐẤU']
 ];
 
 // ============================================================================
@@ -239,11 +247,11 @@ export function closeRoyalArcade() {
   document.getElementById('royal-arcade-modal')?.classList.remove('open');
 }
 
-export function openRoyalGameModal(gameId, switchJokerCb) {
+export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
   if (typeof switchJokerCb === 'function') onSwitchToJoker21 = switchJokerCb;
-  if (gameId === 'joker21') {
+  if (gameId === 'ace' || gameId === 'joker21') {
     closeRoyalArcade();
-    onSwitchToJoker21?.();
+    onSwitchToJoker21?.(duelTarget);
     return;
   }
   document.getElementById('joker-duel-modal')?.classList.remove('open');
@@ -269,11 +277,37 @@ export function openRoyalGameModal(gameId, switchJokerCb) {
   if (activeCleanup) { activeCleanup(); activeCleanup = null; }
   modal.classList.add('open');
 
-  if (gameId === 'caro') activeCleanup = mountCaro(modal);
+  const renderGenericShell = (innerHtml, titleText, activeTabId, wide = false) => {
+    modal.setAttribute('aria-label', titleText);
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box ${wide ? 'wide' : ''} glass">
+        ${renderArcadeTabs(activeTabId)}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">TÚ SPACE ROYAL DECK</span>
+            <h3>${titleText}</h3>
+          </div>
+          <div class="rgame-head-right">
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        ${innerHtml}
+      </div>
+    `;
+    bindModalShell(modal, activeTabId);
+  };
+
+  if (gameId === 'king' || gameId === 'caro') activeCleanup = mountCaro(modal, duelTarget);
+  else if (gameId === 'drop4') activeCleanup = mountDrop4(modal);
+  else if (gameId === 'hilo') activeCleanup = mountHiLo(modal);
+  else if (gameId === 'mind') activeCleanup = mountMindGame(modal, renderGenericShell, playTone, duelTarget);
+  else if (gameId === 'detective') activeCleanup = mountDetectiveGame(modal, renderGenericShell, playTone, duelTarget);
+  else if (gameId === 'riddle') activeCleanup = mountRiddleGame(modal, renderGenericShell, playTone, duelTarget);
+  else if (gameId === 'legend') activeCleanup = mountLegendGame(modal, renderGenericShell, playTone, duelTarget);
   else if (gameId === 'mines') activeCleanup = mountMines(modal);
   else if (gameId === 'memory') activeCleanup = mountMemory(modal);
-  else if (gameId === 'drop4') activeCleanup = mountDrop4(modal);
-  else activeCleanup = mountHiLo(modal);
+  else activeCleanup = mountCaro(modal, duelTarget);
 }
 
 function bindModalShell(modal, currentId) {
@@ -298,20 +332,26 @@ function bindModalShell(modal, currentId) {
 // ============================================================================
 const HOSHI_POINTS = new Set(['3,3', '3,7', '5,5', '7,3', '7,7']);
 
-function mountCaro(modal) {
+function mountCaro(modal, duelTarget = 0) {
   const N = 11;
-  let board = Array(N * N).fill(0); // 0 empty, 1 player (Black Obsidian), 2 AI (Ivory Pearl)
+  let board = Array(N * N).fill(0); // 0 empty, 1 Black, 2 White
   let history = [];
   let winCells = new Set();
   let lastIdx = -1;
   let freshIdx = -1;
+  let hintIdx = -1;
   let finished = false;
   let aiThinking = false;
   let hardMode = true;
+  let twoPlayer = false;
+  let dailyMode = false;
+  let turn = 1; // for 2-player mode
   let playerWins = getBest('caro-wins', 0);
   let aiWins = 0;
   let aiTimer = 0;
-  let status = 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
+  let status = duelTarget > 0
+    ? `⚔️ Thách đấu Vua Bàn Cờ: Đánh bại AI Cao Thủ hoặc phá mốc ${duelTarget} điểm!`
+    : 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
 
   const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
@@ -385,6 +425,31 @@ function mountCaro(modal) {
     return bestIdx >= 0 ? bestIdx : board.findIndex(v => v === 0);
   }
 
+  function loadDailyEndgame() {
+    if (aiTimer) clearTimeout(aiTimer);
+    board = Array(N * N).fill(0);
+    history = [];
+    winCells = new Set();
+    lastIdx = -1;
+    freshIdx = -1;
+    hintIdx = -1;
+    finished = false;
+    aiThinking = false;
+    twoPlayer = false;
+    dailyMode = true;
+    // Curated tactical fork / double-threat positions on 11x11 Goban
+    const presets = [
+      { b: [[5,4],[5,5],[5,6],[4,5],[6,5]], w: [[5,3],[4,4],[6,4],[3,5],[7,5]], msg: '📅 Thế Cờ Hôm Nay: Quân Đen đi 1 nước tạo Song Tứ tất thắng!' },
+      { b: [[4,4],[5,5],[6,6],[5,4],[6,4]], w: [[3,3],[7,7],[4,5],[4,6],[7,4]], msg: '📅 Thế Cờ Hôm Nay: Tìm giao điểm chí mạng khóa thế cờ!' },
+      { b: [[5,3],[5,4],[5,6],[4,5],[6,5]], w: [[5,2],[5,7],[3,5],[7,5],[4,4]], msg: '📅 Thế Cờ Hôm Nay: Đi 1 nước hoàn tất Ngũ Liên hoặc Tứ Mở!' }
+    ];
+    const p = presets[new Date().getDate() % presets.length];
+    p.b.forEach(([r, c]) => { board[r * N + c] = 1; });
+    p.w.forEach(([r, c]) => { board[r * N + c] = 2; });
+    status = p.msg;
+    paint();
+  }
+
   function resetRound() {
     if (aiTimer) clearTimeout(aiTimer);
     board = Array(N * N).fill(0);
@@ -392,10 +457,39 @@ function mountCaro(modal) {
     winCells = new Set();
     lastIdx = -1;
     freshIdx = -1;
+    hintIdx = -1;
     finished = false;
     aiThinking = false;
-    status = 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
+    dailyMode = false;
+    turn = 1;
+    status = twoPlayer
+      ? '👥 Chế độ 2 Người: Lượt Quân Đen đi trước!'
+      : 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
     paint();
+  }
+
+  function suggestPlayerMove() {
+    if (finished || aiThinking) return;
+    let bestCell = -1, bestVal = -1;
+    const center = Math.floor(N / 2);
+    if (!board.some(v => v !== 0)) bestCell = center * N + center;
+    else {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const idx = r * N + c;
+          if (board[idx] !== 0) continue;
+          const val = scorePoint(r, c, 1) * 1.15 + scorePoint(r, c, 2);
+          if (val > bestVal) { bestVal = val; bestCell = idx; }
+        }
+      }
+    }
+    hintIdx = bestCell;
+    if (hintIdx >= 0) {
+      const r = Math.floor(hintIdx / N) + 1, c = (hintIdx % N) + 1;
+      status = `💡 Gợi ý chiến thuật: Đánh vào giao điểm Hàng ${r} – Cột ${c} (đang sáng viền vàng)!`;
+      playTone('chip');
+      paint();
+    }
   }
 
   function undoMove() {
@@ -414,6 +508,29 @@ function mountCaro(modal) {
 
   function handleCellClick(idx) {
     if (finished || aiThinking || board[idx] !== 0) return;
+    hintIdx = -1;
+    if (twoPlayer) {
+      board[idx] = turn;
+      history.push(idx);
+      lastIdx = idx;
+      freshIdx = idx;
+      playTone('stone');
+      const wLine = findWinLine(turn);
+      if (wLine) {
+        finished = true;
+        winCells = new Set(wLine);
+        status = `🏆 Quân ${turn === 1 ? 'Đen' : 'Trắng'} nối đủ 5 quân giành chiến thắng!`;
+        playTone('win');
+      } else if (!board.includes(0)) {
+        finished = true;
+        status = '🤝 Hòa cờ — Mặt bàn gỗ đã kín quân!';
+      } else {
+        turn = turn === 1 ? 2 : 1;
+        status = `👥 Tới lượt Quân ${turn === 1 ? 'Đen ⚫' : 'Trắng ⚪'}!`;
+      }
+      paint();
+      return;
+    }
     board[idx] = 1;
     history.push(idx);
     lastIdx = idx;
@@ -470,19 +587,27 @@ function mountCaro(modal) {
   }
 
   function paint() {
-    modal.setAttribute('aria-label', 'Cờ Caro 5 Ô');
+    modal.setAttribute('aria-label', 'THE KING · Vua Bàn Cờ');
     modal.innerHTML = `
       <div class="jduel-box rgame-box glass">
-        ${renderArcadeTabs('caro')}
+        ${renderArcadeTabs('king')}
         <div class="jduel-head">
           <div>
-            <span class="jduel-badge">A♠ · BÀN CỜ GỖ CARO 5 Ô</span>
-            <h3>Đấu Cờ Đá Cẩm Thạch 11×11</h3>
+            <span class="jduel-badge">♚ THE KING · ĐẤU TRƯỜNG BÀN CỜ</span>
+            <h3>Cờ Caro Đá Cẩm Thạch 11×11</h3>
           </div>
           <div class="rgame-head-right">
-            <span class="jduel-streak"><i class="stone-mini black"></i> Bạn <b>${playerWins}</b> – <b>${aiWins}</b> AI <i class="stone-mini white"></i></span>
+            <span class="jduel-streak"><i class="stone-mini black"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="stone-mini white"></i></span>
             <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        <div class="rg-subbar">
+          <div class="rg-pills">
+            <button type="button" class="rg-pill ${!twoPlayer && !dailyMode ? 'active' : ''}" data-king-vs-ai="1">🤖 Đấu AI</button>
+            <button type="button" class="rg-pill ${twoPlayer ? 'active' : ''}" data-king-2p="1">👥 2 Người</button>
+            <button type="button" class="rg-pill ${dailyMode ? 'active' : ''}" data-king-daily="1">📅 Thế Cờ Ngày</button>
+            <button type="button" class="rg-pill" data-rgame-switch="drop4">🟡 Cờ Thả 4 Hàng</button>
           </div>
         </div>
 
@@ -501,25 +626,28 @@ function mountCaro(modal) {
                 ].filter(Boolean).join(' ');
                 const isHoshi = HOSHI_POINTS.has(`${r},${c}`);
                 const cls = v === 1 ? 'x' : v === 2 ? 'o' : '';
+                const hintStyle = i === hintIdx ? 'style="box-shadow:inset 0 0 0 2.5px #fbbf24;background:rgba(251,191,36,.28);border-radius:50%"' : '';
                 const stoneHtml = v === 1
                   ? `<span class="caro-stone black ${i === freshIdx ? 'just-placed' : ''}"></span>`
                   : v === 2
                     ? `<span class="caro-stone white ${i === freshIdx ? 'just-placed' : ''}"></span>`
                     : (isHoshi ? '<i class="caro-hoshi" aria-hidden="true"></i>' : '');
-                return `<button type="button" class="caro-cell ${edgeCls} ${cls} ${i === lastIdx ? 'is-last' : ''} ${winCells.has(i) ? 'is-win' : ''}" data-caro-idx="${i}" aria-label="Giao điểm ${r + 1}-${c + 1}">${stoneHtml}</button>`;
+                return `<button type="button" class="caro-cell ${edgeCls} ${cls} ${i === lastIdx ? 'is-last' : ''} ${winCells.has(i) ? 'is-win' : ''}" ${hintStyle} data-caro-idx="${i}" aria-label="Giao điểm ${r + 1}-${c + 1}">${stoneHtml}</button>`;
               }).join('')}
             </div>
           </div>
         </div>
 
         <div class="jduel-actions">
-          <button type="button" class="btn ${hardMode ? 'main' : ''}" data-caro-mode>${hardMode ? '🔥 AI: Cao Thủ' : '🙂 AI: Thư Giãn'}</button>
+          ${!twoPlayer ? `<button type="button" class="btn ${hardMode ? 'main' : ''}" data-caro-mode>${hardMode ? '🔥 AI: Cao Thủ' : '🙂 AI: Thư Giãn'}</button>` : ''}
+          <button type="button" class="btn" data-caro-hint ${finished || aiThinking ? 'disabled' : ''}>💡 Gợi Ý</button>
           <button type="button" class="btn" data-caro-undo ${history.length === 0 || aiThinking || finished ? 'disabled' : ''}>↩ Đi Lại</button>
           <button type="button" class="btn ${finished ? 'main' : ''}" data-caro-reset>↻ Ván Mới</button>
+          <button type="button" class="btn" data-caro-duel>🔗 Thách Đấu</button>
         </div>
       </div>
     `;
-    bindModalShell(modal, 'caro');
+    bindModalShell(modal, 'king');
     modal.querySelectorAll('[data-caro-idx]').forEach(el => {
       el.addEventListener('click', () => handleCellClick(Number(el.dataset.caroIdx)));
     });
@@ -528,8 +656,18 @@ function mountCaro(modal) {
       playTone('tile');
       resetRound();
     });
+    modal.querySelector('[data-king-vs-ai]')?.addEventListener('click', () => { twoPlayer = false; playTone('tap'); resetRound(); });
+    modal.querySelector('[data-king-2p]')?.addEventListener('click', () => { twoPlayer = true; playTone('tap'); resetRound(); });
+    modal.querySelector('[data-king-daily]')?.addEventListener('click', () => { playTone('card'); loadDailyEndgame(); });
+    modal.querySelector('[data-caro-hint]')?.addEventListener('click', suggestPlayerMove);
     modal.querySelector('[data-caro-undo]')?.addEventListener('click', undoMove);
     modal.querySelector('[data-caro-reset]')?.addEventListener('click', () => { playTone('tile'); resetRound(); });
+    modal.querySelector('[data-caro-duel]')?.addEventListener('click', async () => {
+      await copyChallengeLink('king', Math.max(50, playerWins * 25), 'THE KING · Vua Bàn Cờ');
+      status = '🔗 Đã sao chép Link Thách Đấu Cờ gửi bạn bè qua Zalo / Messenger!';
+      playTone('chip');
+      paint();
+    });
   }
 
   paint();
@@ -1101,16 +1239,22 @@ function mountHiLo(modal) {
 
     modal.innerHTML = `
       <div class="jduel-box rgame-box glass">
-        ${renderArcadeTabs('hilo')}
+        ${renderArcadeTabs('ace')}
         <div class="jduel-head">
           <div>
-            <span class="jduel-badge">J♦ · BÀN NỈ CASINO CAO HAY THẤP</span>
-            <h3>Rút Bài Tây 52 Lá &amp; Cược Phỉnh</h3>
+            <span class="jduel-badge">♠ THE ACE · SÒNG BÀI HOÀNG GIA</span>
+            <h3>Cao Hay Thấp · Chuỗi 52 Lá</h3>
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak">🪙 <b>${chips}</b> · 🔥 x<b>${streak}</b> · 🏆 <b>${best}</b></span>
             <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        <div class="rg-subbar">
+          <div class="rg-pills">
+            <button type="button" class="rg-pill" data-rgame-switch="ace">🃏 Xì Dách 21 &amp; Ngũ Linh</button>
+            <button type="button" class="rg-pill active">♦ Cao Hay Thấp 52 Lá</button>
           </div>
         </div>
 
@@ -1456,16 +1600,22 @@ function mountDrop4(modal) {
 
     modal.innerHTML = `
       <div class="jduel-box rgame-box glass">
-        ${renderArcadeTabs('drop4')}
+        ${renderArcadeTabs('king')}
         <div class="jduel-head">
           <div>
-            <span class="jduel-badge">10♣ · KHUNG GỖ TRỌNG LỰC 7×6</span>
+            <span class="jduel-badge">♚ THE KING · KHUNG TRỌNG LỰC 7×6</span>
             <h3>Cờ Thả 4 Hàng</h3>
           </div>
           <div class="rgame-head-right">
-            <span class="jduel-streak"><i class="d4-mini gold"></i> Bạn <b>${playerWins}</b> – <b>${aiWins}</b> AI <i class="d4-mini ruby"></i></span>
+            <span class="jduel-streak"><i class="d4-mini gold"></i> <b>${playerWins}</b> – <b>${aiWins}</b> <i class="d4-mini ruby"></i></span>
             <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        <div class="rg-subbar">
+          <div class="rg-pills">
+            <button type="button" class="rg-pill" data-rgame-switch="king">⚫ Cờ Caro 5 Ô</button>
+            <button type="button" class="rg-pill active">🟡 Cờ Thả 4 Hàng</button>
           </div>
         </div>
         <div class="jduel-status ${winCells.size && board[[...winCells][0]] === 1 ? 'is-highlight' : ''}">${status}</div>
