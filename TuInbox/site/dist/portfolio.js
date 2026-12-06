@@ -1,8 +1,8 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d36';
-import {startFx} from './portfolio-fx.js?v=3d36';
-import {initRoyalDeck} from './royal-deck.js?v=3d36';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d36';
+import {startMotion} from './portfolio-motion.js?v=3d38';
+import {startFx} from './portfolio-fx.js?v=3d38';
+import {initRoyalDeck} from './royal-deck.js?v=3d38';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d38';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -24,7 +24,8 @@ const I18N={
   cardKingBack:'Ẩn Số II',cardKingBtn:'♚ Mở Bí Ẩn',
   cardQueenBack:'Ẩn Số III',cardQueenBtn:'♥ Mở Bí Ẩn',
   cardJackBack:'Ẩn Số IV',cardJackBtn:'♦ Mở Bí Ẩn',
-  cardJokerBack:'Ẩn Số V',cardJokerBtn:'★ Mở Bí Ẩn',
+  cardTenBack:'Ẩn Số V',cardTenBtn:'♣ Mở Bí Ẩn',
+  cardJokerBack:'Ẩn Số VI',cardJokerBtn:'★ Mở Bí Ẩn',
   aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
@@ -54,7 +55,8 @@ const I18N={
   cardKingBack:'Mystery II',cardKingBtn:'♚ Reveal',
   cardQueenBack:'Mystery III',cardQueenBtn:'♥ Reveal',
   cardJackBack:'Mystery IV',cardJackBtn:'♦ Reveal',
-  cardJokerBack:'Mystery V',cardJokerBtn:'★ Reveal',
+  cardTenBack:'Mystery V',cardTenBtn:'♣ Reveal',
+  cardJokerBack:'Mystery VI',cardJokerBtn:'★ Reveal',
   aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',

@@ -82,6 +82,7 @@ const GAME_TABS = [
   ['mines', 'K♠'],
   ['memory', 'Q♥'],
   ['hilo', 'J♦'],
+  ['drop4', '10♣'],
   ['joker21', '★']
 ];
 
@@ -197,6 +198,12 @@ function playTone(kind) {
     } else if (kind === 'combo') {
       triggerBodyTone(ctx, now, 0.16, 'triangle', 587.3, 587.3, 0.065);
       triggerBodyTone(ctx, now + 0.065, 0.22, 'triangle', 880, 880, 0.07);
+    } else if (kind === 'drop') {
+      // Heavy milled brass disc sliding down wooden slot + bottom rail clack & micro-bounce
+      triggerNoiseBurst(ctx, now, 0.05, 'bandpass', 1400, 1.8, 0.055);
+      triggerNoiseBurst(ctx, now + 0.13, 0.024, 'bandpass', 2250, 3.4, 0.15);
+      triggerBodyTone(ctx, now + 0.13, 0.06, 'triangle', 340, 145, 0.12);
+      triggerBodyTone(ctx, now + 0.195, 0.035, 'sine', 1680, 1520, 0.045);
     } else if (kind === 'win') {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
         triggerBodyTone(ctx, now + idx * 0.075, 0.34, 'triangle', f, f, 0.07);
@@ -265,6 +272,7 @@ export function openRoyalGameModal(gameId, switchJokerCb) {
   if (gameId === 'caro') activeCleanup = mountCaro(modal);
   else if (gameId === 'mines') activeCleanup = mountMines(modal);
   else if (gameId === 'memory') activeCleanup = mountMemory(modal);
+  else if (gameId === 'drop4') activeCleanup = mountDrop4(modal);
   else activeCleanup = mountHiLo(modal);
 }
 
@@ -1160,4 +1168,336 @@ function mountHiLo(modal) {
 
   startSession();
   return null;
+}
+
+// ============================================================================
+// 5. 10♣ CỜ THẢ 4 HÀNG — CARVED MAHOGANY & BRASS GRAVITY RACK (7x6 CONNECT-4)
+// ============================================================================
+function mountDrop4(modal) {
+  const COLS = 7;
+  const ROWS = 6;
+  let board = Array(COLS * ROWS).fill(0); // 0 empty, 1 Player (Gold Brass), 2 AI (Ruby Jade)
+  let history = [];
+  let winCells = new Set();
+  let lastIdx = -1;
+  let freshDrop = null; // { idx, rows }
+  let finished = false;
+  let aiThinking = false;
+  let hardMode = true;
+  let aiTimer = 0;
+  let playerWins = getBest('drop4-wins', 0);
+  let aiWins = 0;
+  let status = 'Chạm vào cột bất kỳ để thả Đồng Vàng rơi xuống — Nối 4 đồng thẳng hàng để thắng!';
+
+  const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+  function lowestOpenRow(b, col) {
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (b[r * COLS + col] === 0) return r;
+    }
+    return -1;
+  }
+
+  function findWin4(b, who) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (b[r * COLS + c] !== who) continue;
+        for (const [dr, dc] of DIRS) {
+          const cells = [r * COLS + c];
+          for (let k = 1; k < 4; k++) {
+            const nr = r + dr * k, nc = c + dc * k;
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || b[nr * COLS + nc] !== who) break;
+            cells.push(nr * COLS + nc);
+          }
+          if (cells.length === 4) return new Set(cells);
+        }
+      }
+    }
+    return null;
+  }
+
+  function scoreWindow(w, me, opp) {
+    let m = 0, o = 0, e = 0;
+    for (let i = 0; i < 4; i++) {
+      if (w[i] === me) m++;
+      else if (w[i] === opp) o++;
+      else e++;
+    }
+    if (m === 4) return 10000;
+    if (o === 4) return -10000;
+    if (m === 3 && e === 1) return 28;
+    if (m === 2 && e === 2) return 7;
+    if (o === 3 && e === 1) return -34;
+    if (o === 2 && e === 2) return -6;
+    return 0;
+  }
+
+  function evaluateBoard(b) {
+    let score = 0;
+    for (let r = 0; r < ROWS; r++) {
+      const mid = b[r * COLS + 3];
+      if (mid === 2) score += 6;
+      else if (mid === 1) score -= 5;
+    }
+    const win = [0, 0, 0, 0];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c <= COLS - 4; c++) {
+        for (let k = 0; k < 4; k++) win[k] = b[r * COLS + c + k];
+        score += scoreWindow(win, 2, 1);
+      }
+    }
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r <= ROWS - 4; r++) {
+        for (let k = 0; k < 4; k++) win[k] = b[(r + k) * COLS + c];
+        score += scoreWindow(win, 2, 1);
+      }
+    }
+    for (let r = 0; r <= ROWS - 4; r++) {
+      for (let c = 0; c <= COLS - 4; c++) {
+        for (let k = 0; k < 4; k++) win[k] = b[(r + k) * COLS + c + k];
+        score += scoreWindow(win, 2, 1);
+      }
+      for (let c = 3; c < COLS; c++) {
+        for (let k = 0; k < 4; k++) win[k] = b[(r + k) * COLS + c - k];
+        score += scoreWindow(win, 2, 1);
+      }
+    }
+    return score;
+  }
+
+  const COL_ORDER = [3, 2, 4, 1, 5, 0, 6];
+
+  function minimax(b, depth, alpha, beta, maximizing) {
+    if (findWin4(b, 2)) return 90000 + depth * 100;
+    if (findWin4(b, 1)) return -90000 - depth * 100;
+    const valid = COL_ORDER.filter(c => b[c] === 0);
+    if (!valid.length) return 0;
+    if (depth === 0) return evaluateBoard(b);
+
+    if (maximizing) {
+      let best = -Infinity;
+      for (const c of valid) {
+        const r = lowestOpenRow(b, c);
+        b[r * COLS + c] = 2;
+        const val = minimax(b, depth - 1, alpha, beta, false);
+        b[r * COLS + c] = 0;
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (const c of valid) {
+        const r = lowestOpenRow(b, c);
+        b[r * COLS + c] = 1;
+        const val = minimax(b, depth - 1, alpha, beta, true);
+        b[r * COLS + c] = 0;
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+  }
+
+  function pickAiCol() {
+    const valid = COL_ORDER.filter(c => board[c] === 0);
+    if (!valid.length) return -1;
+
+    // 1. Immediate win
+    for (const c of valid) {
+      const r = lowestOpenRow(board, c);
+      board[r * COLS + c] = 2;
+      const w = findWin4(board, 2);
+      board[r * COLS + c] = 0;
+      if (w) return c;
+    }
+    // 2. Immediate block
+    for (const c of valid) {
+      const r = lowestOpenRow(board, c);
+      board[r * COLS + c] = 1;
+      const w = findWin4(board, 1);
+      board[r * COLS + c] = 0;
+      if (w) return c;
+    }
+
+    const depth = hardMode ? 4 : 2;
+    const copy = board.slice();
+    let bestScore = -Infinity;
+    let bestCols = [valid[0]];
+    for (const c of valid) {
+      const r = lowestOpenRow(copy, c);
+      copy[r * COLS + c] = 2;
+      const sc = minimax(copy, depth - 1, -Infinity, Infinity, false);
+      copy[r * COLS + c] = 0;
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestCols = [c];
+      } else if (Math.abs(sc - bestScore) <= (hardMode ? 1 : 8)) {
+        bestCols.push(c);
+      }
+    }
+    return bestCols[Math.floor(Math.random() * bestCols.length)];
+  }
+
+  function dropInCol(col) {
+    if (finished || aiThinking) return;
+    const r = lowestOpenRow(board, col);
+    if (r < 0) return;
+    const idx = r * COLS + col;
+    board[idx] = 1;
+    history.push(idx);
+    lastIdx = idx;
+    freshDrop = { idx, rows: r + 1 };
+    playTone('drop');
+
+    const w = findWin4(board, 1);
+    if (w) {
+      winCells = w;
+      finished = true;
+      playerWins++;
+      setBest('drop4-wins', playerWins);
+      status = '🏆 Tuyệt đỉnh! Bạn đã nối liền 4 Đồng Vàng chiến thắng Tú AI!';
+      setTimeout(() => playTone('win'), 110);
+      paint();
+      return;
+    }
+    if (history.length >= COLS * ROWS) {
+      finished = true;
+      status = '🤝 Đầy khay 42 đồng — Ván đấu cân tài ngang sức!';
+      paint();
+      return;
+    }
+
+    aiThinking = true;
+    status = 'Tú AI đang ngắm rãnh thả đồng Hồng Ngọc...';
+    paint();
+
+    aiTimer = setTimeout(() => {
+      aiTimer = 0;
+      const ac = pickAiCol();
+      aiThinking = false;
+      if (ac >= 0) {
+        const ar = lowestOpenRow(board, ac);
+        const aidx = ar * COLS + ac;
+        board[aidx] = 2;
+        history.push(aidx);
+        lastIdx = aidx;
+        freshDrop = { idx: aidx, rows: ar + 1 };
+        playTone('drop');
+        const aw = findWin4(board, 2);
+        if (aw) {
+          winCells = aw;
+          finished = true;
+          aiWins++;
+          status = '⚡ Tú AI đã khép đủ 4 đồng Hồng Ngọc! Bấm Ván mới để phục thù!';
+          setTimeout(() => playTone('lose'), 110);
+        } else if (history.length >= COLS * ROWS) {
+          finished = true;
+          status = '🤝 Đầy khay 42 đồng — Hòa kịch tính!';
+        } else {
+          status = `Tú AI vừa thả cột ${ac + 1} — Tới lượt bạn chọn cột!`;
+        }
+      }
+      paint();
+    }, 260);
+  }
+
+  function undoPair() {
+    if (aiThinking || history.length < 2) return;
+    const a = history.pop();
+    const p = history.pop();
+    if (a != null) board[a] = 0;
+    if (p != null) board[p] = 0;
+    winCells = new Set();
+    finished = false;
+    freshDrop = null;
+    lastIdx = history.length ? history[history.length - 1] : -1;
+    status = 'Đã rút lại nước đi vừa rồi — Hãy chọn rãnh thả mới!';
+    playTone('tap');
+    paint();
+  }
+
+  function resetGame() {
+    if (aiTimer) { clearTimeout(aiTimer); aiTimer = 0; }
+    board.fill(0);
+    history = [];
+    winCells = new Set();
+    lastIdx = -1;
+    freshDrop = null;
+    finished = false;
+    aiThinking = false;
+    status = 'Chạm vào cột bất kỳ để thả Đồng Vàng rơi xuống — Nối 4 đồng thẳng hàng để thắng!';
+    playTone('card');
+    paint();
+  }
+
+  function paint() {
+    modal.setAttribute('aria-label', 'Cờ Thả 4 Hàng');
+    const colChutes = Array.from({ length: COLS }, (_, c) => {
+      const full = board[c] !== 0 || finished || aiThinking;
+      return `<button type="button" class="d4-chute" data-d4-col="${c}" ${full ? 'disabled' : ''} aria-label="Thả cột ${c + 1}"><span>▼</span></button>`;
+    }).join('');
+
+    const cellsHtml = board.map((v, idx) => {
+      const c = idx % COLS;
+      const isWin = winCells.has(idx);
+      const isLast = idx === lastIdx && !finished;
+      const isFresh = freshDrop && freshDrop.idx === idx;
+      const dropStyle = isFresh ? `style="--drop-rows:${freshDrop.rows}"` : '';
+      const coin = v === 1
+        ? `<i class="d4-coin gold ${isFresh ? 'is-dropping' : ''}" ${dropStyle}><b>♣</b></i>`
+        : v === 2
+          ? `<i class="d4-coin ruby ${isFresh ? 'is-dropping' : ''}" ${dropStyle}><b>♦</b></i>`
+          : '';
+      return `<button type="button" class="d4-slot ${v ? 'filled' : ''} ${isWin ? 'is-win' : ''} ${isLast ? 'is-last' : ''}" data-d4-col="${c}" aria-label="Cột ${c + 1}">${coin}</button>`;
+    }).join('');
+
+    modal.innerHTML = `
+      <div class="jduel-box rgame-box glass">
+        ${renderArcadeTabs('drop4')}
+        <div class="jduel-head">
+          <div>
+            <span class="jduel-badge">10♣ · KHUNG GỖ TRỌNG LỰC 7×6</span>
+            <h3>Cờ Thả 4 Hàng</h3>
+          </div>
+          <div class="rgame-head-right">
+            <span class="jduel-streak"><i class="d4-mini gold"></i> Bạn <b>${playerWins}</b> – <b>${aiWins}</b> AI <i class="d4-mini ruby"></i></span>
+            <button type="button" class="jduel-close" data-rgame-mute aria-label="Âm thanh">${sfxMuted ? '🔇' : '🔊'}</button>
+            <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
+          </div>
+        </div>
+        <div class="jduel-status ${winCells.size && board[[...winCells][0]] === 1 ? 'is-highlight' : ''}">${status}</div>
+        <div class="d4-board-wrap">
+          <div class="d4-mahogany-rack">
+            <div class="d4-chute-row" aria-hidden="false">${colChutes}</div>
+            <div class="d4-grid" role="grid" aria-label="Khung 7 cột 6 hàng">${cellsHtml}</div>
+            <div class="d4-brass-base" aria-hidden="true"><span>ROYAL GRAVITY FOUR ✦ 7×6</span></div>
+          </div>
+        </div>
+        <div class="jduel-actions">
+          <button type="button" class="btn main" data-d4-reset>↻ Ván Mới</button>
+          <button type="button" class="btn" data-d4-undo ${history.length < 2 || aiThinking ? 'disabled' : ''}>↶ Đi Lại</button>
+          <button type="button" class="btn" data-d4-diff>AI: ${hardMode ? '🔥 Cao Thủ' : '🌿 Chuẩn'}</button>
+        </div>
+      </div>
+    `;
+    freshDrop = null;
+    bindModalShell(modal, 'drop4');
+    modal.querySelectorAll('[data-d4-col]').forEach(el => {
+      el.addEventListener('click', () => dropInCol(Number(el.dataset.d4Col)));
+    });
+    modal.querySelector('[data-d4-reset]')?.addEventListener('click', resetGame);
+    modal.querySelector('[data-d4-undo]')?.addEventListener('click', undoPair);
+    modal.querySelector('[data-d4-diff]')?.addEventListener('click', () => {
+      hardMode = !hardMode;
+      playTone('tap');
+      status = `Đã chuyển sang chế độ AI ${hardMode ? 'Cao Thủ (đọc trước 4 nước)' : 'Chuẩn'}!`;
+      paint();
+    });
+  }
+
+  paint();
+  return () => { if (aiTimer) clearTimeout(aiTimer); };
 }

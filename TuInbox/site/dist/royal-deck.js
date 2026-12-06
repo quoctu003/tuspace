@@ -1,4 +1,4 @@
-// Interactive 3D Royal Deck ("The Royal Deck — 5 Realistic Tabletop Games"), 3D Destiny Dice & Monte Carlo Blackjack 21.
+// Interactive 3D Royal Deck ("The Royal Deck — 6 Realistic Tabletop Games"), 3D Destiny Dice & Monte Carlo Blackjack 21.
 // Pure GPU-composited 3D CSS + SVG + Procedural Foley Audio, zero network requests on load, zero extra canvas elements.
 import {
   openRoyalGameModal,
@@ -8,9 +8,9 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d36';
+} from './royal-games.js?v=3d38';
 
-const DESTINY_GAMES = ['caro', 'mines', 'memory', 'hilo', 'joker21'];
+const DESTINY_GAMES = ['caro', 'mines', 'memory', 'hilo', 'drop4', 'joker21'];
 
 // Isometric 3D showcase angles [degX, degY] that present each rolled face (1..6) 93% front-and-center while keeping 3D cube bevels visible
 const CUBE_FACE_ANGLES = {
@@ -158,7 +158,7 @@ export function initRoyalDeck() {
 
     cube.style.transform = `rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(${spinZ}deg)`;
 
-    const pickIdx = face <= 5 ? face - 1 : Math.floor(Math.random() * 5);
+    const pickIdx = Math.max(0, Math.min(DESTINY_GAMES.length - 1, face - 1));
     const chosenGame = DESTINY_GAMES[pickIdx];
     if (rollTimer) clearTimeout(rollTimer);
     rollTimer = setTimeout(() => {
