@@ -249,7 +249,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
             <button type="button" class="vtk-mini-chip ${useHelper ? 'primary' : ''}" data-mind-toggle-helper="1">${useHelper ? 'Đang bật nháp tính nhanh' : 'Bật thước tính nhẩm nhanh (tùy chọn)'}</button>
             ${useHelper ? `<div class="mind-slider-calc">
               <span>Thử kéo số: <b id="mind-hlp-n">${helperNum}</b> → ${helperNum} − (${d1} + ${d2}) = <strong id="mind-hlp-res">${diffVal}</strong></span>
-              <input id="mind-hlp-range" type="range" min="10" max="99" value="${helperNum}">
+              <input id="mind-hlp-range" aria-label="Số thử nhẩm" type="range" min="10" max="99" value="${helperNum}">
             </div>` : '<span class="vtk-subtle-note">Ví dụ: Nghĩ số 42 → lấy 42 − (4 + 2) = 36 → tìm ô số 36 bên dưới.</span>'}
           </div>
           <div class="mind-grid">${runeMap.map(([n, sym]) => `<div class="mind-cell ${useHelper && n === diffVal ? 'is-focus' : ''}" data-mind-n="${n}">${n}<b>${sym}</b></div>`).join('')}</div>
@@ -1329,7 +1329,7 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
           <button type="button" class="rg-pill ${mode === 'blitz' ? 'active' : ''}" data-lg-mode="blitz">Đua 60 giây</button>
           <button type="button" class="rg-pill ${mode === 'daily' ? 'active' : ''}" data-lg-mode="daily">Câu hỏi ngày</button>
         </div>
-        <select id="lg-topic-select" class="vtk-compact-select">
+        <select id="lg-topic-select" aria-label="Chủ đề câu hỏi" class="vtk-compact-select">
           ${LEGEND_TOPICS.map(([k, lbl]) => `<option value="${k}" ${topic === k ? 'selected' : ''}>${lbl}</option>`).join('')}
         </select>
       </div>

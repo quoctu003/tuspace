@@ -7,11 +7,22 @@
 // 6) Password & Focus Timer: WebCrypto Password / Memorable Passphrase, Visual Strength Bar & SVG Ring Pomodoro
 
 import { renderQrCanvas, renderQrImgHtml } from './qr-svg.js';
-import { playArcadeTone } from './royal-games.js?v=3d46';
+import { playArcadeTone } from './royal-games.js?v=3d47';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtNum = (n, maxFrac = 2) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxFrac }).format(Number(n) || 0);
 const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+let autoLabelSeq = 0;
+function linkOrphanLabels(root) {
+  root.querySelectorAll('label:not([for])').forEach(label => {
+    if (label.querySelector('input,select,textarea')) return;
+    const scope = label.parentElement;
+    const control = scope && [...scope.querySelectorAll('input,select,textarea')].find(el => !el.closest('label'));
+    if (!control) return;
+    if (!control.id) control.id = 'vtk-auto-field-' + (++autoLabelSeq);
+    label.htmlFor = control.id;
+  });
+}
 
 const STORAGE_KEY = 'tuspace-visitor-toolkit-v3';
 
@@ -729,7 +740,7 @@ export function initVisitorToolkit() {
               <div class="vtk-chip-row" style="margin-top:6px">
                 <span>Màu mã QR:</span>
                 ${QR_PALETTES.map(([hex, lbl]) => `<button type="button" class="vtk-color-pill ${st.qrFg.toLowerCase() === hex ? 'active' : ''}" data-vtk-qrfg="${hex}"><i style="background:${hex}"></i>${lbl}</button>`).join('')}
-                <input id="vtk-qr-fg" type="color" value="${esc(st.qrFg)}" title="Tùy chọn màu nét" class="vtk-color-dot">
+                <input id="vtk-qr-fg" aria-label="Chọn màu mã QR" type="color" value="${esc(st.qrFg)}" title="Tùy chọn màu nét" class="vtk-color-dot">
               </div>
             `}
             <div class="vtk-action-row" style="margin-top:12px">
@@ -764,7 +775,7 @@ export function initVisitorToolkit() {
                 ${st.aiInput ? `<button type="button" class="vtk-text-link" data-vtk-act="ai-clear">Xóa</button>` : ''}
               </div>
             </div>
-            <textarea id="vtk-ai-input" rows="5" maxlength="4500" placeholder="Dán đoạn văn bản, email nháp hoặc nội dung ngoại ngữ cần xử lý...">${esc(st.aiInput)}</textarea>
+            <textarea id="vtk-ai-input" aria-label="Nội dung gốc" rows="5" maxlength="4500" placeholder="Dán đoạn văn bản, email nháp hoặc nội dung ngoại ngữ cần xử lý...">${esc(st.aiInput)}</textarea>
           </div>
 
           <div class="vtk-sheet output">
@@ -818,7 +829,7 @@ export function initVisitorToolkit() {
                     <option value="image/jpeg" ${st.imgFmt === 'image/jpeg' ? 'selected' : ''}>JPG</option>
                     <option value="image/png" ${st.imgFmt === 'image/png' ? 'selected' : ''}>PNG</option>
                   </select>
-                  <input id="vtk-img-q" type="range" min="25" max="100" value="${st.imgQuality}" style="flex:1">
+                  <input id="vtk-img-q" aria-label="Mức nén ảnh" type="range" min="25" max="100" value="${st.imgQuality}" style="flex:1">
                 </div>
               </div>
             </div>
@@ -865,7 +876,7 @@ export function initVisitorToolkit() {
         <div class="vtk-voice-bar">
           <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
             <button type="button" class="btn ${st.listening ? 'is-recording' : 'main'}" data-vtk-act="voice-rec">${st.listening ? 'Đang nghe · Bấm để dừng' : 'Đọc giọng nói thành chữ'}</button>
-            <select id="vtk-voice-lang" class="vtk-compact-select">
+            <select id="vtk-voice-lang" aria-label="Ngôn ngữ giọng nói" class="vtk-compact-select">
               <option value="vi-VN" ${st.voiceLang === 'vi-VN' ? 'selected' : ''}>Tiếng Việt</option>
               <option value="en-US" ${st.voiceLang === 'en-US' ? 'selected' : ''}>English</option>
             </select>
@@ -875,7 +886,7 @@ export function initVisitorToolkit() {
         </div>
 
         <div class="vtk-field" style="margin-top:8px">
-          <textarea id="vtk-note-area" rows="6" placeholder="Ghi nhanh ý tưởng, số điện thoại, nháp bài viết hoặc bấm nút thu giọng nói ở trên. Nội dung tự động lưu lại trên trình duyệt này...">${esc(txt)}</textarea>
+          <textarea id="vtk-note-area" aria-label="Sổ nháp" rows="6" placeholder="Ghi nhanh ý tưởng, số điện thoại, nháp bài viết hoặc bấm nút thu giọng nói ở trên. Nội dung tự động lưu lại trên trình duyệt này...">${esc(txt)}</textarea>
         </div>
 
         <div class="vtk-chip-row" style="justify-content:space-between">
@@ -1014,7 +1025,8 @@ export function initVisitorToolkit() {
         ${renderPanelBody()}
       </div>
     `;
-  }
+
+    linkOrphanLabels(modal);  }
 
   function refreshQrPreviewInPlace() {
     const box = modal.querySelector('#vtk-qr-preview');

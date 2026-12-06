@@ -10,8 +10,8 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d46';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d46';
+} from './royal-games.js?v=3d47';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d47';
 
 const DESTINY_GAMES = ['king', 'ace', 'mind', 'detective', 'riddle', 'legend'];
 

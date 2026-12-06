@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d46';
+} from './royal-mind-games.js?v=3d47';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -103,9 +103,21 @@ export const CARD_ART_MAP = {
   legend: 6
 };
 
+let rgAutoLabelSeq = 0;
+function linkOrphanLabels(root) {
+  root.querySelectorAll('label:not([for])').forEach(label => {
+    if (label.querySelector('input,select,textarea')) return;
+    const scope = label.parentElement;
+    const control = scope && [...scope.querySelectorAll('input,select,textarea')].find(el => !el.closest('label'));
+    if (!control) return;
+    if (!control.id) control.id = 'rg-auto-field-' + (++rgAutoLabelSeq);
+    label.htmlFor = control.id;
+  });
+}
+
 export function renderCardMini(id) {
   const n = CARD_ART_MAP[id] || 1;
-  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d46" alt="" width="39" height="60" decoding="async"></span>`;
+  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d47" alt="" width="39" height="60" decoding="async"></span>`;
 }
 
 export function renderSpeakerSvg(muted) {
@@ -259,7 +271,7 @@ let onSwitchToJoker21 = null;
 export function renderArcadeTabs(currentId) {
   const mappedId = currentId === 'drop4' ? 'king' : currentId === 'hilo' ? 'ace' : currentId;
   return `<div class="rgame-tabs" role="tablist" aria-label="Chọn lá bài">${GAME_TABS.map(([id, label, cardN]) =>
-    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d46" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
+    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d47" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
   ).join('')}</div>`;
 }
 
@@ -319,6 +331,7 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
         ${innerHtml}
       </div>
     `;
+    linkOrphanLabels(modal);
     bindModalShell(modal, activeTabId);
   };
 

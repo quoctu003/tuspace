@@ -2999,3 +2999,12 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  border-radius:6px;padding:3px 8px;font:600 10.5px/1 var(--head);cursor:pointer;
 }
 .pai-code-copy:hover{border-color:#7dd3fc;color:#fff}
+
+/* v=3d47 · clock grid never overflows on small phones */
+.vtk-clock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vtk-clock-card{min-width:0}
+.vtk-clock-city{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:520px){
+ .vtk-clock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vtk-clock-card{flex-direction:column;align-items:flex-start;gap:4px;padding:7px 9px}
+}
