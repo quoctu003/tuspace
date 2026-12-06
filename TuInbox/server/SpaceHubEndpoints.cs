@@ -501,7 +501,7 @@ public static class SpaceHubEndpoints
             {
                 DropGate.Release();
             }
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("upload");
 
         app.MapPost("/api/drop/claim", async (HttpContext ctx, JsonElement input, InboxDb db, IDataProtectionProvider protection, ChangeBus bus, SecurityShield shield) =>
         {
@@ -714,12 +714,16 @@ public static class SpaceHubEndpoints
             return Results.Ok(entry);
         }).RequireRateLimiting("contact");
 
-        app.MapPost("/api/guestbook/{id}/like", async (string id, InboxDb db, ChangeBus bus) =>
+        app.MapPost("/api/guestbook/{id}/like", async (string id, HttpContext ctx, InboxDb db, ChangeBus bus, SecurityShield shield) =>
         {
             var entry = await db.GuestbookEntries.SingleOrDefaultAsync(g => g.Id == id && g.Approved) ?? throw new InboxFault("Không tìm thấy lưu bút.", 404);
-            entry.Likes = Math.Min(99999, entry.Likes + 1);
-            await db.SaveChangesAsync();
-            bus.PublishAll();
+            var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            if (shield.ClaimOnce($"gblike:{id}:{ip}", TimeSpan.FromHours(12)))
+            {
+                entry.Likes = Math.Min(99999, entry.Likes + 1);
+                await db.SaveChangesAsync();
+                bus.PublishAll();
+            }
             return Results.Ok(new { id = entry.Id, likes = entry.Likes });
         }).RequireRateLimiting("contact");
 
@@ -777,7 +781,12 @@ public static class SpaceHubEndpoints
             }
 
             var slotEnd = slotStart.AddMinutes(duration);
-            var conflict = await db.BookingSlots.AnyAsync(b => b.Status == "approved" && b.SlotStart < slotEnd && b.SlotStart.AddMinutes(b.DurationMinutes) > slotStart);
+            var windowFloor = slotStart.AddHours(-4);
+            var nearbyApproved = await db.BookingSlots.AsNoTracking()
+                .Where(b => b.Status == "approved" && b.SlotStart < slotEnd && b.SlotStart > windowFloor)
+                .Select(b => new { b.SlotStart, b.DurationMinutes })
+                .ToListAsync();
+            var conflict = nearbyApproved.Any(b => b.SlotStart.AddMinutes(b.DurationMinutes) > slotStart);
             if (conflict) throw new InboxFault("Khung giờ này đã có lịch hẹn được xác nhận. Vui lòng chọn giờ khác!", 409);
 
             var booking = new BookingSlot

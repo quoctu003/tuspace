@@ -97,7 +97,14 @@ async function deriveVaultKey(passphrase, saltBytes) {
   );
 }
 
-const toB64 = u8 => btoa(String.fromCharCode(...u8));
+const toB64 = u8 => {
+  let bin = '';
+  const chunk = 8192;
+  for (let i = 0; i < u8.length; i += chunk) {
+    bin += String.fromCharCode(...u8.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+};
 const fromB64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
 export async function encryptVaultPayload(passphrase, plainObj) {
@@ -628,7 +635,7 @@ export function digitalBrainView() {
           ${osState.vaultKeyPhrase ? `<button type="button" class="btn danger small" data-action="os-vault-lock">${icon('lock')}Khóa két</button>` : ''}
         </div>
         <form id="os-vault-unlock-form" class="hub-inline-form" style="margin-top:12px">
-          <input id="vault-master-pass" name="passphrase" type="password" required minlength="4" maxlength="120" value="${esc(osState.vaultKeyPhrase)}" placeholder="Nhập mật khẩu két...">
+          <input id="vault-master-pass" name="passphrase" type="password" required minlength="4" maxlength="120" value="" autocomplete="off" placeholder="${osState.vaultKeyPhrase ? 'Phiên két đang mở — nhập mật khẩu khác nếu muốn đổi...' : 'Nhập mật khẩu két...'}">
           <button type="submit" class="btn primary small">${icon('lock')}${osState.vaultKeyPhrase ? 'Giải mã lại' : 'Mở khóa két'}</button>
         </form>
       </section>

@@ -31,7 +31,7 @@ public static class WebsiteChat
    static string Field(JsonElement body,string key,int max){if(!body.TryGetProperty(key,out var v)||v.ValueKind!=JsonValueKind.String)throw new InboxFault("Thiếu nội dung liên hệ.");var s=v.GetString()?.Trim()??"";if(s.Length<1||s.Length>max)throw new InboxFault("Nội dung liên hệ chưa hợp lệ.");return s;}
    var name=Field(input,"name",100);var email=Field(input,"email",200);var content=Field(input,"content",4000);var clientId=Field(input,"clientId",100);
    if(!System.Net.Mail.MailAddress.TryCreate(email,out var address)||address.Address!=email)throw new InboxFault("Email liên hệ chưa hợp lệ.");
-   if(input.TryGetProperty("website",out var trap)&&!string.IsNullOrEmpty(trap.GetString()))throw new InboxFault("Không thể gửi nội dung này.");
+   PublicSpamGuard.ValidatePublicSubmission(input,name+"\n"+content,false,maxUrlsForAnon:2);
    Channel channel;
    await Gate.WaitAsync();try{
     var shopId=await (from member in db.Members join shop in db.Shops on member.ShopId equals shop.Id where member.UserId==owner&&member.Role=="owner"&&member.Active orderby shop.CreatedAt select member.ShopId).FirstOrDefaultAsync()??throw new InboxFault("Chủ website chưa mở hộp thư.",503);

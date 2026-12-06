@@ -42,6 +42,27 @@ public static class DatabaseMigrator
                 """CREATE TABLE IF NOT EXISTS "DataProtectionKeys" ("Id" SERIAL PRIMARY KEY, "FriendlyName" TEXT NULL, "Xml" TEXT NULL);""");
             await db.Database.ExecuteSqlRawAsync(
                 """CREATE TABLE IF NOT EXISTS "CloudBlobs" ("Key" TEXT PRIMARY KEY, "Data" BYTEA NOT NULL, "UpdatedAt" TIMESTAMPTZ NOT NULL);""");
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                DO $$
+                DECLARE
+                    r RECORD;
+                BEGIN
+                    REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
+                    REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC;
+                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+                        EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon';
+                        EXECUTE 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon';
+                    END IF;
+                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+                        EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM authenticated';
+                        EXECUTE 'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM authenticated';
+                    END IF;
+                    FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+                        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', r.tablename);
+                    END LOOP;
+                END $$;
+                """);
             return;
         }
 

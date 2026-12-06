@@ -1,5 +1,5 @@
 import {applySiteSettings} from './site-appearance.js';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d34';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d35';
 try{initPublicAiWidget();}catch{}
 fetch('/api/public/settings').then(r=>r.ok?r.json():{}).then(applySiteSettings).catch(()=>{});
 fetch('/api/session',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(s=>{

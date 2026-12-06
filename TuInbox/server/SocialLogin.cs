@@ -168,7 +168,7 @@ public static class SocialLoginEndpoints
    var valid=site.Read().SocialApps.Values.Any(a=>a.VerifyEncrypted!=""&&Passwords.Equal(connector.Secret(a.VerifyEncrypted),token));return valid?Results.Text(request.Query["hub.challenge"].ToString(),"text/plain"):Results.Unauthorized();
   });
   app.MapPost("/webhooks/meta",async(HttpRequest request,InboxDb db,Connector connector,Ingestion ingestion)=>{
-   if(request.ContentLength>262144)return Results.StatusCode(413);using var reader=new StreamReader(request.Body);var body=await reader.ReadToEndAsync();if(body.Length>262144)return Results.StatusCode(413);
+   var body=await SafeWebhookReader.ReadBoundedUtf8Async(request);if(body==null)return Results.StatusCode(413);
    using var json=JsonDocument.Parse(body);var root=json.RootElement;if(!root.TryGetProperty("entry",out var entries)||entries.ValueKind!=JsonValueKind.Array)return Results.BadRequest();
    var type=SocialLogin.Value(root,"object")=="instagram"?"instagram":SocialLogin.Value(root,"object")=="page"?"facebook":"";if(type=="")return Results.BadRequest();
    var ids=entries.EnumerateArray().Select(e=>SocialLogin.Value(e,"id")).Distinct().ToArray();var channels=await db.Channels.Where(c=>c.Type==type&&ids.Contains(c.ExternalId)&&c.Status!="disabled"&&!c.IsDemo).ToListAsync();
@@ -176,6 +176,6 @@ public static class SocialLoginEndpoints
    var verified=channels.Where(c=>connector.Verify(c,request,body,root)).ToArray();
    if(channels.Count>0&&verified.Length==0)return Results.Unauthorized();
    foreach(var c in verified)await ingestion.Accept(c,IncomingParser.Parse(c,root));return Results.Ok(new{ok=true});
-  });
+  }).RequireRateLimiting("webhook");
  }
 }

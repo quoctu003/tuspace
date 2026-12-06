@@ -20,8 +20,15 @@ public class Tenant(InboxDb db, IHttpContextAccessor accessor) {
 }
 public class ChangeBus {
  readonly ConcurrentDictionary<string,ConcurrentDictionary<string,System.Threading.Channels.Channel<bool>>> listeners=new();
- public (string,System.Threading.Channels.Channel<bool>) Subscribe(string shop) { var key=Ids.New(); var queue=System.Threading.Channels.Channel.CreateBounded<bool>(new BoundedChannelOptions(1){FullMode=BoundedChannelFullMode.DropOldest}); listeners.GetOrAdd(shop,_=>new())[key]=queue; return(key,queue); }
- public void Remove(string shop,string id) { if(listeners.TryGetValue(shop,out var set)) set.TryRemove(id,out _); }
+ public (string,System.Threading.Channels.Channel<bool>) Subscribe(string shop) {
+  var key=Ids.New();
+  var queue=System.Threading.Channels.Channel.CreateBounded<bool>(new BoundedChannelOptions(1){FullMode=BoundedChannelFullMode.DropOldest});
+  var set=listeners.GetOrAdd(shop,_=>new());
+  if(set.Count>=32&&set.Keys.FirstOrDefault() is {} oldest&&set.TryRemove(oldest,out var oldCh))oldCh.Writer.TryComplete();
+  set[key]=queue;
+  return(key,queue);
+ }
+ public void Remove(string shop,string id) { if(listeners.TryGetValue(shop,out var set)&&set.TryRemove(id,out var ch)) ch.Writer.TryComplete(); }
  public void Publish(string shop) { if(listeners.TryGetValue(shop,out var set)) foreach(var ch in set.Values) ch.Writer.TryWrite(true); }
  public void PublishAll() { foreach(var set in listeners.Values) foreach(var ch in set.Values) ch.Writer.TryWrite(true); }
 }

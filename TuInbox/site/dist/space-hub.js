@@ -1312,27 +1312,84 @@ function initWhiteboardCanvas() {
   drawWhiteboard();
 }
 
+const FORBIDDEN_PREVIEW_TAGS = new Set([
+  'SCRIPT', 'IFRAME', 'FRAME', 'FRAMESET', 'OBJECT', 'EMBED', 'APPLET',
+  'META', 'BASE', 'LINK', 'FORM', 'NOSCRIPT', 'TEMPLATE'
+]);
+
+function sanitizePreviewCss(rawCss) {
+  return String(rawCss || '')
+    .replace(/<\/?style/gi, '')
+    .replace(/@import\b[^;]*;?/gi, '')
+    .replace(/expression\s*\(/gi, 'noop(')
+    .replace(/url\s*\(\s*(['"]?)\s*(?!data:image\/|#)/gi, 'url($1about:blank#');
+}
+
 function sanitizePreviewHtml(raw) {
-  return String(raw || '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript\s*:/gi, '');
+  const src = String(raw || '');
+  if (typeof DOMParser === 'undefined') {
+    return src
+      .replace(/<(script|iframe|object|embed|meta|base|link|form)\b[\s\S]*?>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/(javascript|vbscript|data)\s*:/gi, '');
+  }
+  const doc = new DOMParser().parseFromString(`<body>${src}</body>`, 'text/html');
+  const walk = root => {
+    for (const child of [...root.children]) {
+      if (FORBIDDEN_PREVIEW_TAGS.has(child.tagName)) {
+        child.remove();
+        continue;
+      }
+      for (const attr of [...child.attributes]) {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim();
+        if (name.startsWith('on') || name === 'srcdoc' || name === 'formaction' || name === 'data-action') {
+          child.removeAttribute(attr.name);
+          continue;
+        }
+        if (name === 'href' || name === 'src' || name === 'xlink:href') {
+          const ok = name === 'src'
+            ? (/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(val) || /^https:\/\//i.test(val))
+            : (/^(https:\/\/|mailto:|#)/i.test(val));
+          if (!ok) child.removeAttribute(attr.name);
+          else if (name === 'href' && /^https:\/\//i.test(val)) {
+            child.setAttribute('target', '_blank');
+            child.setAttribute('rel', 'noopener noreferrer');
+          }
+        } else if (name === 'style') {
+          child.setAttribute('style', sanitizePreviewCss(val));
+        }
+      }
+      if (child.tagName === 'STYLE') {
+        child.textContent = sanitizePreviewCss(child.textContent);
+      } else {
+        walk(child);
+      }
+    }
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
 }
 
 function updatePlaygroundPreview() {
   const host = document.querySelector('#pg-live-host');
   if (!host) return;
+  if (!host.dataset.isolated) {
+    host.dataset.isolated = '1';
+    host.addEventListener('click', ev => ev.stopPropagation());
+  }
   if (hubState.pgMode === 'markdown') {
     host.innerHTML = `<div class="hub-md-rendered">${renderRichText(hubState.pgMd)}</div>`;
     return;
   }
+  const safeCss = sanitizePreviewCss(hubState.pgCss);
+  const safeHtml = sanitizePreviewHtml(hubState.pgHtml);
   if (!host.attachShadow) {
-    host.innerHTML = `<style>${sanitizePreviewHtml(hubState.pgCss)}</style>${sanitizePreviewHtml(hubState.pgHtml)}`;
+    host.innerHTML = `<style>${safeCss}</style>${safeHtml}`;
     return;
   }
   const shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
-  shadow.innerHTML = `<style>:host{display:block;padding:18px;min-height:320px;box-sizing:border-box}${sanitizePreviewHtml(hubState.pgCss)}</style>${sanitizePreviewHtml(hubState.pgHtml)}`;
+  shadow.innerHTML = `<style>:host{display:block;padding:18px;min-height:320px;box-sizing:border-box}${safeCss}</style>${safeHtml}`;
 }
 
 function computeLineDiff(left, right) {

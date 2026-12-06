@@ -64,6 +64,32 @@ public sealed class SecurityShield : IDisposable
         return 1;
     }
 
+    public void EnsureRegistrationAllowed(string ip)
+    {
+        lock (sync)
+        {
+            if (cache.TryGetValue("reg:ip:" + ip, out CounterState? st) && st?.LockedUntil is { } lu && lu > DateTime.UtcNow)
+                throw new InboxFault("Mạng này vừa tạo quá nhiều tài khoản liên tiếp. Vui lòng thử lại sau 30 phút.", 429);
+        }
+    }
+
+    public void RecordRegistration(string ip) =>
+        Bump("reg:ip:" + ip, maxFailures: 5, window: TimeSpan.FromMinutes(30), lockout: TimeSpan.FromMinutes(30));
+
+    public bool ClaimOnce(string key, TimeSpan ttl)
+    {
+        lock (sync)
+        {
+            if (cache.TryGetValue("once:" + key, out _)) return false;
+            cache.Set("once:" + key, true, new MemoryCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = ttl,
+                Size = 1
+            });
+            return true;
+        }
+    }
+
     int Bump(string key, int maxFailures, TimeSpan window, TimeSpan lockout)
     {
         lock (sync)
@@ -131,6 +157,26 @@ public static class SafeDownloadMime
         if (string.IsNullOrWhiteSpace(rawType)) return "application/octet-stream";
         var baseType = rawType.Split(';', 2)[0].Trim();
         return AllowedTypes.Contains(baseType) ? baseType : "application/octet-stream";
+    }
+}
+
+public static class SafeWebhookReader
+{
+    public static async Task<string?> ReadBoundedUtf8Async(HttpRequest request, int maxBytes = 262144)
+    {
+        if (request.ContentLength is { } len && len > maxBytes) return null;
+        using var ms = new MemoryStream(Math.Min((int)(request.ContentLength ?? 4096), maxBytes));
+        var buffer = new byte[8192];
+        var total = 0;
+        while (true)
+        {
+            var read = await request.Body.ReadAsync(buffer.AsMemory(0, buffer.Length), request.HttpContext.RequestAborted);
+            if (read == 0) break;
+            total += read;
+            if (total > maxBytes) return null;
+            ms.Write(buffer, 0, read);
+        }
+        return System.Text.Encoding.UTF8.GetString(ms.GetBuffer(), 0, total);
     }
 }
 

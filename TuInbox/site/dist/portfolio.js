@@ -1,8 +1,8 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d34';
-import {startFx} from './portfolio-fx.js?v=3d34';
-import {initRoyalDeck} from './royal-deck.js?v=3d34';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d34';
+import {startMotion} from './portfolio-motion.js?v=3d35';
+import {startFx} from './portfolio-fx.js?v=3d35';
+import {initRoyalDeck} from './royal-deck.js?v=3d35';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d35';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}

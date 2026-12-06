@@ -8,7 +8,7 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d34';
+} from './royal-games.js?v=3d35';
 
 const DESTINY_GAMES = ['caro', 'mines', 'memory', 'hilo', 'joker21'];
 
