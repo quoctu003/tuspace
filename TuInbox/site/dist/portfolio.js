@@ -287,7 +287,18 @@ export function renderProfile(rawProfile){
   timeline.append(article);
  }
  put('[data-milestone-count]',String((p.milestones||[]).length));
- for(const key of ['education','experience']){const section=$('[data-profile-section="'+key+'"]');section.hidden=!p[key];put('[data-profile-value="'+key+'"]',p[key]);}
+ for(const key of ['education','experience']){
+  const section=$('[data-profile-section="'+key+'"]');
+  if(section){
+   section.hidden=!p[key];
+   put('[data-profile-value="'+key+'"]',p[key]?.trim());
+   if(!section.dataset.bound){
+    section.dataset.bound='1';section.tabIndex=0;
+    section.addEventListener('click',()=>section.classList.toggle('is-expanded'));
+    section.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();section.classList.toggle('is-expanded');}});
+   }
+  }
+ }
  const hasJourney=Boolean(timeline.childElementCount||p.education||p.experience);
  $('#hanh-trinh').hidden=!hasJourney;
  const navJourneyLi=$('nav ul a[href="#hanh-trinh"]')?.parentElement;if(navJourneyLi)navJourneyLi.hidden=!hasJourney;

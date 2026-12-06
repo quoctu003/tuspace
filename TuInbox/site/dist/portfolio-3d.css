@@ -760,6 +760,21 @@ section h2::after{
  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
 }
 .timeline-card.is-expanded p{display:block;-webkit-line-clamp:unset}
+.edu-exp-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:15px;
+}
+.edu-exp-grid:not(:has(> article:not([hidden]))){display:none}
+.edu-exp-grid>article:only-child,.edu-exp-grid>article:not([hidden]):only-of-type{grid-column:auto}
+.edu-exp-grid:has(> article:not([hidden])):not(:has(> article:not([hidden]) ~ article:not([hidden]))){grid-template-columns:1fr}
+.education-block{
+ margin-top:0!important;padding:17px 19px!important;border-radius:18px;min-width:0;cursor:pointer;
+}
+.education-block h3{font:700 16px/1.25 var(--head);margin:0 0 6px;color:var(--a)}
+.education-block p{
+ font-size:13.5px;line-height:1.55;color:var(--muted);margin:0;white-space:pre-line;
+ display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.education-block.is-expanded p{display:block;-webkit-line-clamp:unset;white-space:pre-wrap}
 .workspace-links .symbol svg,.sk-icon svg,.social-logo-btn svg{filter:none!important}
 .value-pillars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 8px}
 .pillar-card{padding:18px 20px;border-radius:16px}
@@ -961,16 +976,16 @@ section h2::after{
  box-shadow:0 40px 90px -20px #000,0 0 60px -18px color-mix(in srgb,var(--a) 55%,transparent);
 }
 
-/* 12. 3D Scroll Reveal Choreography */
+/* 12. 3D Scroll Reveal Choreography (Snappy Zero-Lag Reveal) */
 html.fx-reveal .rv{
  opacity:0;
- transform:perspective(1300px) translate3d(0,72px,-110px) rotateX(14deg);
+ transform:perspective(1300px) translate3d(0,44px,-70px) rotateX(9deg);
  transform-origin:50% 0;
- transition:opacity .95s cubic-bezier(.2,.8,.2,1),transform 1.15s cubic-bezier(.2,.8,.2,1);
+ transition:opacity .48s cubic-bezier(.2,.85,.3,1),transform .56s cubic-bezier(.2,.85,.3,1);
 }
 html.fx-reveal .rv.in{opacity:1;transform:none}
-html.fx-reveal .rv.in .fx-item{animation:fx-pop .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms) backwards}
-@keyframes fx-pop{from{opacity:0;transform:perspective(900px) translate3d(0,42px,-55px) rotateX(20deg) rotateY(-6deg)}}
+html.fx-reveal .rv.in .fx-item{animation:fx-pop .52s cubic-bezier(.2,.85,.3,1) var(--d,0ms) backwards}
+@keyframes fx-pop{from{opacity:0;transform:perspective(900px) translate3d(0,26px,-36px) rotateX(12deg) rotateY(-4deg)}}
 
 /* 13. Seasonal 3D Ambient Accents + Zero-Lag Weak-Hardware GPU Safeguards */
 html[data-season="xuan"] .hero-in .hi::before{background:#ff9ecb;box-shadow:0 0 12px #ff9ecb,0 0 24px #8be3a8}
@@ -1055,7 +1070,11 @@ body.motion-ultra-low #aurora,body.motion-ultra-low .portal b:nth-child(3){displ
  .timeline h3{font-size:13px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .timeline-card.is-expanded h3{display:block;-webkit-line-clamp:unset}
  .timeline p{font-size:11.8px;line-height:1.45;-webkit-line-clamp:4}
- .education-block{padding:16px 18px;margin-top:16px;border-radius:16px}
+ .edu-exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+ .education-block{padding:12px!important;border-radius:16px}
+ .education-block.is-expanded{grid-column:1 / -1}
+ .education-block h3{font-size:13px;margin-bottom:4px}
+ .education-block p{font-size:11.8px;line-height:1.45;-webkit-line-clamp:4}
  .workspace-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .workspace-links>a{padding:14px 12px;border-radius:16px;min-width:0}
  .workspace-links>a:last-child:nth-child(odd){grid-column:1 / -1}
