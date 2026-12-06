@@ -12,7 +12,9 @@
 @property --bx{syntax:"*";inherits:false;initial-value:0px}
 @property --by{syntax:"*";inherits:false;initial-value:0px}
 
-/* 1. Typography & Crisp Rendering (Zero CPU text-repaint loops) */
+/* 1. Typography & Crisp Rendering (Zero CPU text-repaint loops + Strict Mobile Viewport Lock) */
+html,body{max-width:100%;overflow-x:clip}
+main{overflow-x:clip}
 h1,h2,h3,.marq div,.logo,.stats b,.btn{font-family:var(--head);font-kerning:normal;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-image:radial-gradient(ellipse 90% 60% at 50% -10%,color-mix(in srgb,var(--b) 16%,transparent),transparent 65%)}
 main>section{contain:layout style}
@@ -383,7 +385,7 @@ nav ul a:hover:not(.on){color:#fff;background:rgba(255,255,255,.06)}
 
 /* 7. Continuous Horizontal Auto-Scrolling Ribbon Marquee */
 .marq{
- position:relative;z-index:2;
+ position:relative;z-index:2;max-width:100%;overflow:clip;
  margin:10px 0;padding:13px 0;
  background:linear-gradient(90deg,rgba(6,9,24,.92),color-mix(in srgb,var(--b) 14%,rgba(10,14,36,.94)),rgba(6,9,24,.92));
  border-block:1px solid color-mix(in srgb,var(--a) 28%,rgba(255,255,255,.08));
@@ -976,10 +978,13 @@ body.motion-ultra-low #aurora,body.motion-ultra-low .portal b:nth-child(3){displ
  #hero{padding-top:154px}
 }
 @media(max-width:860px){
+ html.fx-reveal .rv{transform:translate3d(0,32px,0)}
+ html.fx-reveal .rv.in .fx-item{animation:fx-pop-mobile .65s cubic-bezier(.2,.8,.2,1) var(--d,0ms) backwards}
+ @keyframes fx-pop-mobile{from{opacity:0;transform:translate3d(0,22px,0)}}
  .bento-skills{grid-template-columns:1fr;gap:16px}
  .bento-card{padding:22px}
  .sec-head-row{margin-bottom:24px}
- .projects-accordion{display:grid;grid-template-columns:1fr;gap:18px}
+ .projects-accordion,.projects-accordion.is-accordion{display:grid;grid-template-columns:1fr;gap:18px;height:auto}
  .projects-accordion .thumb{height:156px}
 }
 @media(max-width:760px){
@@ -990,7 +995,7 @@ body.motion-ultra-low #aurora,body.motion-ultra-low .portal b:nth-child(3){displ
  .logo-mark{width:30px;height:30px}
  .lang-switch span{padding:5px 7px;font-size:11px}
  .nav-auth .btn{padding:7px 11px;font-size:12.5px}
- .social-logo-dock{padding:16px 18px;gap:14px;border-radius:24px}
+ .social-logo-dock{padding:16px 18px;gap:14px;border-radius:24px;max-width:100%}
  .social-logo-btn{width:66px;height:66px;border-radius:20px}
  .social-logo-btn svg{width:30px;height:30px}
  .hero-in h1,.hero-in .hi,.hero-identity-bar,.hero-in .role,.hero-in .lead,.hero-in .btns{translate:none}
@@ -999,6 +1004,27 @@ body.motion-ultra-low #aurora,body.motion-ultra-low .portal b:nth-child(3){displ
  .id-orbit.o1{width:224px;height:224px;margin:-118px 0 0 -112px}
  .id-orbit.o2{width:242px;height:242px;margin:-127px 0 0 -121px}
  #hero{padding-top:178px}
+}
+@media(max-width:480px){
+ nav{left:8px;right:8px;padding:8px 10px;gap:6px;border-radius:18px}
+ .logo{font-size:15.5px;gap:6px}
+ .logo-mark{width:26px;height:26px;border-radius:8px}
+ .nav-auth{gap:4px}
+ .lang-switch{padding:2px}
+ .lang-switch span{padding:4px 6px;font-size:10.5px}
+ .nav-auth .btn{padding:6px 9px;font-size:11.5px}
+ #hero{padding-top:156px;padding-bottom:52px}
+ .hero-in h1{max-width:100%;font-size:clamp(2.55rem,11.5vw,3.6rem)}
+ .role{max-width:100%;font-size:16.5px}
+ .btns .btn{padding:11px 16px;font-size:13.5px}
+ .rdeck-hand{gap:10px}
+ .rdeck-card{height:236px}
+ .rdeck-face{padding:13px}
+ .rdeck-emblem{width:82px;height:82px}
+ .rdeck-emblem svg{width:44px;height:44px}
+ .rdeck-bottom-row strong{font-size:10.5px;padding:4px 8px;letter-spacing:.1em}
+ .social-logo-btn{width:56px;height:56px;border-radius:17px}
+ .social-logo-btn svg{width:25px;height:25px}
 }
 @media(prefers-reduced-motion:reduce){
  body.motion-paused #game-world,body.motion-paused .hero-in,body.motion-paused .fx-tilt{transform:none!important}
@@ -1852,9 +1878,19 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  background:linear-gradient(135deg,#fb7185,#f59e0b)!important;color:#0b0f1f!important;
 }
 @media(max-width:520px){
- .rgame-tab{min-width:58px;padding:6px 6px;font-size:11px}
- .real-pcard.lg{width:78px;height:112px}
- .real-pcard.md{width:64px;height:92px}
- .casino-chip{width:44px;height:44px}
- .casino-chip span{width:28px;height:28px;font-size:10px}
+ .jduel-overlay{padding:8px}
+ .jduel-box{padding:12px 12px 14px;border-radius:18px;max-height:calc(100dvh - 16px)}
+ .rgame-tabs{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .rgame-tabs::-webkit-scrollbar{display:none}
+ .rgame-tab{min-width:52px;padding:6px 5px;font-size:11px}
+ .jduel-head h3{font-size:17px}
+ .caro-wood-frame,.mines-chassis,.mem-velvet-stage,.casino-felt{padding:8px;border-radius:12px}
+ .jduel-actions{gap:7px}
+ .jduel-actions .btn{padding:9px 13px;font-size:13px}
+ .real-pcard.lg{width:76px;height:108px}
+ .real-pcard.md{width:62px;height:88px}
+ .casino-chip{width:42px;height:42px}
+ .casino-chip span{width:27px;height:27px;font-size:9.5px}
+ .casino-chip.gold{width:48px;height:48px}
+ .casino-chip.gold span{width:32px;height:32px}
 }

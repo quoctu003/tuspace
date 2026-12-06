@@ -163,9 +163,25 @@ body:has(#magic) #site-announcement{width:min(1100px,calc(100% - 40px));margin:1
 .pai-mic-btn:hover{border-color:var(--a,#6ee7ff);color:#fff;background:rgba(110,231,255,.14)}
 .pai-mic-btn.listening{border-color:#ff4d6d;background:rgba(255,77,109,.22);color:#fff;box-shadow:0 0 14px rgba(255,77,109,.5)}
 @media(max-width:760px){
- .pai-root{left:14px;bottom:14px}
+ .pai-root{left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
  .pai-fab{padding:9px 14px 9px 10px;font-size:13px}
- .pai-drawer{width:calc(100vw - 28px);height:min(540px,calc(100dvh - 90px))}
+ .pai-drawer{width:calc(100vw - 28px);height:min(540px,calc(100dvh - 96px - env(safe-area-inset-bottom,0px)))}
+}
+html,body{max-width:100%;overflow-x:clip}
+@media(max-width:768px){
+ .pai-composer textarea,.pai-direct-meta input,.pai-pin-box,.pai-pin-pass,
+ .auth-page input:not([type="checkbox"]):not([type="radio"]),
+ .workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+ .workspace textarea,.workspace select{
+  font-size:16px!important;
+ }
+}
+@media(max-width:680px){
+ .cv-nav{flex-wrap:wrap;gap:10px;padding:16px 14px!important}
+ .cv-nav-actions{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:flex-start}
+ .cv-nav-actions .btn{padding:7px 11px;font-size:12.5px}
+ .cv-paper{padding:26px 18px!important;margin-inline:10px!important;border-radius:16px!important}
+ .cv-header{flex-direction:column-reverse;align-items:flex-start!important;gap:16px!important}
 }
 @media(max-height:660px){
  .pai-root{left:14px;bottom:12px}

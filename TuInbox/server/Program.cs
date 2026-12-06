@@ -155,7 +155,7 @@ app.UseStaticFiles(new StaticFileOptions{
  }
 });
 
-app.MapGet("/health",async(InboxDb db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ok",application="TuSpace",database="ok",instance=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(storage.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..16]}):Results.Json(new{status="error",application="TuSpace",database="unavailable"},statusCode:503));
+app.MapMethods("/health",["GET","HEAD"],async(InboxDb db)=>await db.Database.CanConnectAsync()?Results.Ok(new{status="ok",application="TuSpace",database="ok",instance=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(storage.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..16]}):Results.Json(new{status="error",application="TuSpace",database="unavailable"},statusCode:503));
 app.MapGet("/api/session",async(HttpContext ctx,InboxDb db,IAntiforgery csrf,SiteStore site)=>{
  var id=ctx.User.FindFirstValue(ClaimTypes.NameIdentifier);var user=await db.Accounts.FirstOrDefaultAsync(u=>u.Id==id);
  var shops=user==null?[]:await (from m in db.Members join s in db.Shops on m.ShopId equals s.Id where m.UserId==id&&m.Active select new{s.Id,s.Name,m.Role}).ToListAsync();

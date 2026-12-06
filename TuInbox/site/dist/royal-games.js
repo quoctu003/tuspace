@@ -763,7 +763,24 @@ function mountMines(modal) {
     bindModalShell(modal, 'mines');
     modal.querySelectorAll('[data-mine-idx]').forEach(el => {
       const idx = Number(el.dataset.mineIdx);
-      el.addEventListener('click', () => clickCell(idx));
+      let holdTimer = 0, held = false;
+      el.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch') return;
+        held = false;
+        holdTimer = window.setTimeout(() => {
+          held = true;
+          try { navigator.vibrate?.(15); } catch {}
+          toggleFlag(idx);
+        }, 420);
+      });
+      const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; } };
+      el.addEventListener('pointerup', clearHold);
+      el.addEventListener('pointercancel', clearHold);
+      el.addEventListener('pointermove', clearHold);
+      el.addEventListener('click', e => {
+        if (held) { e.preventDefault(); held = false; return; }
+        clickCell(idx);
+      });
       el.addEventListener('contextmenu', e => { e.preventDefault(); toggleFlag(idx); });
     });
     modal.querySelector('[data-mines-flagmode]')?.addEventListener('click', () => {
