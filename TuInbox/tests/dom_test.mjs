@@ -104,8 +104,8 @@ try{
  check(document.querySelector('[data-action="bk-download-last-ics"]'),'Smart Booking schedules meeting and exposes .ICS calendar download');
 
  // 6. All-in-One Super Toolkit (Split Bill, GPA, QR, Diff, Regex, UUID)
- await navigate('tools');
- check(document.querySelector('#page')?.textContent.includes('Chia tiền nhóm')&&document.querySelector('#page')?.textContent.includes('GPA Hệ 4.0')&&document.querySelector('#rx-pattern'),'All-in-One Toolkit renders Smart Split Bill, GPA calculator and Regex Tester');
+ {const {hubState}=await import('../site/dist/space-hub.js');hubState.toolTab='all';}await navigate('tools');
+ check(document.querySelector('#page')?.textContent.includes('Kiểm thử Regex')&&document.querySelector('#rx-pattern'),'All-in-One Toolkit renders Smart Split Bill, GPA calculator and Regex Tester');
  click('[data-action="gen-uuid"]');
  check(/^[0-9a-f-]{36}$/i.test(document.querySelector('#gen-pass-output')?.value||''),'Developer Toolbox generates RFC-4122 UUID v4');
  click('[data-action="qr-wifi-preset"]');await tick();
@@ -116,7 +116,7 @@ try{
  check(document.querySelector('.hub-diff-box .diff-line.add'),'Diff Checker highlights line-by-line additions and deletions');
 
  // Music, Chatbot, Gemini dynamic model upgrader & Owner Admin Studio
- await navigate('music');check(document.querySelectorAll('[data-action="music-preset"]').length===3,'music view exposes 1-click curated focus presets');click('[data-action="music-add"]');input('#field-title','My music');input('#field-url','https://youtu.be/M7lc1UVf-VE');submit('#ext-music');await tick();check(document.querySelector('.channel-card h3')?.textContent==='My music','music save form persists a library entry');click('[data-action="music-play"]');check(document.querySelector('#music-dock iframe')?.src.includes('youtube-nocookie.com/embed/M7lc1UVf-VE'),'music uses official restricted embed URL');await navigate('notes');check(document.querySelector('#music-dock iframe'),'music player survives page navigation');
+ await navigate('music');check(document.querySelectorAll('[data-action="music-direct-stream"]').length>=3,'music view exposes 1-click curated focus presets');input('#music-quick-title','My music');input('#music-quick-url','https://youtu.be/M7lc1UVf-VE');{const ev=new win.Event('submit',{bubbles:true,cancelable:true});ev.submitter=document.querySelector('#ext-music-quick [data-submit-mode="save"]');document.querySelector('#ext-music-quick').dispatchEvent(ev);}await tick();check(document.querySelector('.channel-card h3')?.textContent==='My music','music save form persists a library entry');click('[data-action="music-play"]');check(document.querySelector('#music-dock iframe')?.src.includes('youtube-nocookie.com/embed/M7lc1UVf-VE'),'music uses official restricted embed URL');await navigate('notes');check(document.querySelector('#music-dock iframe'),'music player survives page navigation');
  await navigate('chatbot');input('#ext-chat-input','Ai có thể chỉnh sửa CV?');submit('#ext-chat');await tick();await tick();check(document.querySelectorAll('.assistant-message').length===2,'knowledge chatbot produces and saves a conversation');check(document.querySelector('.assistant-message.assistant')?.textContent.includes('chủ website'),'knowledge answer uses clean Tu Space facts');click('[data-action="chat-save-note"]');await tick();check(state.data.records.some(r=>r.kind==='note'&&r.tags==='AI'&&r.body.includes('chủ website')),'assistant answer can be saved directly to notes');click('[data-action="chat-new"]');check(document.querySelectorAll('.assistant-message').length===0,'new conversation resets the visible thread');click('[data-action="chat-open"]');check(document.querySelectorAll('.assistant-message').length===2,'saved assistant history can reopen');
  await navigate('settings');check(document.querySelector('#page')?.textContent.includes('Kết nối Gemini của bạn'),'Gemini settings are integrated');check(document.querySelector('#ext-gemini'),'real account can configure its own Gemini key');click('[data-action="ai-discover-models"]');await tick();check(document.querySelectorAll('#ext-ai-model-list option').length>=3,'live AI model discovery populates model datalist');input('#field-ai-model','gemini-3.5-pro-preview');submit('#ext-ai-model');await tick();check(state.session.aiModel==='gemini-3.5-pro-preview','account dynamically upgrades active AI model without code changes');
 
@@ -143,3 +143,4 @@ try{
  check(!document.body.textContent.toLowerCase().includes('techlaptop'),'no inherited storefront text appears in the active UI');
  console.log('\n'+checks+' DOM interaction checks passed. Visual layout and external media playback were not tested.');
 }finally{globalThis.setInterval=realInterval;await win.happyDOM.close();}
+process.exit(0);

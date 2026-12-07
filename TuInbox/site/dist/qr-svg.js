@@ -246,6 +246,7 @@ export function renderQrSvg(text, { fg = '#0b1026', bg = '#ffffff', size = 210, 
 }
 
 export function renderQrCanvas(text, { fg = '#0b1026', bg = '#ffffff', size = 1024, quiet = 4 } = {}) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
   const safeFg = /^#[0-9a-fA-F]{3,8}$/.test(fg) ? fg : '#0b1026';
   const safeBg = /^#[0-9a-fA-F]{3,8}$/.test(bg) ? bg : '#ffffff';
   const mat = buildQrMatrix(text);
@@ -256,7 +257,8 @@ export function renderQrCanvas(text, { fg = '#0b1026', bg = '#ffffff', size = 10
   const canvas = document.createElement('canvas');
   canvas.width = pxSize;
   canvas.height = pxSize;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return null;
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = safeBg;
   ctx.fillRect(0, 0, pxSize, pxSize);
@@ -273,12 +275,14 @@ export function renderQrCanvas(text, { fg = '#0b1026', bg = '#ffffff', size = 10
 
 export function renderQrPngDataUrl(text, opts = {}) {
   if (typeof document === 'undefined') return '';
-  return renderQrCanvas(text, opts).toDataURL('image/png');
+  const c = renderQrCanvas(text, opts);
+  return c && typeof c.toDataURL === 'function' ? c.toDataURL('image/png') : '';
 }
 
 export function renderQrImgHtml(text, { fg = '#0b1026', bg = '#ffffff', displaySize = 136 } = {}) {
   const d = Number(displaySize) || 136;
   if (typeof document === 'undefined') return renderQrSvg(text, { fg, bg, size: d });
   const src = renderQrPngDataUrl(text, { fg, bg, size: Math.max(512, d * 4), quiet: 3 });
+  if (!src) return renderQrSvg(text, { fg, bg, size: d });
   return `<img src="${src}" width="${d}" height="${d}" alt="Ảnh mã QR" style="width:${d}px;height:${d}px;display:block;border-radius:8px">`;
 }

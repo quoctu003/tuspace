@@ -40,3 +40,4 @@ for(const mode of ['slow','unavailable']){
  }finally{await win.happyDOM.close();}
 }
 console.log(checks+' immediate 3D startup checks passed. Browser pixels and frame rate were not measured.');
+process.exit(0);

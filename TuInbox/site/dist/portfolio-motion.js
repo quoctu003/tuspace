@@ -355,14 +355,12 @@ export function startMotion(profile={}){
    if(!reduced){
     t+=dt;seasonTime+=dt;
     if(profile.autoSeason!==false&&seasonTime>=30){seasonTime=0;setSeason(order[(order.indexOf(season)+1)%4]);}
-    if(fine){
-     if(!low){rx+=(x-rx)*.22;ry+=(y-ry)*.22;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
-     const near=now-pointerAt<2200;
-     const pxVal=near?(x/w-.5)*22:Math.sin(t*.32)*(low?4:10);
-     const pyVal=near?(y/h-.5)*16:Math.cos(t*.27)*(low?3:7);
-     world.style.setProperty('--px',pxVal.toFixed(2)+'px');
-     world.style.setProperty('--py',pyVal.toFixed(2)+'px');
-    }
+    if(fine&&!low){rx+=(x-rx)*.22;ry+=(y-ry)*.22;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
+    const nearW=fine&&now-pointerAt<2200;
+    const pxVal=nearW?(x/w-.5)*22:Math.sin(t*.32)*(low?4:10);
+    const pyVal=nearW?(y/h-.5)*16:Math.cos(t*.27)*(low?3:7);
+    world.style.setProperty('--px',pxVal.toFixed(2)+'px');
+    world.style.setProperty('--py',pyVal.toFixed(2)+'px');
    }
    draw(reduced?0:dt,now);
    // Real-time frame budget monitor: smoothly steps down detail only under sustained heavy load.

@@ -10,8 +10,17 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d47';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d47';
+} from './royal-games.js?v=3d48';
+import { renderStageBanner } from './royal-game-art.js?v=3d48';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d48';
+
+const CROUPIER_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#14532d"/><path d="M6 48c0-10 8-14 18-14s18 4 18 14z" fill="#111827"/><path d="M19 35l5 8 5-8z" fill="#f8fafc"/><path d="M20 38l4 3 4-3-4-2z" fill="#dc2626"/><rect x="20" y="29" width="8" height="7" rx="2" fill="#f3c9a0"/><ellipse cx="24" cy="23" rx="10" ry="11.5" fill="#f3c9a0"/><path d="M13 20c0-8 5-12 11-12s11 4 11 12c-3-3-7-4-11-4s-8 1-11 4z" fill="#1f2937"/><rect x="14" y="8" width="20" height="5" rx="2" fill="#dc2626"/><circle cx="20" cy="24" r="1.4" fill="#1c1306"/><circle cx="28" cy="24" r="1.4" fill="#1c1306"/><path d="M17 29c2 3 5 4 7 4s5-1 7-4c-3 1-5 1-7 1s-4 0-7-1z" fill="#1f2937"/></svg>';
+
+function potChips(v) {
+  const tier = v >= 100 ? 'gold' : v >= 50 ? 'red' : v >= 25 ? 'green' : 'blue';
+  const n = Math.max(2, Math.min(7, Math.ceil(v / 15)));
+  return `<span class="chip-pot" title="Phỉnh đang cược"><span class="pot-stack">${Array.from({ length: n }, (_, i) => `<i class="pot-chip ${tier}" style="--pi:${i}"></i>`).join('')}</span><b>${v}</b></span>`;
+}
 
 const DESTINY_GAMES = ['king', 'ace', 'mind', 'detective', 'riddle', 'legend'];
 
@@ -262,6 +271,7 @@ export function openJokerDuelModal(duelTarget = 0) {
   let freshTarget = ''; // 'init' | 'player' | 'dealer' | ''
   let statusMsg = '';
   let highlightWin = false;
+  let acted = false;
 
   try {
     const saved = JSON.parse(localStorage.getItem('tuspace-joker21-score') || 'null');
@@ -281,6 +291,7 @@ export function openJokerDuelModal(duelTarget = 0) {
     if (chips <= 0) chips = 200;
     if (bet > chips) bet = Math.min(chips, 25);
     activeBet = bet;
+    acted = false;
     if (deck.length < 14) deck = createDeck();
     player = [deck.pop(), deck.pop()];
     dealer = [deck.pop(), deck.pop()];
@@ -300,7 +311,7 @@ export function openJokerDuelModal(duelTarget = 0) {
       const bonus = activeBet * 2;
       chips += bonus;
       highlightWin = true;
-      statusMsg = `👑 XÌ BÀNG ĐÔI ÁT (A+A)! Thắng tuyệt đối ×2 (+${bonus} Phỉnh)!`;
+      statusMsg = `XÌ BÀNG ĐÔI ÁT (A+A)! Thắng tuyệt đối ×2 (+${bonus} Phỉnh)!`;
       setTimeout(() => playArcadeTone('win'), 90);
       saveScore();
     } else if (handScore(player) === 21) {
@@ -309,24 +320,25 @@ export function openJokerDuelModal(duelTarget = 0) {
       rounds++;
       const d = handScore(dealer);
       if (d === 21) {
-        statusMsg = '🤝 Cùng đạt Xì Dách 21 ngay từ đầu — Hòa phỉnh!';
+        statusMsg = 'Cùng đạt Xì Dách 21 ngay từ đầu — Hòa phỉnh!';
       } else {
         wins++;
         const bonus = Math.round(activeBet * 1.5);
         chips += bonus;
         highlightWin = true;
-        statusMsg = `👑 XÌ DÁCH 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
+        statusMsg = `XÌ DÁCH 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
         setTimeout(() => playArcadeTone('win'), 90);
       }
       saveScore();
     } else if (duelTarget > 0 && rounds === 0) {
-      statusMsg = `⚔️ Thách đấu Sòng Bài: Hãy nâng tổng Phỉnh vượt mốc ${duelTarget}!`;
+      statusMsg = `Thách đấu Sòng Bài: Hãy nâng tổng Phỉnh vượt mốc ${duelTarget}!`;
     }
     paint();
   }
 
   function hit() {
     if (finished || dealerDrawing) return;
+    acted = true;
     player.push(deck.pop());
     freshTarget = 'player';
     playArcadeTone('card');
@@ -337,7 +349,7 @@ export function openJokerDuelModal(duelTarget = 0) {
       rounds++;
       chips = Math.max(0, chips - activeBet);
       saveScore();
-      statusMsg = `💥 Quá 21 điểm (${pScore}) — Quắc bài (-${activeBet} Phỉnh)!`;
+      statusMsg = `Quá 21 điểm (${pScore}) — Quắc bài (-${activeBet} Phỉnh)!`;
       setTimeout(() => playArcadeTone('lose'), 70);
       paint();
     } else if (player.length >= 5) {
@@ -349,7 +361,7 @@ export function openJokerDuelModal(duelTarget = 0) {
       chips += bonus;
       highlightWin = true;
       saveScore();
-      statusMsg = `🌟 NGŨ LINH 5 LÁ (${pScore} điểm ≤ 21)! Thưởng ×2 (+${bonus} Phỉnh)!`;
+      statusMsg = `NGŨ LINH 5 LÁ (${pScore} điểm ≤ 21)! Thưởng ×2 (+${bonus} Phỉnh)!`;
       setTimeout(() => playArcadeTone('win'), 80);
       paint();
     } else if (pScore === 21) {
@@ -362,6 +374,7 @@ export function openJokerDuelModal(duelTarget = 0) {
 
   function doubleDown() {
     if (finished || dealerDrawing || player.length !== 2 || chips < activeBet * 2) return;
+    acted = true;
     activeBet *= 2;
     playArcadeTone('chip');
     player.push(deck.pop());
@@ -374,7 +387,7 @@ export function openJokerDuelModal(duelTarget = 0) {
       rounds++;
       chips = Math.max(0, chips - activeBet);
       saveScore();
-      statusMsg = `💥 Nhân đôi (${activeBet}) nhưng quá 21 điểm (${pScore})!`;
+      statusMsg = `Nhân đôi (${activeBet}) nhưng quá 21 điểm (${pScore})!`;
       setTimeout(() => playArcadeTone('lose'), 90);
       paint();
     } else {
@@ -391,20 +404,20 @@ export function openJokerDuelModal(duelTarget = 0) {
       wins++;
       chips += activeBet;
       highlightWin = true;
-      statusMsg = `🏆 Nhà cái quắc (${d} điểm) — Bạn thắng +${activeBet} Phỉnh!`;
+      statusMsg = `Nhà cái quắc (${d} điểm) — Bạn thắng +${activeBet} Phỉnh!`;
       playArcadeTone('win');
     } else if (p > d) {
       wins++;
       chips += activeBet;
       highlightWin = true;
-      statusMsg = `🏆 Bạn thắng áp đảo (${p} – ${d}) · Nhận +${activeBet} Phỉnh!`;
+      statusMsg = `Bạn thắng áp đảo (${p} – ${d}) · Nhận +${activeBet} Phỉnh!`;
       playArcadeTone('win');
     } else if (p === d) {
-      statusMsg = `🤝 Hòa điểm (${p} – ${d}) · Hoàn lại phỉnh cược!`;
+      statusMsg = `Hòa điểm (${p} – ${d}) · Hoàn lại phỉnh cược!`;
       playArcadeTone('chip');
     } else {
       chips = Math.max(0, chips - activeBet);
-      statusMsg = `⚡ Nhà cái thắng (${d} – ${p}) · Trừ ${activeBet} Phỉnh`;
+      statusMsg = `Nhà cái thắng (${d} – ${p}) · Trừ ${activeBet} Phỉnh`;
       playArcadeTone('lose');
     }
     saveScore();
@@ -427,6 +440,7 @@ export function openJokerDuelModal(duelTarget = 0) {
 
   function stand() {
     if (finished || dealerDrawing) return;
+    acted = true;
     holeRevealed = true;
     freshTarget = 'hole';
     playArcadeTone('card');
@@ -481,9 +495,11 @@ export function openJokerDuelModal(duelTarget = 0) {
             <button type="button" class="jduel-close" data-jduel-close aria-label="Đóng">×</button>
           </div>
         </div>
+        ${renderStageBanner('ace', 'Sòng bài Monte Carlo')}
         <div class="rg-subbar">
           <div class="rg-pills">
             <button type="button" class="rg-pill active">Xì Dách 21 &amp; Ngũ Linh</button>
+            <button type="button" class="rg-pill" data-rgame-switch="baucua">Bầu Cua Hoàng Gia</button>
             <button type="button" class="rg-pill" data-rgame-switch="hilo">Cao Hay Thấp 52 Lá</button>
           </div>
         </div>
@@ -492,7 +508,7 @@ export function openJokerDuelModal(duelTarget = 0) {
           <div class="felt-arc-motto" aria-hidden="true">BLACKJACK PAYS 3 TO 2 ✦ DEALER STANDS ON ALL 17</div>
           <div class="jduel-top-row">
             <div class="jduel-zone">
-              <div class="jduel-label">NHÀ CÁI · TÚ AI <span>Điểm: <b>${dScore}</b></span></div>
+              <div class="jduel-label"><span class="croupier-badge">${CROUPIER_SVG}<em>NHÀ CÁI · TÚ AI</em></span> <span>Điểm: <b>${dScore}</b></span></div>
               <div class="jduel-hand fanned">${renderFannedHand(dealer, true)}</div>
             </div>
             <div class="jduel-shoe-corner" title="Hộp chia bài (${deck.length} lá)">
@@ -502,6 +518,7 @@ export function openJokerDuelModal(duelTarget = 0) {
           </div>
 
           <div class="jduel-status ${highlightWin ? 'is-highlight' : ''}">${statusMsg}</div>
+          <div class="felt-pot-row">${potChips(activeBet)}</div>
 
           <div class="jduel-zone player-zone">
             <div class="jduel-label">TAY BÀI CỦA BẠN (CƯỢC ${activeBet}) <span>Điểm: <b>${pScore}</b></span></div>
@@ -509,8 +526,8 @@ export function openJokerDuelModal(duelTarget = 0) {
           </div>
         </div>
 
-        ${finished ? `
-          <div class="hilo-bets" role="group" aria-label="Chọn phỉnh ván tới">
+        ${(finished || (!acted && !dealerDrawing)) ? `
+          <div class="hilo-bets" role="group" aria-label="Chọn phỉnh cược">
             ${[[10, 'blue'], [25, 'green'], [50, 'red'], [100, 'gold']].filter(([v]) => chips <= 0 || v <= chips || v === 10).map(([v, col]) =>
               `<button type="button" class="casino-chip ${col} ${bet === v ? 'active' : ''}" data-jduel-bet="${v}"><span>${chips > 0 ? Math.min(chips, v) : v}</span></button>`
             ).join('')}
@@ -545,14 +562,14 @@ export function openJokerDuelModal(duelTarget = 0) {
     if (e.target.closest('[data-jduel-odds]')) {
       const safe = deck.filter(c => handScore([...player, c]) <= 21).length;
       const pct = Math.round((safe / Math.max(1, deck.length)) * 100);
-      statusMsg = `💡 Xác suất an toàn nếu rút thêm: ${pct}% không quắc (${pct >= 52 ? 'Nên cân nhắc Rút' : 'Nên Dừng an toàn'})!`;
+      statusMsg = `Xác suất an toàn nếu rút thêm: ${pct}% không quắc (${pct >= 52 ? 'Nên cân nhắc Rút' : 'Nên Dừng an toàn'})!`;
       playArcadeTone('chip');
       paint();
       return;
     }
     if (e.target.closest('[data-jduel-duel]')) {
       await copyChallengeLink('ace', Math.max(chips, 250), 'THE ACE · Xì Dách 21');
-      statusMsg = '🔗 Đã sao chép Link Thách Đấu Phỉnh gửi bạn bè qua Zalo / Messenger!';
+      statusMsg = 'Đã sao chép Link Thách Đấu Phỉnh gửi bạn bè qua Zalo / Messenger!';
       playArcadeTone('chip');
       paint();
       return;
@@ -565,6 +582,10 @@ export function openJokerDuelModal(duelTarget = 0) {
     const betBtn = e.target.closest('[data-jduel-bet]');
     if (betBtn) {
       bet = Number(betBtn.dataset.jduelBet) || 25;
+      if (!finished && !acted) {
+        activeBet = Math.max(1, Math.min(bet, chips));
+        statusMsg = `Đã đổi cược thành ${activeBet} Phỉnh — Chọn Rút bài, Dừng hoặc Nhân đôi!`;
+      }
       playArcadeTone('chip');
       paint();
       return;
