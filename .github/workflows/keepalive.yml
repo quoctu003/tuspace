@@ -1,7 +1,9 @@
 name: Render Keep-Alive
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Warm up Render health endpoint
+      - name: Warm up Render health and public profile endpoints
         run: |
-          response=$(curl -fsSL --max-time 75 --retry 2 --retry-delay 5 https://tuspace.onrender.com/health)
-          echo "Render health response: $response"
+          health=$(curl -fsSL --compressed --max-time 75 --retry 2 --retry-delay 5 https://tuspace.onrender.com/health)
+          echo "Render health response: $health"
+          curl -fsSL --compressed --max-time 30 https://tuspace.onrender.com/ > /dev/null

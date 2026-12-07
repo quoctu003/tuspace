@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Claims;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using TuInbox;
@@ -62,6 +64,14 @@ builder.Services.AddAuthentication("Cookies").AddCookie(o=>{
  o.Events.OnValidatePrincipal=async c=>{var id=c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);var stamp=c.Principal?.FindFirstValue("stamp");var ver=c.Principal?.FindFirstValue("auth_v");if(ver!="2"||string.IsNullOrEmpty(id)||string.IsNullOrEmpty(stamp)){c.RejectPrincipal();await c.HttpContext.SignOutAsync("Cookies");return;}try{var db=c.HttpContext.RequestServices.GetRequiredService<InboxDb>();if(!await db.Accounts.AsNoTracking().AnyAsync(u=>u.Id==id&&u.Stamp==stamp&&!u.Disabled)){c.RejectPrincipal();await c.HttpContext.SignOutAsync("Cookies");}}catch{}};
 });
 builder.Services.AddAuthorization();
+builder.Services.AddResponseCompression(o=>{
+ o.EnableForHttps=true;
+ o.Providers.Add<BrotliCompressionProvider>();
+ o.Providers.Add<GzipCompressionProvider>();
+ o.MimeTypes=ResponseCompressionDefaults.MimeTypes.Concat(["font/woff2","application/manifest+json","image/svg+xml"]).Where(m=>!m.Equals("text/event-stream",StringComparison.OrdinalIgnoreCase));
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(o=>o.Level=CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(o=>o.Level=CompressionLevel.Fastest);
 builder.Services.AddHsts(o=>{o.MaxAge=TimeSpan.FromDays(365);o.IncludeSubDomains=true;});
 builder.Services.AddRateLimiter(o=>{
  o.RejectionStatusCode=429;
@@ -147,28 +157,34 @@ app.Use(async(ctx,next)=>{if(ctx.Request.Path.StartsWithSegments("/api")&&!HttpM
 var sourceRoot=Path.GetFullPath("../site/dist",app.Environment.ContentRootPath);
 var staticRoot=Directory.Exists(sourceRoot)?sourceRoot:Path.Combine(app.Environment.ContentRootPath,"wwwroot");
 var staticProvider=new PhysicalFileProvider(staticRoot);
+app.UseWhen(c=>!c.Request.Path.StartsWithSegments("/api/events"),b=>b.UseResponseCompression());
 app.UseDefaultFiles(new DefaultFilesOptions{FileProvider=staticProvider});
 app.UseStaticFiles(new StaticFileOptions{
  FileProvider=staticProvider,
  OnPrepareResponse=ctx=>{
   var name=ctx.File.Name;
-  if(app.Environment.IsDevelopment()||name.EndsWith(".html",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webmanifest",StringComparison.OrdinalIgnoreCase)){
-   var isFont=name.EndsWith(".woff2",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase);
-   ctx.Context.Response.Headers.CacheControl=isFont?"no-cache":"no-store, no-cache, must-revalidate, max-age=0";
-   if(!isFont){ctx.Context.Response.Headers.Pragma="no-cache";ctx.Context.Response.Headers.Expires="0";}
-  }else if(name.EndsWith(".js",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".css",StringComparison.OrdinalIgnoreCase)){
+  var isHtmlOrManifest=name.EndsWith(".html",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webmanifest",StringComparison.OrdinalIgnoreCase);
+  if(isHtmlOrManifest){
+   ctx.Context.Response.Headers.CacheControl="no-store, no-cache, must-revalidate, max-age=0";
+   ctx.Context.Response.Headers.Pragma="no-cache";ctx.Context.Response.Headers.Expires="0";
+  }else if(app.Environment.IsDevelopment()){
    ctx.Context.Response.Headers.CacheControl="no-cache";
+  }else if(ctx.Context.Request.Query.ContainsKey("v")||name.EndsWith(".woff2",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webp",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".png",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpeg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".svg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".ico",StringComparison.OrdinalIgnoreCase)){
+   ctx.Context.Response.Headers.CacheControl="public, max-age=31536000, immutable";
+  }else{
+   ctx.Context.Response.Headers.CacheControl="public, max-age=600, stale-while-revalidate=86400";
   }
  }
 });
 
 app.MapMethods("/health",["GET","HEAD"],async(InboxDb db)=>{var ok=false;try{ok=await db.Database.CanConnectAsync();}catch{}return ok?Results.Ok(new{status="ok",application="TuSpace",database="ok",instance=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(storage.TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant())))[..16]}):Results.Json(new{status="error",application="TuSpace",database="unavailable"},statusCode:503);});
 app.MapGet("/api/session",async(HttpContext ctx,InboxDb db,IAntiforgery csrf,SiteStore site)=>{
- var id=ctx.User.FindFirstValue(ClaimTypes.NameIdentifier);var user=await db.Accounts.FirstOrDefaultAsync(u=>u.Id==id);
+ var id=ctx.User.FindFirstValue(ClaimTypes.NameIdentifier);
+ var user=string.IsNullOrEmpty(id)?null:await db.Accounts.FirstOrDefaultAsync(u=>u.Id==id);
  var shops=user==null?[]:await (from m in db.Members join s in db.Shops on m.ShopId equals s.Id where m.UserId==id&&m.Active select new{s.Id,s.Name,m.Role}).ToListAsync();
  var recoveryCodesCount=user==null?0:await db.RecoveryCodes.CountAsync(x=>x.UserId==user.Id&&!x.Used);
  var siteSnap=site.Read();
- return Results.Ok(new{csrf=csrf.GetAndStoreTokens(ctx).RequestToken,user=user==null?null:new{user.Id,user.Name,user.Email,user.UserName},shopId=ctx.User.FindFirstValue("shop"),shops,isSiteOwner=site.IsOwner(id),ownerAccountId=siteSnap.OwnerAccountId,ownerPhoto=siteSnap.Profile.Photo,canSetupOwner=PersonalSiteEndpoints.CanSetup(ctx,app.Environment,site),aiEnabled=site.CanUseAi(id)||!string.IsNullOrEmpty(app.Configuration["AI:ApiKey"])&&!string.IsNullOrEmpty(app.Configuration["AI:Model"]),geminiConfigured=site.HasKey(id),sharedAiAvailable=site.HasSharedKey(),aiModel=site.ModelFor(id),recoveryCodesCount,storageLimitBytes=maxShopBytes,settings=siteSnap.Settings});
+ return Results.Ok(new{csrf=csrf.GetAndStoreTokens(ctx).RequestToken,user=user==null?null:new{user.Id,user.Name,user.Email,user.UserName},shopId=ctx.User.FindFirstValue("shop"),shops,isSiteOwner=site.IsOwner(id),ownerAccountId=siteSnap.OwnerAccountId,ownerPhoto=user==null?"":siteSnap.Profile.Photo,canSetupOwner=PersonalSiteEndpoints.CanSetup(ctx,app.Environment,site),aiEnabled=site.CanUseAi(id)||!string.IsNullOrEmpty(app.Configuration["AI:ApiKey"])&&!string.IsNullOrEmpty(app.Configuration["AI:Model"]),geminiConfigured=site.HasKey(id),sharedAiAvailable=site.HasSharedKey(),aiModel=site.ModelFor(id),recoveryCodesCount,storageLimitBytes=maxShopBytes,settings=siteSnap.Settings});
 });
 app.MapPost("/api/register",async(JsonElement input,InboxDb db,HttpContext ctx,SiteStore site,SecurityShield shield)=>{
  if(!site.Read().Settings.RegistrationOpen)throw new InboxFault("Website đang tạm đóng đăng ký. Nếu đã có tài khoản, bạn vẫn có thể đăng nhập.",403);
