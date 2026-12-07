@@ -1,6 +1,6 @@
 // Multi-Plane 3D Festival & Seasonal Event Stage Engine (Noel · Tết Nguyên Đán · Trung Thu · Halloween · Default Royal Cosmic).
 // Pure GPU-composited SVG + 3D CSS parallax planes (zero extra <canvas>, zero <p> inside #bo-bai, zero external requests).
-import { resolveEventTheme } from './portfolio-motion.js?v=3d57';
+import { resolveEventTheme } from './portfolio-motion.js?v=3d58';
 
 export const EVENT_THEME_CATALOG = [
   ['default', 'Vũ Trụ Hoàng Gia (Mặc định)', '✨', 'Giữ nguyên giao diện gốc · Hành tinh pha lê & Bốn mùa 3D'],
@@ -19,11 +19,11 @@ export function getActiveEventTheme() {
 export function getEventCardArtUrl(cardNum, themeOverride) {
   const n = Math.max(1, Math.min(6, Number(cardNum) || 1));
   const theme = themeOverride ? resolveEventTheme(themeOverride) : getActiveEventTheme();
-  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d57`;
-  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d57`;
-  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d57`;
-  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d57`;
-  return `cards/card-${n}.webp?v=3d57`;
+  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d58`;
+  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d58`;
+  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d58`;
+  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d58`;
+  return `cards/card-${n}.webp?v=3d58`;
 }
 
 const SANTA_HAT_SVG = `<svg viewBox="0 0 88 66" aria-hidden="true">
@@ -206,7 +206,7 @@ function renderTopCanopy(theme) {
     </div>`;
 }
 
-// Anchored 3D Amphitheater Diorama inside #bo-bai (frames the 6 Royal Deck cards & centered 3D Destiny Die; zero <p> tags!)
+// Anchored 3D Amphitheater Diorama inside #bo-bai (physically-shaded multi-stop gradients, zero CSS filter blur, zero <p> tags!)
 function renderDeckDiorama(theme) {
   if (theme === 'noel') {
     return `
@@ -214,79 +214,130 @@ function renderDeckDiorama(theme) {
         <svg viewBox="0 0 360 170">
           <defs>
             <radialGradient id="evNoelMoonGlow" cx="72%" cy="48%" r="48%">
-              <stop offset="0%" stop-color="#fffef2" stop-opacity=".98"/>
-              <stop offset="36%" stop-color="#fef3c7" stop-opacity=".86"/>
-              <stop offset="64%" stop-color="#7dd3fc" stop-opacity=".24"/>
+              <stop offset="0%" stop-color="#fffef5" stop-opacity=".98"/>
+              <stop offset="36%" stop-color="#fef3c7" stop-opacity=".82"/>
+              <stop offset="68%" stop-color="#7dd3fc" stop-opacity=".22"/>
               <stop offset="100%" stop-color="#050e24" stop-opacity="0"/>
             </radialGradient>
+            <radialGradient id="evNoelMoonDisc" cx="35%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/>
+            </radialGradient>
           </defs>
-          <circle cx="266" cy="82" r="80" fill="url(#evNoelMoonGlow)"/>
-          <circle cx="266" cy="82" r="42" fill="#fffbeb"/>
-          <g class="ev-sleigh-flight" fill="#0b1530">
+          <circle cx="266" cy="82" r="82" fill="url(#evNoelMoonGlow)"/>
+          <circle cx="266" cy="82" r="42" fill="url(#evNoelMoonDisc)"/>
+          <circle cx="252" cy="74" r="8" fill="#f59e0b" opacity=".12"/>
+          <circle cx="278" cy="92" r="11" fill="#f59e0b" opacity=".1"/>
+          <g class="ev-sleigh-flight" fill="#09132c">
             <path d="M74 102 C88 102 100 97 108 88 L136 88 L141 98 L79 98 Z"/>
             <path d="M68 106 C90 110 128 108 146 101" stroke="#fde68a" stroke-width="2" fill="none"/>
             <circle cx="104" cy="78" r="6.8"/>
             <g transform="translate(166,80) scale(.92)">
               <ellipse cx="14" cy="8" rx="13" ry="6.5"/><path d="M24 4 L31 -6 L35 -4 L28 7 Z"/>
-              <path d="M31 -6 L28 -14 M31 -6 L36 -13" stroke="#0b1530" stroke-width="1.8"/>
-              <path d="M6 13 L2 23 M11 13 L10 23 M21 13 L23 23 M25 12 L30 21" stroke="#0b1530" stroke-width="2"/>
+              <path d="M31 -6 L28 -14 M31 -6 L36 -13" stroke="#09132c" stroke-width="1.8"/>
+              <path d="M6 13 L2 23 M11 13 L10 23 M21 13 L23 23 M25 12 L30 21" stroke="#09132c" stroke-width="2"/>
             </g>
             <g transform="translate(210,71) scale(.88)">
               <ellipse cx="14" cy="8" rx="13" ry="6.5"/><path d="M24 4 L31 -6 L35 -4 L28 7 Z"/>
-              <path d="M31 -6 L28 -14 M31 -6 L36 -13" stroke="#0b1530" stroke-width="1.8"/>
-              <circle cx="36" cy="-4" r="2.3" fill="#ef4444"/>
+              <path d="M31 -6 L28 -14 M31 -6 L36 -13" stroke="#09132c" stroke-width="1.8"/>
+              <circle cx="36" cy="-4" r="2.6" fill="#ef4444"/>
             </g>
-            <path d="M138 90 Q176 84 220 77" stroke="#fde047" stroke-width="1.2" fill="none" opacity=".8"/>
+            <path d="M138 90 Q176 84 220 77" stroke="#fde047" stroke-width="1.2" fill="none" opacity=".82"/>
           </g>
         </svg>
       </div>
       <div class="ev-diorama-side left">
         <svg viewBox="0 0 240 500">
-          <polygon points="78,36 85,54 104,54 89,65 95,83 78,72 61,83 67,65 52,54 71,54" fill="#fde047"/>
-          <polygon points="78,72 10,188 148,188" fill="#0f4c2c"/>
-          <polygon points="78,138 -6,288 164,288" fill="#14532d"/>
-          <polygon points="78,216 -18,402 184,402" fill="#0c3b21"/>
-          <path d="M36 162 Q78 180 120 160 M14 248 Q78 274 142 244 M-2 344 Q82 380 166 340" stroke="#fde68a" stroke-width="2.4" fill="none" stroke-dasharray="4 8"/>
-          <path d="M26 186 Q78 198 130 186 M6 286 Q78 302 152 286 M-8 398 Q82 416 176 398" stroke="#e2effc" stroke-width="6.5" fill="none" stroke-linecap="round" opacity=".88"/>
-          <circle class="ev-bulb b1" cx="58" cy="148" r="6.5" fill="#ef4444"/><circle class="ev-bulb b2" cx="98" cy="170" r="6" fill="#fbbf24"/>
-          <circle class="ev-bulb b3" cx="42" cy="236" r="7" fill="#fde047"/><circle class="ev-bulb b1" cx="108" cy="256" r="7" fill="#ef4444"/>
-          <circle class="ev-bulb b2" cx="34" cy="336" r="7.5" fill="#38bdf8"/><circle class="ev-bulb b3" cx="94" cy="352" r="8" fill="#fbbf24"/>
+          <defs>
+            <linearGradient id="evPineTier1" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#34d399"/><stop offset="45%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+            <linearGradient id="evPineTier2" x1="12%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/><stop offset="52%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/>
+            </linearGradient>
+            <linearGradient id="evGiftGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <linearGradient id="evGiftRed" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f43f5e"/><stop offset="55%" stop-color="#be123c"/><stop offset="100%" stop-color="#4c0519"/>
+            </linearGradient>
+            <radialGradient id="evWarmBloom"><stop offset="0%" stop-color="#fffbeb" stop-opacity=".95"/><stop offset="45%" stop-color="#fde047" stop-opacity=".45"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse cx="82" cy="476" rx="92" ry="18" fill="#020617" opacity=".48"/>
+          <rect x="68" y="388" width="22" height="44" rx="4" fill="#451a03"/>
+          <polygon points="78,210 -18,404 184,404" fill="url(#evPineTier2)"/>
+          <path d="M-12 402 C18 388 46 412 78 398 C112 412 146 388 180 402 L172 414 C138 404 112 420 78 408 C44 420 18 404 -6 414 Z" fill="#f1f5f9"/>
+          <polygon points="78,134 -6,290 164,290" fill="url(#evPineTier1)"/>
+          <path d="M-2 288 C26 276 52 298 78 286 C106 298 134 276 160 288 L152 298 C128 290 104 304 78 295 C50 304 24 290 4 298 Z" fill="#f8fafc"/>
+          <polygon points="78,68 10,188 148,188" fill="url(#evPineTier2)"/>
+          <path d="M14 186 C36 176 58 194 78 184 C98 194 122 176 144 186 L138 195 C118 188 98 199 78 192 C58 199 36 188 20 195 Z" fill="#ffffff"/>
+          <circle cx="78" cy="58" r="26" fill="url(#evWarmBloom)"/>
+          <polygon points="78,34 85,52 104,52 89,63 95,81 78,70 61,81 67,63 52,52 71,52" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+          <path d="M36 162 Q78 180 120 160 M14 248 Q78 274 142 244 M-2 344 Q82 380 166 340" stroke="#fde68a" stroke-width="2.2" fill="none" stroke-dasharray="3 7"/>
+          <circle cx="58" cy="148" r="14" fill="url(#evWarmBloom)"/><circle class="ev-bulb b1" cx="58" cy="148" r="5.8" fill="#fb7185"/>
+          <circle cx="98" cy="170" r="14" fill="url(#evWarmBloom)"/><circle class="ev-bulb b2" cx="98" cy="170" r="5.5" fill="#fef08a"/>
+          <circle cx="42" cy="236" r="15" fill="url(#evWarmBloom)"/><circle class="ev-bulb b3" cx="42" cy="236" r="6.2" fill="#fde047"/>
+          <circle cx="108" cy="256" r="15" fill="url(#evWarmBloom)"/><circle class="ev-bulb b1" cx="108" cy="256" r="6.2" fill="#f43f5e"/>
+          <circle cx="34" cy="336" r="16" fill="url(#evWarmBloom)"/><circle class="ev-bulb b2" cx="34" cy="336" r="6.8" fill="#7dd3fc"/>
+          <circle cx="94" cy="352" r="16" fill="url(#evWarmBloom)"/><circle class="ev-bulb b3" cx="94" cy="352" r="7" fill="#fef08a"/>
           <g transform="translate(8,406)">
-            <rect x="0" y="12" width="74" height="66" rx="5" fill="#b45309"/><rect x="30" y="12" width="14" height="66" fill="#dc2626"/>
-            <rect x="-3" y="6" width="80" height="14" rx="4" fill="#d97706"/><rect x="30" y="6" width="14" height="14" fill="#ef4444"/>
-            <path d="M37 6 C21 -10 13 6 33 8 Z M37 6 C53 -10 61 6 41 8 Z" fill="#ef4444"/>
+            <rect x="0" y="12" width="74" height="64" rx="6" fill="url(#evGiftGold)" stroke="#fef3c7" stroke-width="1.2"/>
+            <rect x="30" y="12" width="14" height="64" fill="#be123c"/>
+            <rect x="-3" y="6" width="80" height="14" rx="4" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/>
+            <rect x="30" y="6" width="14" height="14" fill="#e11d48"/>
+            <path d="M37 6 C21 -10 13 6 33 8 Z M37 6 C53 -10 61 6 41 8 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width=".8"/>
           </g>
           <g transform="translate(92,424)">
-            <rect x="0" y="8" width="56" height="48" rx="4" fill="#dc2626"/><rect x="22" y="8" width="11" height="48" fill="#fde047"/>
+            <rect x="0" y="8" width="56" height="48" rx="5" fill="url(#evGiftRed)" stroke="#fecdd3" stroke-width="1.1"/>
+            <rect x="22" y="8" width="11" height="48" fill="#fbbf24"/>
             <path d="M27 8 C15 -5 9 7 24 8 Z M27 8 C39 -5 45 7 30 8 Z" fill="#fde047"/>
           </g>
         </svg>
       </div>
       <div class="ev-diorama-side right">
         <svg viewBox="0 0 240 500">
-          <g transform="translate(76,168)">
-            <rect x="18" y="64" width="144" height="152" fill="#3b2316"/>
-            <polygon points="4,68 90,6 176,68" fill="#e2effc"/>
-            <polygon points="14,68 90,16 166,68" fill="#5c341f"/>
-            <path d="M4 68 Q90 80 176 68" stroke="#ffffff" stroke-width="9" fill="none" stroke-linecap="round"/>
-            <rect class="ev-bulb b2" x="42" y="92" width="30" height="38" rx="4" fill="#fde047"/>
-            <rect class="ev-bulb b1" x="102" y="92" width="30" height="38" rx="4" fill="#fbbf24"/>
-            <rect class="ev-bulb b3" x="42" y="148" width="30" height="40" rx="4" fill="#fbbf24"/>
-            <rect class="ev-bulb b2" x="102" y="148" width="30" height="40" rx="4" fill="#fde047"/>
+          <defs>
+            <radialGradient id="evSnowBall" cx="34%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>
+            </radialGradient>
+            <linearGradient id="evCabinWood" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5c341f"/><stop offset="55%" stop-color="#3b2113"/><stop offset="100%" stop-color="#1f1008"/>
+            </linearGradient>
+            <radialGradient id="evWinGlow"><stop offset="0%" stop-color="#fffef0"/><stop offset="55%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></radialGradient>
+          </defs>
+          <ellipse cx="148" cy="478" rx="88" ry="18" fill="#020617" opacity=".46"/>
+          <g transform="translate(72,166)">
+            <rect x="128" y="14" width="22" height="44" rx="3" fill="#475569"/>
+            <ellipse cx="139" cy="14" rx="13" ry="4.5" fill="#f8fafc"/>
+            <rect x="18" y="64" width="144" height="154" rx="4" fill="url(#evCabinWood)" stroke="#78350f" stroke-width="1.5"/>
+            <line x1="18" y1="96" x2="162" y2="96" stroke="#29150b" stroke-width="2"/><line x1="18" y1="128" x2="162" y2="128" stroke="#29150b" stroke-width="2"/><line x1="18" y1="162" x2="162" y2="162" stroke="#29150b" stroke-width="2"/>
+            <polygon points="2,68 90,6 178,68" fill="#e2effc"/>
+            <polygon points="12,68 90,15 168,68" fill="#452312"/>
+            <path d="M2 68 C34 80 62 66 90 75 C118 66 146 80 178 68" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <rect class="ev-bulb b2" x="40" y="90" width="32" height="40" rx="5" fill="url(#evWinGlow)" stroke="#78350f" stroke-width="2.2"/>
+            <path d="M56 90 v40 M40 110 h32" stroke="#5c341f" stroke-width="2"/>
+            <rect class="ev-bulb b1" x="102" y="90" width="32" height="40" rx="5" fill="url(#evWinGlow)" stroke="#78350f" stroke-width="2.2"/>
+            <path d="M118 90 v40 M102 110 h32" stroke="#5c341f" stroke-width="2"/>
+            <rect class="ev-bulb b3" x="40" y="148" width="32" height="42" rx="5" fill="url(#evWinGlow)" stroke="#78350f" stroke-width="2.2"/>
+            <rect class="ev-bulb b2" x="102" y="148" width="32" height="42" rx="5" fill="url(#evWinGlow)" stroke="#78350f" stroke-width="2.2"/>
           </g>
-          <g stroke="#5c3a24" stroke-width="6.5" stroke-linecap="round">
+          <g stroke="#4a2c18" stroke-width="6.5" stroke-linecap="round">
             <line x1="22" y1="422" x2="22" y2="472"/><line x1="64" y1="414" x2="64" y2="468"/><line x1="106" y1="408" x2="106" y2="464"/>
             <line x1="12" y1="434" x2="116" y2="418"/><line x1="12" y1="454" x2="116" y2="438"/>
           </g>
+          <path d="M12 431 L116 415" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
           <g class="ev-snowman-bob" transform="translate(174,380)">
-            <circle cx="0" cy="56" r="40" fill="#f1f5f9"/>
-            <circle cx="0" cy="4" r="28" fill="#ffffff"/>
-            <path d="M-24 -10 C-20 -34 20 -34 24 -10 Z" fill="#dc2626"/>
-            <rect x="-26" y="-13" width="52" height="9" rx="4.5" fill="#ffffff"/>
-            <circle cx="0" cy="-32" r="6.5" fill="#ffffff"/>
-            <circle cx="-9" cy="0" r="3" fill="#0f172a"/><circle cx="8" cy="0" r="3" fill="#0f172a"/>
-            <polygon points="-2,4 -19,9 -2,12" fill="#f97316"/>
-            <path d="M-22 23 Q0 31 22 23" stroke="#dc2626" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <ellipse cx="0" cy="96" rx="44" ry="11" fill="#020617" opacity=".38"/>
+            <circle cx="0" cy="56" r="40" fill="url(#evSnowBall)"/>
+            <circle cx="0" cy="44" r="3.2" fill="#1e293b"/><circle cx="0" cy="58" r="3.2" fill="#1e293b"/><circle cx="0" cy="72" r="3.2" fill="#1e293b"/>
+            <circle cx="0" cy="4" r="28" fill="url(#evSnowBall)"/>
+            <path d="M-24 -10 C-20 -35 20 -35 24 -10 Z" fill="#dc2626"/>
+            <rect x="-26" y="-13" width="52" height="9" rx="4.5" fill="#f8fafc"/>
+            <circle cx="0" cy="-33" r="6.8" fill="#ffffff"/>
+            <circle cx="-9" cy="0" r="3.2" fill="#0f172a"/><circle cx="-10" cy="-1" r="1.1" fill="#ffffff"/>
+            <circle cx="8" cy="0" r="3.2" fill="#0f172a"/><circle cx="7" cy="-1" r="1.1" fill="#ffffff"/>
+            <polygon points="-2,4 -21,9 -2,12" fill="#ea580c"/>
+            <path d="M-22 23 Q0 31 22 23" stroke="#be123c" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M10 26 L16 50" stroke="#dc2626" stroke-width="8.5" stroke-linecap="round"/>
           </g>
         </svg>
       </div>
@@ -296,48 +347,82 @@ function renderDeckDiorama(theme) {
     return `
       <div class="ev-diorama-side left">
         <svg viewBox="0 0 240 500">
-          <path d="M-12 132 Q48 164 98 144 M-8 214 Q54 230 88 208" stroke="#5c2814" stroke-width="5" fill="none"/>
+          <defs>
+            <radialGradient id="evLionHead" cx="38%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#ff4d4f"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+            <linearGradient id="evScrollSilk" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dc2626"/><stop offset="50%" stop-color="#991b1b"/><stop offset="100%" stop-color="#5c0a0a"/>
+            </linearGradient>
+          </defs>
+          <path d="M-12 132 Q48 164 104 140 M-8 214 Q54 230 92 204" stroke="#451a03" stroke-width="5.5" fill="none" stroke-linecap="round"/>
           <g fill="#fde047">
-            <circle cx="46" cy="148" r="9.5"/><circle cx="60" cy="154" r="8.5"/><circle cx="53" cy="151" r="3.2" fill="#dc2626"/>
-            <circle cx="88" cy="142" r="8.5"/><circle cx="70" cy="214" r="9.5"/><circle cx="82" cy="208" r="8"/>
+            <circle cx="44" cy="146" r="8"/><circle cx="55" cy="142" r="7.5"/><circle cx="55" cy="153" r="7.5"/><circle cx="44" cy="155" r="7.5"/><circle cx="50" cy="149" r="3.4" fill="#b91c1c"/>
+            <circle cx="92" cy="140" r="7.5"/><circle cx="102" cy="144" r="7"/><circle cx="97" cy="142" r="3" fill="#b91c1c"/>
+            <circle cx="70" cy="212" r="8.5"/><circle cx="81" cy="208" r="8"/><circle cx="76" cy="210" r="3.2" fill="#b91c1c"/>
           </g>
           <g class="ev-lion-bob" transform="translate(8,274)">
-            <ellipse cx="74" cy="62" rx="60" ry="48" fill="#dc2626" stroke="#fde047" stroke-width="3.5"/>
-            <path d="M22 46 Q74 16 126 46" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
-            <circle cx="50" cy="52" r="14" fill="#ffffff"/><circle cx="50" cy="52" r="7" fill="#111827"/>
-            <circle cx="98" cy="52" r="14" fill="#ffffff"/><circle cx="98" cy="52" r="7" fill="#111827"/>
-            <circle cx="74" cy="29" r="8.5" fill="#fde047"/>
-            <path d="M36 80 Q74 98 112 80" fill="#7f1d1d" stroke="#fde047" stroke-width="2.8"/>
-            <rect x="38" y="94" width="72" height="114" rx="6" fill="#b91c1c" stroke="#fde047" stroke-width="2.8"/>
-            <text x="74" y="122" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Chúc</text>
-            <text x="74" y="144" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Mừng</text>
-            <text x="74" y="166" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Năm</text>
-            <text x="74" y="188" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Mới</text>
+            <ellipse cx="74" cy="212" rx="62" ry="12" fill="#090204" opacity=".48"/>
+            <ellipse cx="74" cy="62" rx="62" ry="49" fill="url(#evLionHead)" stroke="#fde047" stroke-width="3.2"/>
+            <path d="M18 48 Q46 22 74 34 Q102 22 130 48" stroke="#ffffff" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <polygon points="74,4 66,26 82,26" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.5"/>
+            <circle cx="50" cy="52" r="15" fill="#ffffff" stroke="#fde047" stroke-width="2"/><circle cx="50" cy="52" r="7.5" fill="#0f172a"/><circle cx="47" cy="49" r="2.5" fill="#ffffff"/>
+            <circle cx="98" cy="52" r="15" fill="#ffffff" stroke="#fde047" stroke-width="2"/><circle cx="98" cy="52" r="7.5" fill="#0f172a"/><circle cx="95" cy="49" r="2.5" fill="#ffffff"/>
+            <circle cx="74" cy="30" r="8.5" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
+            <path d="M32 80 Q74 100 116 80" fill="#450a0a" stroke="#fde047" stroke-width="2.8"/>
+            <path d="M30 84 Q74 96 118 84" stroke="#f8fafc" stroke-width="4.5" fill="none" stroke-dasharray="6 5"/>
+            <rect x="32" y="92" width="84" height="7" rx="3.5" fill="#f59e0b"/>
+            <rect x="38" y="97" width="72" height="110" rx="4" fill="url(#evScrollSilk)" stroke="#fde047" stroke-width="2.4"/>
+            <rect x="32" y="205" width="84" height="7" rx="3.5" fill="#f59e0b"/>
+            <text x="74" y="123" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Chúc</text>
+            <text x="74" y="145" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Mừng</text>
+            <text x="74" y="167" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Năm</text>
+            <text x="74" y="189" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Mới</text>
           </g>
         </svg>
       </div>
       <div class="ev-diorama-side right">
         <svg viewBox="0 0 240 500">
-          <path d="M56 136 Q156 120 252 74 L252 146 L70 164 Z" fill="#2b1924" stroke="#fde047" stroke-width="2"/>
+          <defs>
+            <radialGradient id="evMelon" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#4ade80"/><stop offset="48%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/>
+            </radialGradient>
+            <linearGradient id="evChungLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#65a30d"/><stop offset="55%" stop-color="#3f6212"/><stop offset="100%" stop-color="#1a2e05"/>
+            </linearGradient>
+            <radialGradient id="evTetLant" cx="50%" cy="46%" r="58%">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="42%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="136" cy="478" rx="92" ry="15" fill="#090204" opacity=".48"/>
+          <path d="M52 138 Q152 118 252 68 L252 148 L68 166 Z" fill="#291218" stroke="#fbbf24" stroke-width="2.2"/>
+          <path d="M64 148 Q154 130 248 88" stroke="#78350f" stroke-width="4" fill="none" stroke-dasharray="10 6"/>
           <g class="ev-lantern-swing s1" style="transform-origin:114px 160px">
-            <line x1="114" y1="160" x2="114" y2="186" stroke="#fde047" stroke-width="2"/>
-            <ellipse cx="114" cy="210" rx="25" ry="21" fill="#ef4444" stroke="#fde047" stroke-width="2"/>
+            <line x1="114" y1="160" x2="114" y2="186" stroke="#fde047" stroke-width="2.2"/>
+            <rect x="102" y="185" width="24" height="5" rx="2" fill="#f59e0b"/>
+            <ellipse cx="114" cy="210" rx="26" ry="21" fill="url(#evTetLant)" stroke="#fde047" stroke-width="2"/>
+            <rect x="103" y="229" width="22" height="5" rx="2" fill="#f59e0b"/>
+            <path d="M110 234 v18 M114 234 v22 M118 234 v18" stroke="#ef4444" stroke-width="2"/>
           </g>
-          <rect x="160" y="206" width="56" height="128" rx="4" fill="#991b1b" stroke="#fde047" stroke-width="2.4"/>
+          <rect x="156" y="202" width="64" height="6" rx="3" fill="#f59e0b"/>
+          <rect x="160" y="207" width="56" height="126" rx="3" fill="url(#evScrollSilk)" stroke="#fde047" stroke-width="2.2"/>
+          <rect x="156" y="331" width="64" height="6" rx="3" fill="#f59e0b"/>
           <text x="188" y="236" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Vạn</text>
           <text x="188" y="261" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Sự</text>
           <text x="188" y="286" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Như</text>
           <text x="188" y="311" text-anchor="middle" fill="#fde68a" font-family="Georgia,serif" font-weight="700" font-size="13.5">Ý</text>
           <g transform="translate(124,394)">
-            <circle cx="50" cy="24" r="44" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+            <circle cx="50" cy="24" r="44" fill="url(#evMelon)" stroke="#14532d" stroke-width="2.5"/>
             <path d="M28 -15 Q40 24 28 63 M50 -20 Q60 24 50 68 M72 -15 Q82 24 72 63" stroke="#052e16" stroke-width="3.2" fill="none"/>
+            <path d="M48 -20 C50 -29 58 -31 62 -26" stroke="#4d7c0f" stroke-width="3" fill="none" stroke-linecap="round"/>
             <polygon points="44,4 64,24 44,44 24,24" fill="#dc2626" stroke="#fde047" stroke-width="1.8"/>
             <text x="44" y="29" text-anchor="middle" fill="#fde047" font-family="Georgia,serif" font-weight="700" font-size="11.5">Tết</text>
           </g>
-          <g transform="translate(52,420)">
-            <rect x="0" y="0" width="80" height="54" rx="6" fill="#3f6212" stroke="#bef264" stroke-width="2"/>
-            <line x1="26" y1="0" x2="26" y2="54" stroke="#fef9c3" stroke-width="2.2"/><line x1="54" y1="0" x2="54" y2="54" stroke="#fef9c3" stroke-width="2.2"/>
-            <line x1="0" y1="18" x2="80" y2="18" stroke="#fef9c3" stroke-width="2.2"/><line x1="0" y1="36" x2="80" y2="36" stroke="#fef9c3" stroke-width="2.2"/>
+          <g transform="translate(48,418)">
+            <rect x="0" y="0" width="84" height="56" rx="7" fill="url(#evChungLeaf)" stroke="#a3e635" stroke-width="1.8"/>
+            <line x1="27" y1="0" x2="27" y2="56" stroke="#fef9c3" stroke-width="2.4"/><line x1="56" y1="0" x2="56" y2="56" stroke="#fef9c3" stroke-width="2.4"/>
+            <line x1="0" y1="19" x2="84" y2="19" stroke="#fef9c3" stroke-width="2.4"/><line x1="0" y1="38" x2="84" y2="38" stroke="#fef9c3" stroke-width="2.4"/>
+            <polygon points="42,17 53,28 42,39 31,28" fill="#dc2626" stroke="#fde047" stroke-width="1.2"/>
           </g>
         </svg>
       </div>
@@ -349,45 +434,93 @@ function renderDeckDiorama(theme) {
         <svg viewBox="0 0 360 180">
           <defs>
             <radialGradient id="evTtMoon" cx="72%" cy="48%" r="48%">
-              <stop offset="0%" stop-color="#fffef0"/><stop offset="44%" stop-color="#fde047" stop-opacity=".92"/>
-              <stop offset="72%" stop-color="#f59e0b" stop-opacity=".28"/><stop offset="100%" stop-color="#080e26" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#fffef5"/><stop offset="44%" stop-color="#fde047" stop-opacity=".9"/>
+              <stop offset="72%" stop-color="#f59e0b" stop-opacity=".26"/><stop offset="100%" stop-color="#080e26" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="evTtDisc" cx="36%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/>
             </radialGradient>
           </defs>
           <circle cx="264" cy="86" r="84" fill="url(#evTtMoon)"/>
-          <circle cx="264" cy="86" r="46" fill="#fef9c3"/>
+          <circle cx="264" cy="86" r="46" fill="url(#evTtDisc)"/>
+          <circle cx="250" cy="76" r="10" fill="#d97706" opacity=".14"/>
+          <circle cx="278" cy="96" r="13" fill="#d97706" opacity=".11"/>
         </svg>
       </div>
       <div class="ev-diorama-side left">
         <svg viewBox="0 0 240 480">
-          <path d="M22 474 C28 386 38 308 26 226 M32 318 Q84 268 134 274" stroke="#5c2d16" stroke-width="11" fill="none" stroke-linecap="round"/>
-          <circle cx="42" cy="214" r="52" fill="#0f3d2e" opacity=".92"/>
-          <circle cx="94" cy="246" r="42" fill="#14532d" opacity=".88"/>
-          <g class="ev-lantern-swing s1" style="transform-origin:118px 274px">
-            <line x1="118" y1="274" x2="118" y2="306" stroke="#fde047" stroke-width="2.2"/>
-            <polygon points="118,302 126,325 151,325 131,340 138,364 118,349 98,364 105,340 85,325 110,325" fill="#dc2626" stroke="#fde047" stroke-width="2.4"/>
-            <circle cx="118" cy="335" r="9.5" fill="#fef08a"/>
+          <defs>
+            <radialGradient id="evBanyanLeaf" cx="65%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#34d399"/><stop offset="48%" stop-color="#065f46"/><stop offset="100%" stop-color="#022c22"/>
+            </radialGradient>
+            <linearGradient id="evBanyanBark" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#29150b"/><stop offset="55%" stop-color="#5c341f"/><stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <radialGradient id="evStarCore"><stop offset="0%" stop-color="#fffbeb"/><stop offset="52%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient>
+            <linearGradient id="evCakeCrust" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fbbf24"/><stop offset="52%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="76" cy="466" rx="76" ry="13" fill="#020617" opacity=".46"/>
+          <path d="M12 472 C22 418 28 352 24 232 L44 232 C44 348 52 416 64 472 Z" fill="url(#evBanyanBark)"/>
+          <path d="M36 306 Q86 262 142 272" stroke="url(#evBanyanBark)" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M56 286 v44 M78 278 v36" stroke="#452312" stroke-width="2.2" opacity=".75"/>
+          <circle cx="34" cy="216" r="56" fill="url(#evBanyanLeaf)"/>
+          <circle cx="92" cy="236" r="46" fill="url(#evBanyanLeaf)"/>
+          <circle cx="62" cy="186" r="42" fill="url(#evBanyanLeaf)"/>
+          <g class="ev-lantern-swing s1" style="transform-origin:126px 272px">
+            <line x1="126" y1="272" x2="126" y2="306" stroke="#fde047" stroke-width="2.2"/>
+            <circle cx="126" cy="336" r="24" fill="#fde047" opacity=".22"/>
+            <polygon points="126,300 135,325 162,325 140,341 148,367 126,351 104,367 112,341 90,325 117,325" fill="url(#evStarCore)" stroke="#fde047" stroke-width="2.4"/>
+            <circle cx="126" cy="336" r="10" fill="#fffbeb"/>
+            <path d="M123 364 v18 M129 364 v18" stroke="#ef4444" stroke-width="2"/>
           </g>
-          <g transform="translate(36,418)">
-            <ellipse cx="46" cy="36" rx="52" ry="15" fill="#78350f" stroke="#fde047" stroke-width="2"/>
-            <rect x="16" y="12" width="28" height="22" rx="6" fill="#d97706" stroke="#fef08a" stroke-width="1.6"/>
-            <rect x="48" y="8" width="30" height="26" rx="7" fill="#b45309" stroke="#fef08a" stroke-width="1.6"/>
-            <circle cx="30" cy="23" r="4.5" fill="#fef08a"/><circle cx="63" cy="21" r="5" fill="#fef08a"/>
+          <g transform="translate(28,414)">
+            <ellipse cx="54" cy="38" rx="58" ry="15" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
+            <ellipse cx="54" cy="35" rx="50" ry="11" fill="#78350f"/>
+            <rect x="18" y="14" width="32" height="22" rx="7" fill="url(#evCakeCrust)" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="34" cy="25" r="6" fill="none" stroke="#fef3c7" stroke-width="1.3"/><circle cx="34" cy="25" r="2.2" fill="#fef3c7"/>
+            <rect x="54" y="9" width="34" height="26" rx="8" fill="url(#evCakeCrust)" stroke="#fef08a" stroke-width="1.5"/>
+            <circle cx="71" cy="22" r="7" fill="none" stroke="#fef3c7" stroke-width="1.3"/><circle cx="71" cy="22" r="2.5" fill="#fef3c7"/>
           </g>
         </svg>
       </div>
       <div class="ev-diorama-side right">
         <svg viewBox="0 0 240 480">
-          <g class="ev-lantern-swing s2" style="transform-origin:178px 186px">
-            <line x1="178" y1="186" x2="178" y2="218" stroke="#fde047" stroke-width="2"/>
-            <ellipse cx="178" cy="242" rx="26" ry="22" fill="#f97316" stroke="#fde047" stroke-width="2.2"/>
-            <circle cx="178" cy="242" r="9" fill="#fef9c3" opacity=".82"/>
+          <defs>
+            <radialGradient id="evRabbitFur" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="64%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/>
+            </radialGradient>
+            <radialGradient id="evSilkLant" cx="50%" cy="45%" r="58%">
+              <stop offset="0%" stop-color="#fffbeb"/><stop offset="46%" stop-color="#fb923c"/><stop offset="100%" stop-color="#c2410c"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="146" cy="466" rx="64" ry="13" fill="#020617" opacity=".44"/>
+          <g class="ev-lantern-swing s2" style="transform-origin:178px 182px">
+            <line x1="178" y1="182" x2="178" y2="216" stroke="#fde047" stroke-width="2"/>
+            <rect x="166" y="215" width="24" height="5" rx="2" fill="#f59e0b"/>
+            <ellipse cx="178" cy="240" rx="27" ry="22" fill="url(#evSilkLant)" stroke="#fde047" stroke-width="2.2"/>
+            <ellipse cx="178" cy="240" rx="14" ry="21" fill="none" stroke="#fef08a" stroke-width="1.2" opacity=".7"/>
+            <path d="M174 263 v18 M178 263 v22 M182 263 v18" stroke="#fb923c" stroke-width="2"/>
           </g>
           <g class="ev-rabbit-bob" transform="translate(142,374)">
-            <ellipse cx="0" cy="36" rx="36" ry="42" fill="#f8fafc"/>
-            <circle cx="-8" cy="-14" r="25" fill="#ffffff"/>
-            <ellipse cx="-18" cy="-54" rx="8" ry="26" transform="rotate(-10 -18 -54)" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
-            <ellipse cx="4" cy="-56" rx="8" ry="26" transform="rotate(8 4 -56)" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
-            <circle cx="-15" cy="-16" r="3.5" fill="#e11d48"/>
+            <ellipse cx="16" cy="56" rx="14" ry="13" fill="url(#evRabbitFur)"/>
+            <ellipse cx="0" cy="36" rx="35" ry="41" fill="url(#evRabbitFur)"/>
+            <ellipse cx="-24" cy="70" rx="14" ry="7" fill="#f8fafc"/>
+            <g transform="rotate(-12 -18 -52)">
+              <ellipse cx="-18" cy="-52" rx="9" ry="27" fill="url(#evRabbitFur)"/>
+              <ellipse cx="-18" cy="-50" rx="4.8" ry="19" fill="#fda4af" opacity=".68"/>
+            </g>
+            <g transform="rotate(9 4 -54)">
+              <ellipse cx="4" cy="-54" rx="9" ry="27" fill="url(#evRabbitFur)"/>
+              <ellipse cx="4" cy="-52" rx="4.8" ry="19" fill="#fda4af" opacity=".68"/>
+            </g>
+            <circle cx="-8" cy="-14" r="25" fill="url(#evRabbitFur)"/>
+            <circle cx="-16" cy="-16" r="4.2" fill="#be123c"/><circle cx="-17.2" cy="-17.4" r="1.4" fill="#ffffff"/>
+            <circle cx="-22" cy="-7" r="4.5" fill="#fda4af" opacity=".5"/>
+            <ellipse cx="-29" cy="-11" rx="2.4" ry="1.8" fill="#fb7185"/>
+            <path d="M-24 12 Q-8 20 8 12" stroke="#dc2626" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <circle cx="-8" cy="17" r="4.2" fill="#fbbf24"/>
           </g>
         </svg>
       </div>
@@ -398,37 +531,59 @@ function renderDeckDiorama(theme) {
       <svg viewBox="0 0 360 180">
         <defs>
           <radialGradient id="evHwMoon" cx="72%" cy="48%" r="48%">
-            <stop offset="0%" stop-color="#fde68a"/><stop offset="46%" stop-color="#f97316" stop-opacity=".75"/>
+            <stop offset="0%" stop-color="#fef3c7"/><stop offset="46%" stop-color="#f97316" stop-opacity=".75"/>
             <stop offset="76%" stop-color="#9333ea" stop-opacity=".28"/><stop offset="100%" stop-color="#0d0618" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="evHwDisc" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#fffbeb"/><stop offset="58%" stop-color="#fdba74"/><stop offset="100%" stop-color="#ea580c"/>
           </radialGradient>
         </defs>
         <circle cx="264" cy="86" r="82" fill="url(#evHwMoon)"/>
-        <circle cx="264" cy="86" r="44" fill="#fed7aa"/>
+        <circle cx="264" cy="86" r="44" fill="url(#evHwDisc)"/>
         <path d="M214 78 C224 68 234 72 240 80 C246 72 256 68 266 78 C255 79 247 84 240 90 C233 84 225 79 214 78 Z" fill="#1e0b36"/>
       </svg>
     </div>
     <div class="ev-diorama-side left">
       <svg viewBox="0 0 240 480">
-        <path d="M18 470 C24 378 16 300 44 236 M30 322 Q74 288 108 296" stroke="#2e1065" stroke-width="8" fill="none" stroke-linecap="round"/>
-        <g class="ev-lantern-swing s1" style="transform-origin:98px 294px">
-          <line x1="98" y1="294" x2="98" y2="322" stroke="#c084fc" stroke-width="2"/>
-          <polygon points="86,322 110,322 105,356 91,356" fill="#1e1b4b" stroke="#fb923c" stroke-width="2"/>
-          <circle class="ev-bulb b2" cx="98" cy="339" r="5.5" fill="#fde047"/>
+        <defs>
+          <radialGradient id="evPumpRind" cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#fdba74"/><stop offset="46%" stop-color="#ea580c"/><stop offset="88%" stop-color="#9a3412"/><stop offset="100%" stop-color="#431407"/>
+          </radialGradient>
+          <radialGradient id="evCandleFire"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f97316"/></radialGradient>
+        </defs>
+        <ellipse cx="76" cy="468" rx="74" ry="13" fill="#07020e" opacity=".54"/>
+        <path d="M18 470 C24 378 16 296 44 232 M30 318 Q74 282 108 292" stroke="#2e1065" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+        <g class="ev-lantern-swing s1" style="transform-origin:98px 292px">
+          <line x1="98" y1="292" x2="98" y2="320" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="85,320 111,320 106,356 90,356" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.2"/>
+          <circle class="ev-bulb b2" cx="98" cy="338" r="7" fill="url(#evCandleFire)"/>
         </g>
         <g class="ev-pumpkin-bob" transform="translate(72,402)">
-          <ellipse cx="0" cy="24" rx="50" ry="40" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
-          <rect x="-5" y="-22" width="10" height="12" rx="3" fill="#15803d"/>
-          <polygon points="-22,14 -9,0 -4,18" fill="#fef08a"/><polygon points="22,14 9,0 4,18" fill="#fef08a"/>
-          <path d="M-26 34 L-12 44 L0 36 L12 44 L26 34 L16 50 L-16 50 Z" fill="#fde047"/>
+          <path d="M-6 -14 C-8 -28 4 -34 12 -28 L7 -14 Z" fill="#3f6212" stroke="#1a2e05" stroke-width="1.5"/>
+          <ellipse cx="0" cy="24" rx="52" ry="40" fill="url(#evPumpRind)" stroke="#7c2d12" stroke-width="2.2"/>
+          <ellipse cx="0" cy="24" rx="34" ry="39" fill="none" stroke="#7c2d12" stroke-width="1.8" opacity=".62"/>
+          <ellipse cx="0" cy="24" rx="16" ry="39" fill="none" stroke="#9a3412" stroke-width="1.6" opacity=".55"/>
+          <polygon points="-24,15 -10,-1 -4,19" fill="url(#evCandleFire)" stroke="#9a3412" stroke-width="1.4"/>
+          <polygon points="24,15 10,-1 4,19" fill="url(#evCandleFire)" stroke="#9a3412" stroke-width="1.4"/>
+          <polygon points="0,16 -5,25 5,25" fill="url(#evCandleFire)"/>
+          <path d="M-28 33 L-14 43 L-4 35 L0 44 L4 35 L14 43 L28 33 L18 51 L-18 51 Z" fill="url(#evCandleFire)" stroke="#9a3412" stroke-width="1.3"/>
         </g>
       </svg>
     </div>
     <div class="ev-diorama-side right">
       <svg viewBox="0 0 240 480">
-        <path d="M84,468 L84,328 L108,266 L132,328 L132,358 L164,358 L164,248 L194,176 L224,248 L224,468 Z" fill="#170b2c" stroke="#9333ea" stroke-width="2.2"/>
-        <rect class="ev-bulb b1" x="187" y="268" width="14" height="24" rx="7" fill="#fde047"/>
-        <rect class="ev-bulb b3" x="101" y="346" width="12" height="20" rx="6" fill="#fb923c"/>
-        <rect class="ev-bulb b2" x="187" y="336" width="14" height="24" rx="7" fill="#fb923c"/>
+        <defs>
+          <linearGradient id="evCastleStone" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b1d64"/><stop offset="48%" stop-color="#1e0b38"/><stop offset="100%" stop-color="#0b0416"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="158" cy="468" rx="78" ry="13" fill="#07020e" opacity=".54"/>
+        <path d="M78,468 L78,326 L104,260 L130,326 L130,354 L158,354 L158,242 L192,162 L226,242 L226,468 Z" fill="url(#evCastleStone)" stroke="#7e22ce" stroke-width="2"/>
+        <polygon points="104,254 96,274 112,274" fill="#581c87"/><polygon points="192,156 183,180 201,180" fill="#581c87"/>
+        <path d="M185 258 a9 9 0 0 1 14 0 v20 h-14 z" class="ev-bulb b1" fill="#fef08a"/>
+        <path d="M98 340 a7 7 0 0 1 12 0 v16 h-12 z" class="ev-bulb b3" fill="#fb923c"/>
+        <path d="M185 328 a9 9 0 0 1 14 0 v22 h-14 z" class="ev-bulb b2" fill="#fdba74"/>
+        <path d="M140 468 v-44 a14 14 0 0 1 28 0 v44 z" fill="#090312" stroke="#6b21a8" stroke-width="1.6"/>
       </svg>
     </div>
     <div class="ev-diorama-floor halloween"></div>`;

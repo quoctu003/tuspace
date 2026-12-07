@@ -64,6 +64,50 @@ export function startMotion(profile={}){
  let eventTheme=resolveEventTheme(profile.eventTheme);
  const ring=document.querySelector('#ring'),cursor=document.querySelector('#cur'),bar=document.querySelector('#bar');
  const activePalette=()=>eventPalettes[eventTheme]||palettes[season];
+ const hasGrad=typeof ctx.createRadialGradient==='function'&&typeof ctx.createLinearGradient==='function';
+ let gradCache={};
+ function buildGradients(cx,cy,R,c){
+  if(!hasGrad){gradCache={};return;}
+  const planet=ctx.createRadialGradient(cx-R*.36,cy-R*.38,R*.06,cx+R*.12,cy+R*.16,R*1.06);
+  planet.addColorStop(0,'rgba(255,255,255,.30)');
+  planet.addColorStop(.28,c[0]+'38');
+  planet.addColorStop(.68,c[1]+'1c');
+  planet.addColorStop(1,'rgba(4,8,22,.62)');
+  const atmos=ctx.createRadialGradient(cx,cy,R*.72,cx,cy,R*1.48);
+  atmos.addColorStop(0,'rgba(0,0,0,0)');
+  atmos.addColorStop(.45,c[0]+'24');
+  atmos.addColorStop(.72,c[1]+'12');
+  atmos.addColorStop(1,'rgba(0,0,0,0)');
+  const noelAura=ctx.createRadialGradient(cx,cy,R*.08,cx,cy,R*1.45);
+  noelAura.addColorStop(0,'rgba(253,224,71,.20)');
+  noelAura.addColorStop(.45,'rgba(16,185,129,.14)');
+  noelAura.addColorStop(.78,'rgba(56,189,248,.07)');
+  noelAura.addColorStop(1,'rgba(0,0,0,0)');
+  const noelCone=ctx.createLinearGradient(cx-R*.9,cy-R,cx+R*.9,cy+R);
+  noelCone.addColorStop(0,'rgba(52,211,153,.42)');
+  noelCone.addColorStop(.5,'rgba(5,150,105,.34)');
+  noelCone.addColorStop(1,'rgba(6,78,59,.46)');
+  const tetSilk=ctx.createRadialGradient(cx-R*.12,cy-R*.1,R*.05,cx,cy,R*.96);
+  tetSilk.addColorStop(0,'rgba(255,248,205,.72)');
+  tetSilk.addColorStop(.32,'rgba(251,191,36,.44)');
+  tetSilk.addColorStop(.68,'rgba(220,38,38,.42)');
+  tetSilk.addColorStop(1,'rgba(127,29,29,.22)');
+  const moonSurf=ctx.createRadialGradient(cx-R*.24,cy-R*.24,R*.05,cx,cy,R*.82);
+  moonSurf.addColorStop(0,'#fffef5');
+  moonSurf.addColorStop(.48,'#fef08a');
+  moonSurf.addColorStop(.82,'#f59e0b');
+  moonSurf.addColorStop(1,'rgba(217,119,6,.15)');
+  const moonHalo=ctx.createRadialGradient(cx,cy,R*.62,cx,cy,R*1.58);
+  moonHalo.addColorStop(0,'rgba(254,243,199,.34)');
+  moonHalo.addColorStop(.45,'rgba(251,191,36,.16)');
+  moonHalo.addColorStop(1,'rgba(0,0,0,0)');
+  const pumpkinBody=ctx.createRadialGradient(cx-R*.24,cy-R*.22,R*.08,cx,cy,R*.92);
+  pumpkinBody.addColorStop(0,'rgba(254,215,170,.46)');
+  pumpkinBody.addColorStop(.42,'rgba(234,88,12,.42)');
+  pumpkinBody.addColorStop(.82,'rgba(124,45,18,.38)');
+  pumpkinBody.addColorStop(1,'rgba(46,16,101,.18)');
+  gradCache={cx,cy,R,key:eventTheme+':'+season,planet,atmos,noelAura,noelCone,tetSilk,moonSurf,moonHalo,pumpkinBody};
+ }
 
  // Bespoke SVG emblems for Default & 4 Holiday 3D Floating Artifacts
  const SUIT_SVG={
@@ -289,38 +333,41 @@ export function startMotion(profile={}){
   }
  }
 
- // 1) NOEL 3D SCULPTURE: 3D Rotating Volumetric Spiral Pine & Crystal Christmas Tree
+ // 1) NOEL 3D SCULPTURE: Volumetric Physically-Lit 3D Spiral Pine & Crystal Christmas Tree
  function drawNoelTree3D(cx,cy,R,alpha){
-  const tilt=-.16+tiltX*.5,rot=t*.55+tiltY;
-  for(let k=3;k>=1;k--){
-   ctx.fillStyle=k===2?'#38bdf8':'#10b981';ctx.globalAlpha=.048*alpha;
-   ctx.beginPath();ctx.arc(cx,cy,R*(.84+k*.22),0,6.283);ctx.fill();
+  const tilt=-.16+tiltX*.5,rot=t*.52+tiltY;
+  if(gradCache.noelAura){
+   ctx.fillStyle=gradCache.noelAura;ctx.globalAlpha=alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*1.44,0,6.283);ctx.fill();
+  }else{
+   for(let k=3;k>=1;k--){ctx.fillStyle=k===2?'#38bdf8':'#10b981';ctx.globalAlpha=.048*alpha;ctx.beginPath();ctx.arc(cx,cy,R*(.84+k*.22),0,6.283);ctx.fill();}
   }
   setAngles(tilt,rot);
 
-  // Warm wood trunk + 3D snowy glowing magic base platform (py = +1.02 .. +1.20)
+  // Shaded cedar trunk + 3D frosted snowbank pedestal with soft contact shadow
   const trTop=projInto(0,.88,0,cx,cy,R,pTmp),trBot=projInto(0,1.16,0,cx,cy,R,pTmp2);
-  ctx.strokeStyle='#b45309';ctx.globalAlpha=.82*alpha;ctx.lineWidth=Math.max(5,R*.075);
+  ctx.strokeStyle='#78350f';ctx.globalAlpha=.92*alpha;ctx.lineWidth=Math.max(6,R*.088);
   ctx.beginPath();ctx.moveTo(trTop[0],trTop[1]);ctx.lineTo(trBot[0],trBot[1]);ctx.stroke();
+  ctx.strokeStyle='#d97706';ctx.globalAlpha=.55*alpha;ctx.lineWidth=Math.max(2,R*.028);
+  ctx.beginPath();ctx.moveTo(trTop[0]-R*.02,trTop[1]);ctx.lineTo(trBot[0]-R*.02,trBot[1]);ctx.stroke();
 
-  ctx.fillStyle='#bae6fd';ctx.globalAlpha=.14*alpha;ctx.beginPath();
+  ctx.fillStyle='#e0f2fe';ctx.globalAlpha=.22*alpha;ctx.beginPath();
   for(let i=0;i<=36;i++){
-   const a=(i/36)*6.2832,p=projInto(Math.cos(a)*1.24,1.16,Math.sin(a)*1.24,cx,cy,R,pTmp);
+   const a=(i/36)*6.2832,p=projInto(Math.cos(a)*1.26,1.16,Math.sin(a)*1.26,cx,cy,R,pTmp);
    if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
   }
   ctx.fill();
-  ctx.strokeStyle='#7dd3fc';ctx.globalAlpha=.48*alpha;ctx.lineWidth=1.6;ctx.stroke();
+  ctx.strokeStyle='#bae6fd';ctx.globalAlpha=.52*alpha;ctx.lineWidth=1.6;ctx.stroke();
 
-  // 5 Stacked Volumetric 3D Emerald-Pine Cone Skirts + 12 Rotating 3D Branch Ribs + Snow-Frosted Scalloped Rims!
+  // 5 Stacked Volumetric 3D Pine Cone Boughs with Directional Emerald Shading & Snow-Laden Scalloped Rims
   const tiers=[
    [-1.18,-.72,.40],[-.82,-.30,.62],[-.44,.14,.84],[-.04,.58,1.05],[.36,.98,1.24]
   ];
   const segs=36,ribs=12;
   for(let ti=tiers.length-1;ti>=0;ti--){
    const [yTop,yBot,rBot]=tiers[ti];
-   // Filled translucent 3D emerald cone body for unmistakable Christmas tree silhouette
    const pApex=projInto(0,yTop,0,cx,cy,R,pTmp2);
-   ctx.fillStyle=ti%2===0?'#059669':'#047857';ctx.globalAlpha=.24*alpha;
+   ctx.fillStyle=gradCache.noelCone||(ti%2===0?'#059669':'#047857');ctx.globalAlpha=(gradCache.noelCone?.88:.32)*alpha;
    ctx.beginPath();
    ctx.moveTo(pApex[0],pApex[1]);
    for(let i=0;i<=segs;i++){
@@ -330,7 +377,6 @@ export function startMotion(profile={}){
    }
    ctx.lineTo(pApex[0],pApex[1]);ctx.fill();
 
-   // 12 3D Rotating Conical Bough Ribs (back faint, front glowing emerald)
    for(const front of [false,true]){
     ctx.beginPath();
     for(let r=0;r<ribs;r++){
@@ -338,10 +384,9 @@ export function startMotion(profile={}){
      const pTip=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
      if((pTip[2]<0)===front){ctx.moveTo(pApex[0],pApex[1]);ctx.lineTo(pTip[0],pTip[1]);}
     }
-    ctx.strokeStyle=front?'#34d399':'#065f46';ctx.globalAlpha=(front?.52:.18)*alpha;ctx.lineWidth=front?1.45:.9;ctx.stroke();
+    ctx.strokeStyle=front?'#6ee7b7':'#064e3b';ctx.globalAlpha=(front?.46:.2)*alpha;ctx.lineWidth=front?1.4:.9;ctx.stroke();
    }
 
-   // Snow-frosted scalloped 3D pine skirt rim (front & back)
    for(const front of [false,true]){
     ctx.beginPath();let pen=false;
     for(let i=0;i<=segs;i++){
@@ -349,76 +394,80 @@ export function startMotion(profile={}){
      const p=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
      if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
     }
-    ctx.strokeStyle=front?'#e0f2fe':'#10b981';ctx.globalAlpha=(front?.82:.24)*alpha;ctx.lineWidth=front?2.1:1;ctx.stroke();
+    ctx.strokeStyle=front?'#f0f9ff':'#10b981';ctx.globalAlpha=(front?.9:.25)*alpha;ctx.lineWidth=front?2.5:1;ctx.stroke();
    }
   }
 
-  // Shimmering 3D emerald foliage & white snow needles
-  ctx.fillStyle='#6ee7b7';ctx.globalAlpha=.85*alpha;ctx.beginPath();
+  // Batched 3D emerald foliage & fresh snow needles
+  ctx.fillStyle='#a7f3d0';ctx.globalAlpha=.82*alpha;ctx.beginPath();
   for(const f of treeFoliage){
    if(f[3])continue;
    const p=projInto(f[0],f[1],f[2],cx,cy,R,pTmp);
-   if(p[2]<0){const rad=2.3*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
+   if(p[2]<0){const rad=2.15*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
   }
   ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.globalAlpha=.94*alpha;ctx.beginPath();
+  ctx.fillStyle='#ffffff';ctx.globalAlpha=.95*alpha;ctx.beginPath();
   for(const f of treeFoliage){
    if(!f[3])continue;
    const p=projInto(f[0],f[1],f[2],cx,cy,R,pTmp);
-   if(p[2]<0){const rad=2.7*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
+   if(p[2]<0){const rad=2.65*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
   }
   ctx.fill();
 
-  // 3D Double-Helix 24K Gold Fairy-Light Garland spiraling up the rotating tree
+  // Warm 2700K Incandescent Fairy-Light Garland spiraling up the rotating tree
   for(const front of [false,true]){
    ctx.beginPath();let pen=false;
    for(let i=0;i<treeSpiral.length;i++){
     const s=treeSpiral[i],p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);
     if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
    }
-   ctx.strokeStyle='#fde047';ctx.globalAlpha=(front?.9:.24)*alpha;ctx.lineWidth=front?2.2:1.1;ctx.stroke();
+   ctx.strokeStyle=front?'#fef08a':'#d97706';ctx.globalAlpha=(front?.88:.26)*alpha;ctx.lineWidth=front?2.1:1.1;ctx.stroke();
   }
 
-  // 3D Glossy Glass Christmas Ornaments (ruby red, 24K gold, glacier cyan)
-  const bCols=['#ff3b5c','#fbbf24','#38bdf8'];
+  // 3D Hand-Blown Specular Glass Ornaments (crimson lacquer, 24K gold, ice sapphire)
+  const bCols=['#e11d48','#f59e0b','#0284c7'],bHi=['#fda4af','#fef08a','#bae6fd'];
   for(let k=0;k<treeBaubles.length;k++){
    const b=treeBaubles[k],p=projInto(b[0],b[1],b[2],cx,cy,R,pTmp);
-   const isFront=p[2]<0,rad=(isFront?5.1:3)*p[3];
-   const pulse=.7+.3*Math.sin(t*3.2+k);
-   ctx.fillStyle=bCols[b[3]];
+   const isFront=p[2]<0,rad=(isFront?5.3:3)*p[3];
+   const pulse=.75+.25*Math.sin(t*2.8+k);
    if(isFront){
-    ctx.globalAlpha=.28*pulse*alpha;ctx.beginPath();ctx.arc(p[0],p[1],rad*2.25,0,6.283);ctx.fill();
+    ctx.fillStyle=bHi[b[3]];ctx.globalAlpha=.22*pulse*alpha;
+    ctx.beginPath();ctx.arc(p[0],p[1],rad*2.2,0,6.283);ctx.fill();
    }
-   ctx.globalAlpha=(isFront?.98:.38)*alpha;ctx.beginPath();ctx.arc(p[0],p[1],rad,0,6.283);ctx.fill();
+   ctx.fillStyle=bCols[b[3]];ctx.globalAlpha=(isFront?.98:.38)*alpha;
+   ctx.beginPath();ctx.arc(p[0],p[1],rad,0,6.283);ctx.fill();
    if(isFront){
-    ctx.fillStyle='#ffffff';ctx.globalAlpha=.92*alpha;
-    ctx.beginPath();ctx.arc(p[0]-rad*.3,p[1]-rad*.3,rad*.34,0,6.283);ctx.fill();
+    ctx.fillStyle=bHi[b[3]];ctx.globalAlpha=.78*alpha;
+    ctx.beginPath();ctx.arc(p[0]-rad*.2,p[1]-rad*.2,rad*.62,0,6.283);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.96*alpha;
+    ctx.beginPath();ctx.arc(p[0]-rad*.34,p[1]-rad*.34,rad*.28,0,6.283);ctx.fill();
    }
   }
 
-  // Radiant 3D Bethlehem Crystal Star Topper at tree apex (0, -1.24, 0)
-  const sp=projInto(0,-1.24,0,cx,cy,R,pTmp),sr=R*.165*(1+.08*Math.sin(t*3.6));
-  ctx.fillStyle='#fde047';ctx.globalAlpha=.32*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*2.1,0,6.283);ctx.fill();
-  ctx.fillStyle='#fffbeb';ctx.globalAlpha=1*alpha;ctx.beginPath();
+  // Radiant 3D Bethlehem Star Topper with warm golden bloom
+  const sp=projInto(0,-1.24,0,cx,cy,R,pTmp),sr=R*.162*(1+.06*Math.sin(t*3.2));
+  ctx.fillStyle='#fbbf24';ctx.globalAlpha=.26*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*2.35,0,6.283);ctx.fill();
+  ctx.fillStyle='#fef08a';ctx.globalAlpha=.52*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*1.15,0,6.283);ctx.fill();
+  ctx.fillStyle='#fffef0';ctx.globalAlpha=1*alpha;ctx.beginPath();
   for(let i=0;i<=16;i++){
-   const ang=t*.65+i*Math.PI/8,rr=i%2===0?sr:(sr*.38);
+   const ang=t*.45+i*Math.PI/8,rr=i%2===0?sr:(sr*.36);
    const sx=sp[0]+Math.cos(ang)*rr,sy=sp[1]+Math.sin(ang)*rr;
    if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);
   }
   ctx.fill();
  }
 
- // 2) TẾT NGUYÊN ĐÁN 3D SCULPTURE: 3D Rotating Imperial Vietnamese "Đèn Kéo Quân" Palace Lantern
+ // 2) TẾT NGUYÊN ĐÁN 3D SCULPTURE: Subsurface-Lit Silk Imperial "Đèn Kéo Quân" Palace Lantern
  function drawTetLantern3D(cx,cy,R,alpha){
-  const ax=-.2+tiltX*.55,ay=t*.48+tiltY;
-  for(let k=4;k>=1;k--){
-   ctx.fillStyle=k%2?'#ff3b3b':'#fbbf24';ctx.globalAlpha=.062*alpha;
-   ctx.beginPath();ctx.arc(cx,cy,R*(.58+k*.24),0,6.283);ctx.fill();
+  const ax=-.2+tiltX*.55,ay=t*.45+tiltY;
+  for(let k=3;k>=1;k--){
+   ctx.fillStyle=k%2?'#dc2626':'#f59e0b';ctx.globalAlpha=.065*alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*(.68+k*.25),0,6.283);ctx.fill();
   }
   setAngles(ax,ay);
 
-  // Translucent Illuminated Vermilion Silk 3D Lantern Silhouette
-  ctx.fillStyle='#dc2626';ctx.globalAlpha=.28*alpha;ctx.beginPath();
+  // Subsurface-lit Translucent Vermilion Silk 3D Lantern Body (Candlelight diffusing through silk)
+  ctx.fillStyle=gradCache.tetSilk||'#dc2626';ctx.globalAlpha=(gradCache.tetSilk?.92:.34)*alpha;ctx.beginPath();
   for(let s=0;s<=18;s++){
    const u=s/18,py=-.86+u*1.68,rad=.28+Math.sin(u*Math.PI)*.78,p=projInto(rad,py,0,cx,cy,R,pTmp);
    if(s===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
@@ -429,19 +478,21 @@ export function startMotion(profile={}){
   }
   ctx.fill();
 
-  ctx.fillStyle='#fff3c4';ctx.globalAlpha=(.4+.12*Math.sin(t*4.5))*alpha;
-  ctx.beginPath();ctx.arc(cx,cy,R*.28,0,6.283);ctx.fill();
+  // Warm flickering inner candle flame core
+  const flick=.48+.1*Math.sin(t*5.2)+.04*Math.cos(t*8.7);
+  ctx.fillStyle='#fffbeb';ctx.globalAlpha=flick*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.24,0,6.283);ctx.fill();
 
-  // Inner counter-rotating "Kéo Quân" golden carousel cylinder
-  setAngles(ax,-t*.92);
-  ctx.fillStyle='#fde047';ctx.globalAlpha=.82*alpha;ctx.beginPath();
+  // Inner counter-rotating "Kéo Quân" shadow-puppet carousel silhouettes
+  setAngles(ax,-t*.86);
+  ctx.fillStyle='#92400e';ctx.globalAlpha=.68*alpha;ctx.beginPath();
   for(let i=0;i<8;i++){
-   const a=(i/8)*6.2832,p=projInto(Math.cos(a)*.44,Math.sin(t*2+i)*.12,Math.sin(a)*.44,cx,cy,R,pTmp);
-   const rr=3.8*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);
+   const a=(i/8)*6.2832,p=projInto(Math.cos(a)*.44,Math.sin(t*1.8+i)*.1,Math.sin(a)*.44,cx,cy,R,pTmp);
+   const rr=4.2*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);
   }
   ctx.fill();
 
-  // Outer 12-ribbed 3D Curved Silk Palace Lantern body
+  // Outer 12-ribbed Lacquered Bamboo & Gold-Leaf Silk Ribs
   setAngles(ax,ay);
   const ribs=12,steps=18;
   for(const front of [false,true]){
@@ -454,10 +505,10 @@ export function startMotion(profile={}){
      if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
     }
    }
-   ctx.strokeStyle=front?'#fde047':'#b91c1c';ctx.globalAlpha=(front?.88:.28)*alpha;ctx.lineWidth=front?1.95:1.1;ctx.stroke();
+   ctx.strokeStyle=front?'#fde68a':'#991b1b';ctx.globalAlpha=(front?.86:.3)*alpha;ctx.lineWidth=front?1.9:1.1;ctx.stroke();
   }
 
-  // Horizontal 24K Gold Parallel Filigree Hoops + Flared Pagoda Crown & Base Caps
+  // Carved 24K Gold Wood Filigree Hoops + Pagoda Crown & Base Collars
   for(const [u,isCap] of [[0,1],[.22,0],[.5,0],[.78,0],[1,1]]){
    const py=-.86+u*1.68,rad=(isCap?.44:(.28+Math.sin(u*Math.PI)*.78));
    ctx.beginPath();
@@ -465,79 +516,93 @@ export function startMotion(profile={}){
     const a=(i/32)*6.2832,p=projInto(Math.cos(a)*rad,py,Math.sin(a)*rad,cx,cy,R,pTmp);
     if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
    }
-   ctx.strokeStyle=isCap?'#fff3c4':'#fbbf24';ctx.globalAlpha=(isCap?.96:.62)*alpha;ctx.lineWidth=isCap?2.8:1.4;ctx.stroke();
+   ctx.strokeStyle=isCap?'#fef3c7':'#f59e0b';ctx.globalAlpha=(isCap?.96:.58)*alpha;ctx.lineWidth=isCap?3.1:1.35;ctx.stroke();
   }
 
-  // Hanging 3D Swaying Crimson & Gold Silk Tassels beneath lantern base
-  ctx.strokeStyle='#ff4d4f';ctx.globalAlpha=.84*alpha;ctx.lineWidth=1.7;ctx.beginPath();
+  // Flowing Crimson Silk Tassels with Golden Knots beneath lantern base
+  ctx.strokeStyle='#ef4444';ctx.globalAlpha=.88*alpha;ctx.lineWidth=1.75;ctx.beginPath();
   for(let i=0;i<12;i++){
-   const a=(i/12)*6.2832,sway=Math.sin(t*2.4+i)*.09;
+   const a=(i/12)*6.2832,sway=Math.sin(t*2.2+i)*.085;
    const pTop=projInto(Math.cos(a)*.36,.82,Math.sin(a)*.36,cx,cy,R,pTmp);
    const pBot=projInto(Math.cos(a)*.3+sway,1.46,Math.sin(a)*.3,cx,cy,R,pTmp2);
    ctx.moveTo(pTop[0],pTop[1]);ctx.lineTo(pBot[0],pBot[1]);
   }
   ctx.stroke();
 
-  // Auspicious Golden Blossom Orbit Ring around the Palace Lantern
-  setAngles(ax+.72,-t*.36+tiltY);
-  ctx.fillStyle='#fde047';ctx.globalAlpha=.84*alpha;ctx.beginPath();
+  setAngles(ax+.72,-t*.34+tiltY);
+  ctx.fillStyle='#fde047';ctx.globalAlpha=.82*alpha;ctx.beginPath();
   for(const o of orbit){
    const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
-   const rad=(o[3]>4?2.4:1.5)*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
+   const rad=(o[3]>4?2.3:1.45)*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
   }
   ctx.fill();
  }
 
- // 3) TRUNG THU 3D SCULPTURE: Luminous Harvest Full Moon + 3D Volumetric 5-Pointed "Đèn Ông Sao" Star Lantern
+ // 3) TRUNG THU 3D SCULPTURE: Photorealistic Cratered Harvest Moon + Cellophane & Bamboo "Đèn Ông Sao"
  function drawTrungThuStarMoon3D(cx,cy,R,alpha){
-  for(let k=4;k>=1;k--){
-   ctx.fillStyle='#fbbf24';ctx.globalAlpha=.065*alpha;
-   ctx.beginPath();ctx.arc(cx,cy,R*(.74+k*.22),0,6.283);ctx.fill();
+  if(gradCache.moonHalo){
+   ctx.fillStyle=gradCache.moonHalo;ctx.globalAlpha=alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*1.55,0,6.283);ctx.fill();
   }
-  ctx.fillStyle='#fef3c7';ctx.globalAlpha=.3*alpha;ctx.beginPath();ctx.arc(cx,cy,R*.74,0,6.283);ctx.fill();
-
-  setAngles(-.16+tiltX*.7,t*.54+tiltY);
-  for(let i=0;i<12;i++)projInto(STAR3D_V[i][0],STAR3D_V[i][1],STAR3D_V[i][2],cx,cy,R,starProj[i]);
-
-  // Translucent Ruby-Cellophane 3D Star Body Fill
-  ctx.fillStyle='#ef4444';ctx.globalAlpha=.28*alpha;ctx.beginPath();
-  for(let i=0;i<=10;i++){const p=starProj[i%10];if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
+  // Luminous Harvest Full Moon with subtle realistic Lunar Mare shading
+  ctx.fillStyle=gradCache.moonSurf||'#fef3c7';ctx.globalAlpha=(gradCache.moonSurf?.76:.34)*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.78,0,6.283);ctx.fill();
+  ctx.fillStyle='#d97706';ctx.globalAlpha=.11*alpha;
+  ctx.beginPath();
+  ctx.arc(cx-R*.22,cy-R*.14,R*.21,0,6.283);
+  ctx.moveTo(cx+R*.34,cy+R*.18);ctx.arc(cx+R*.16,cy+R*.18,R*.18,0,6.283);
+  ctx.moveTo(cx+R*.08,cy-R*.32);ctx.arc(cx-R*.04,cy-R*.32,R*.12,0,6.283);
   ctx.fill();
 
-  ctx.strokeStyle='#fde68a';ctx.globalAlpha=.62*alpha;ctx.lineWidth=1.6;ctx.beginPath();
+  setAngles(-.16+tiltX*.7,t*.5+tiltY);
+  for(let i=0;i<12;i++)projInto(STAR3D_V[i][0],STAR3D_V[i][1],STAR3D_V[i][2],cx,cy,R,starProj[i]);
+
+  // Translucent Ruby-Red Cellophane 5-Pointed Facets lit from internal candle
+  for(let k=0;k<10;k++){
+   const p1=starProj[k],p2=starProj[(k+1)%10],apex=starProj[10];
+   ctx.fillStyle=k%2===0?'#dc2626':'#b91c1c';ctx.globalAlpha=(k%2===0?.46:.34)*alpha;
+   ctx.beginPath();ctx.moveTo(apex[0],apex[1]);ctx.lineTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(apex[0],apex[1]);ctx.fill();
+  }
+  ctx.fillStyle='#fffbeb';ctx.globalAlpha=(.48+.1*Math.sin(t*4.8))*alpha;
+  ctx.beginPath();ctx.arc(starProj[10][0],starProj[10][1],R*.19,0,6.283);ctx.fill();
+
+  // Traditional bent-bamboo inner tension ring
+  ctx.strokeStyle='#fef08a';ctx.globalAlpha=.72*alpha;ctx.lineWidth=1.8;ctx.beginPath();
   for(let i=0;i<=32;i++){
    const a=(i/32)*6.2832,p=projInto(Math.cos(a)*.56,Math.sin(a)*.56,0,cx,cy,R,pTmp);
    if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
   }
   ctx.stroke();
 
-  ctx.strokeStyle='#fb923c';ctx.globalAlpha=.46*alpha;ctx.lineWidth=1.3;ctx.beginPath();
+  ctx.strokeStyle='#fb923c';ctx.globalAlpha=.42*alpha;ctx.lineWidth=1.2;ctx.beginPath();
   for(let i=0;i<10;i++){ctx.moveTo(starProj[11][0],starProj[11][1]);ctx.lineTo(starProj[i][0],starProj[i][1]);}
   ctx.stroke();
 
-  ctx.strokeStyle='#fde047';ctx.globalAlpha=.94*alpha;ctx.lineWidth=2.6;ctx.beginPath();
+  ctx.strokeStyle='#fde047';ctx.globalAlpha=.96*alpha;ctx.lineWidth=2.6;ctx.beginPath();
   for(let i=0;i<=10;i++){const p=starProj[i%10];if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
   ctx.stroke();
 
-  ctx.strokeStyle='#fffbeb';ctx.globalAlpha=.92*alpha;ctx.lineWidth=1.9;ctx.beginPath();
+  ctx.strokeStyle='#fffbeb';ctx.globalAlpha=.9*alpha;ctx.lineWidth=1.8;ctx.beginPath();
   for(let i=0;i<10;i++){ctx.moveTo(starProj[10][0],starProj[10][1]);ctx.lineTo(starProj[i][0],starProj[i][1]);}
   ctx.stroke();
 
+  // Gold foil tassels at the 5 star tips
   ctx.fillStyle='#fffbeb';ctx.globalAlpha=.98*alpha;ctx.beginPath();
-  for(let i=0;i<10;i+=2){const p=starProj[i],rr=3.8*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);}
+  for(let i=0;i<10;i+=2){const p=starProj[i],rr=3.6*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);}
   ctx.fill();
  }
 
- // 4) HALLOWEEN 3D SCULPTURE: 3D Rotating 12-Ribbed Carved Jack-o'-Lantern + 3D Rotating Glowing Face + Arcane Rings
+ // 4) HALLOWEEN 3D SCULPTURE: Physically-Shaded 12-Ribbed Carved Jack-o'-Lantern with Inner Candlelight
  function drawHalloweenPumpkin3D(cx,cy,R,alpha){
-  const ax=-.22+tiltX*.6,ay=t*.46+tiltY;
+  const ax=-.22+tiltX*.6,ay=t*.44+tiltY;
   for(let k=3;k>=1;k--){
-   ctx.fillStyle=k===2?'#a855f7':'#f97316';ctx.globalAlpha=.062*alpha;
+   ctx.fillStyle=k===2?'#9333ea':'#ea580c';ctx.globalAlpha=.062*alpha;
    ctx.beginPath();ctx.arc(cx,cy,R*(.72+k*.24),0,6.283);ctx.fill();
   }
-  ctx.fillStyle='#ea580c';ctx.globalAlpha=.24*alpha;ctx.beginPath();ctx.arc(cx,cy,R*.82,0,6.283);ctx.fill();
-  ctx.fillStyle='#fde047';ctx.globalAlpha=(.34+.12*Math.sin(t*5.2))*alpha;
-  ctx.beginPath();ctx.arc(cx,cy,R*.32,0,6.283);ctx.fill();
+  ctx.fillStyle=gradCache.pumpkinBody||'#ea580c';ctx.globalAlpha=(gradCache.pumpkinBody?.95:.32)*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.84,0,6.283);ctx.fill();
+  ctx.fillStyle='#fef08a';ctx.globalAlpha=(.36+.12*Math.sin(t*5.4))*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.30,0,6.283);ctx.fill();
 
   setAngles(ax,ay);
   const lobes=12,steps=20;
@@ -553,40 +618,43 @@ export function startMotion(profile={}){
      if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
     }
    }
-   ctx.strokeStyle=front?'#fb923c':'#7e22ce';ctx.globalAlpha=(front?.88:.28)*alpha;ctx.lineWidth=front?2.1:1.1;ctx.stroke();
+   ctx.strokeStyle=front?'#fdba74':'#581c87';ctx.globalAlpha=(front?.84:.3)*alpha;ctx.lineWidth=front?2.1:1.1;ctx.stroke();
   }
 
-  // 3D Carved Glowing Jack-o'-Lantern Eyes & Wicked Grin rotating on the front 3D sphere!
+  // Beveled 3D Carved Glowing Eyes & Grin (outer orange rind bevel + bright candlelit core)
   for(const ex of [-.32,.32]){
    const e1=projInto(ex-.13,-.12,-.88,cx,cy,R,pTmp);
    if(e1[2]<0){
-    ctx.fillStyle='#fef08a';ctx.globalAlpha=.95*alpha;ctx.beginPath();
-    ctx.moveTo(e1[0],e1[1]);
-    const e2=projInto(ex,-.30,-.88,cx,cy,R,pTmp2);ctx.lineTo(e2[0],e2[1]);
-    const e3=projInto(ex+.13,-.12,-.88,cx,cy,R,pTmp2);ctx.lineTo(e3[0],e3[1]);
-    ctx.lineTo(e1[0],e1[1]);ctx.fill();
+    const e2=projInto(ex,-.30,-.88,cx,cy,R,pTmp2);
+    const e2x=e2[0],e2y=e2[1];
+    const e3=projInto(ex+.13,-.12,-.88,cx,cy,R,pTmp2);
+    ctx.strokeStyle='#c2410c';ctx.globalAlpha=.9*alpha;ctx.lineWidth=3.2;
+    ctx.beginPath();ctx.moveTo(e1[0],e1[1]);ctx.lineTo(e2x,e2y);ctx.lineTo(e3[0],e3[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();
+    ctx.fillStyle='#fef9c3';ctx.globalAlpha=.96*alpha;ctx.fill();
    }
   }
   const mCenter=projInto(0,.26,-.92,cx,cy,R,pTmp);
   if(mCenter[2]<0){
-   ctx.strokeStyle='#fef08a';ctx.globalAlpha=.94*alpha;ctx.lineWidth=3.2;ctx.beginPath();
    const smile=[[-.42,.16],[-.26,.30],[-.12,.20],[0,.33],[.12,.20],[.26,.30],[.42,.16]];
+   ctx.beginPath();
    smile.forEach(([sx,sy],si)=>{
     const sp=projInto(sx,sy,-.88,cx,cy,R,pTmp2);
     if(si===0)ctx.moveTo(sp[0],sp[1]);else ctx.lineTo(sp[0],sp[1]);
    });
-   ctx.stroke();
+   ctx.strokeStyle='#ea580c';ctx.globalAlpha=.75*alpha;ctx.lineWidth=6;ctx.stroke();
+   ctx.strokeStyle='#fef9c3';ctx.globalAlpha=.96*alpha;ctx.lineWidth=3;ctx.stroke();
   }
 
-  ctx.strokeStyle='#84cc16';ctx.globalAlpha=.9*alpha;ctx.lineWidth=3.2;ctx.beginPath();
+  // Gnarled woody pumpkin stem
+  ctx.strokeStyle='#4d7c0f';ctx.globalAlpha=.94*alpha;ctx.lineWidth=4.2;ctx.beginPath();
   for(let i=0;i<=10;i++){
    const u=i/10,p=projInto(Math.sin(u*2.4)*u*.22,-.66-u*.38,Math.cos(u*2.4)*u*.18,cx,cy,R,pTmp);
    if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
   }
   ctx.stroke();
 
-  setAngles(ax+.86,-t*.46+tiltY);
-  ctx.fillStyle='#c084fc';ctx.globalAlpha=.82*alpha;ctx.beginPath();
+  setAngles(ax+.86,-t*.42+tiltY);
+  ctx.fillStyle='#d8b4fe';ctx.globalAlpha=.8*alpha;ctx.beginPath();
   for(const o of orbit){
    const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
    const rad=1.8*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
@@ -813,6 +881,10 @@ export function startMotion(profile={}){
   const cx=w*(mobile?.72:.77)+tiltY*36,cy=h*(mobile?.33:.48)-Math.min(scrollY0,h*2.2)*.38+tiltX*24;
   const R=Math.min(w,h)*(mobile?.23:.28)*(1+Math.sin(t*.85)*.018),ax=-.4+tiltX,ay=t*.24+tiltY;
   if(cy>-R*2.5&&cy<h+R*2.4){
+   const gKey=eventTheme+':'+season;
+   if(hasGrad&&(gradCache.key!==gKey||Math.abs((gradCache.cx||0)-cx)>4||Math.abs((gradCache.cy||0)-cy)>4||Math.abs((gradCache.R||0)-R)>3)){
+    buildGradients(cx,cy,R,c);
+   }
    const planetAlpha=mobile?.72:1;
    if(eventTheme==='noel'){
     drawNoelTree3D(cx,cy,R,planetAlpha);
@@ -823,8 +895,13 @@ export function startMotion(profile={}){
    }else if(eventTheme==='halloween'){
     drawHalloweenPumpkin3D(cx,cy,R,planetAlpha);
    }else{
-    for(let k=4;k>=1;k--){ctx.fillStyle=k%2?c[1]:c[0];ctx.globalAlpha=.036*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(1+k*.16),0,6.283);ctx.fill();}
-    for(let k=3;k>=1;k--){ctx.fillStyle=k===1?c[2]:c[0];ctx.globalAlpha=(k===1?.2:.08)*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(.11*k),0,6.283);ctx.fill();}
+    if(gradCache.atmos&&gradCache.planet){
+     ctx.fillStyle=gradCache.atmos;ctx.globalAlpha=planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*1.46,0,6.283);ctx.fill();
+     ctx.fillStyle=gradCache.planet;ctx.globalAlpha=.92*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+    }else{
+     for(let k=4;k>=1;k--){ctx.fillStyle=k%2?c[1]:c[0];ctx.globalAlpha=.036*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(1+k*.16),0,6.283);ctx.fill();}
+    }
+    for(let k=3;k>=1;k--){ctx.fillStyle=k===1?c[2]:c[0];ctx.globalAlpha=(k===1?.22:.08)*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(.11*k),0,6.283);ctx.fill();}
     if(!ultraLow){
      setAngles(-t*.68+tiltX,t*.82-tiltY);
      const oR=R*.25;
@@ -900,46 +977,42 @@ export function startMotion(profile={}){
    ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r,0,6.283);ctx.stroke();
   }
 
-  // 8) Zero-allocation pointer comet ribbon
-  if(!low&&!reduced){
-   const tx2=near?x:w*(.58+.28*Math.sin(t*.23)),ty2=near?y:h*(.5+.25*Math.sin(t*.37));
-   gx+=(tx2-gx)*Math.min(1,dt*4.5);gy+=(ty2-gy)*Math.min(1,dt*4.5);
+  // 8) Zero-allocation pointer comet ribbon (only active when user moves pointer — keeps 3D sky clean & natural)
+  if(!low&&!reduced&&near){
+   gx+=(x-gx)*Math.min(1,dt*6.5);gy+=(y-gy)*Math.min(1,dt*6.5);
    trailX[trailHead]=gx;trailY[trailHead]=gy;trailHead=(trailHead+1)%TRAIL_LEN;if(trailCount<TRAIL_LEN)trailCount++;
    for(let i=1;i<trailCount;i++){
     const a=(trailHead-trailCount+i-1+TRAIL_LEN)%TRAIL_LEN,b=(trailHead-trailCount+i+TRAIL_LEN)%TRAIL_LEN;
     ctx.beginPath();ctx.moveTo(trailX[a],trailY[a]);ctx.lineTo(trailX[b],trailY[b]);
-    ctx.globalAlpha=i/trailCount*.52;ctx.strokeStyle=c[i%2];ctx.lineWidth=1+i/trailCount*2.5;ctx.stroke();
+    ctx.globalAlpha=i/trailCount*.42;ctx.strokeStyle=c[i%2];ctx.lineWidth=1+i/trailCount*2.1;ctx.stroke();
    }
+  }else if(trailCount>0){
+   trailCount=Math.max(0,trailCount-2);
   }
   ctx.globalAlpha=1;
  }
 
  function frame(now){
   raf=null;if(document.hidden)return;
-  const minGap=ultraLow?24:16.38;
+  const minGap=ultraLow?26:16.04;
   if(!last||now-last>=minGap){
-   const begin=performance.now(),dt=last?Math.min((now-last)/1000,.08):0;last=now;
+   const begin=performance.now(),dt=last?Math.min((now-last)/1000,.065):0;last=now;
    if(dirty){if(bar)bar.style.transform='scaleX('+progress.toFixed(4)+')';dirty=false;}
    if(!reduced){
     t+=dt;seasonTime+=dt;
     if(eventTheme==='default'&&profile.autoSeason!==false&&seasonTime>=30){seasonTime=0;setSeason(order[(order.indexOf(season)+1)%4]);}
-    if(fine&&!low){rx+=(x-rx)*.22;ry+=(y-ry)*.22;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
+    if(fine&&!low){rx+=(x-rx)*.24;ry+=(y-ry)*.24;if(ring)ring.style.transform='translate3d('+rx+'px,'+ry+'px,0)';}
     const nearW=fine&&now-pointerAt<2200;
-    const pxVal=nearW?(x/w-.5)*22:Math.sin(t*.32)*(low?4:10);
-    const pyVal=nearW?(y/h-.5)*16:Math.cos(t*.27)*(low?3:7);
-    const pxCss=pxVal.toFixed(2)+'px',pyCss=pyVal.toFixed(2)+'px';
-    world.style.setProperty('--px',pxCss);
-    world.style.setProperty('--py',pyCss);
-    if(eventTheme!=='default'){
-     const evStage=document.querySelector('#event-stage-3d');
-     if(evStage&&!evStage.hidden){evStage.style.setProperty('--px',pxCss);evStage.style.setProperty('--py',pyCss);}
-    }
+    const pxVal=nearW?(x/w-.5)*20:Math.sin(t*.3)*(low?3.5:8.5);
+    const pyVal=nearW?(y/h-.5)*14:Math.cos(t*.25)*(low?2.5:6);
+    world.style.setProperty('--px',pxVal.toFixed(2)+'px');
+    world.style.setProperty('--py',pyVal.toFixed(2)+'px');
    }
    draw(reduced?0:dt,now);
    const elapsed=performance.now()-begin;
    cost=cost*.9+elapsed*.1;
-   if(!low&&cost>11){adaptiveLow=true;cost=0;updateQuality();resize();}
-   else if(low&&!ultraLow&&cost>18){slowFrames++;if(slowFrames>14){ultraLow=true;updateQuality();resize();}}
+   if(!low&&cost>10.5){adaptiveLow=true;cost=0;updateQuality();resize();}
+   else if(low&&!ultraLow&&cost>17){slowFrames++;if(slowFrames>12){ultraLow=true;updateQuality();resize();}}
   }
   if(!reduced)raf=requestAnimationFrame(frame);
  }
