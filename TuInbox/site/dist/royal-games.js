@@ -11,8 +11,8 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d48';
-import { BAU_CUA_MASCOTS, renderBauCuaMascotSvg, renderPorcelainBowlSvg, renderStageBanner, esc } from './royal-game-art.js?v=3d48';
+} from './royal-mind-games.js?v=3d49';
+import { BAU_CUA_MASCOTS, renderBauCuaMascotSvg, renderPorcelainBowlSvg, renderStageBanner, esc } from './royal-game-art.js?v=3d49';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -96,8 +96,8 @@ const GAME_TABS = [
 ];
 
 export const CARD_ART_MAP = {
-  king: 1, caro: 1, drop4: 1,
-  ace: 2, joker21: 2, hilo: 2,
+  king: 1, caro: 1, drop4: 1, memory: 1, mines: 1,
+  ace: 2, joker21: 2, hilo: 2, baucua: 2,
   mind: 3,
   detective: 4,
   riddle: 5,
@@ -118,7 +118,7 @@ function linkOrphanLabels(root) {
 
 export function renderCardMini(id) {
   const n = CARD_ART_MAP[id] || 1;
-  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d48" alt="" width="39" height="60" decoding="async"></span>`;
+  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d49" alt="" width="39" height="60" decoding="async"></span>`;
 }
 
 export function renderSpeakerSvg(muted) {
@@ -281,10 +281,26 @@ function setBest(key, val) {
 let activeCleanup = null;
 let onSwitchToJoker21 = null;
 
+export function updateModalHtml(modal, html, resetScroll = false) {
+  const prevBox = !resetScroll ? modal.querySelector('.jduel-box') : null;
+  const prevTop = prevBox ? prevBox.scrollTop : 0;
+  const prevMind = !resetScroll ? (modal.querySelector('.mind-grid')?.scrollTop || 0) : 0;
+  const prevCipher = !resetScroll ? (modal.querySelector('[data-cryptex-log]')?.scrollTop || 0) : 0;
+  modal.innerHTML = html;
+  if (!resetScroll) {
+    const box = modal.querySelector('.jduel-box');
+    if (box && prevTop > 0) box.scrollTop = prevTop;
+    const mg = modal.querySelector('.mind-grid');
+    if (mg && prevMind > 0) mg.scrollTop = prevMind;
+    const cl = modal.querySelector('[data-cryptex-log]');
+    if (cl && prevCipher > 0) cl.scrollTop = prevCipher;
+  }
+}
+
 export function renderArcadeTabs(currentId) {
   const mappedId = ({ drop4: 'king', memory: 'king', mines: 'king', hilo: 'ace', baucua: 'ace' })[currentId] || currentId;
   return `<div class="rgame-tabs" role="tablist" aria-label="Chọn lá bài">${GAME_TABS.map(([id, label, cardN]) =>
-    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d48" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
+    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d49" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
   ).join('')}</div>`;
 }
 
@@ -336,10 +352,11 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
 
   if (activeCleanup) { activeCleanup(); activeCleanup = null; }
   modal.classList.add('open');
+  let firstShellPaint = true;
 
   const renderGenericShell = (innerHtml, titleText, activeTabId, wide = false, kickerText = 'TÚ SPACE ARCANA') => {
     modal.setAttribute('aria-label', titleText);
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box ${wide ? 'wide' : ''} theme-${activeTabId} glass">
         ${renderArcadeTabs(activeTabId)}
         <div class="jduel-head">
@@ -357,7 +374,8 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
         </div>
         ${innerHtml}
       </div>
-    `;
+    `, firstShellPaint);
+    firstShellPaint = false;
     linkOrphanLabels(modal);
     bindModalShell(modal, activeTabId);
   };
@@ -414,6 +432,7 @@ function mountCaro(modal, duelTarget = 0) {
   let playerWins = getBest('caro-wins', 0);
   let aiWins = 0;
   let aiTimer = 0;
+  let firstPaint = true;
   let status = duelTarget > 0
     ? `Thách đấu Vua Bàn Cờ: Đánh bại AI Cao Thủ hoặc phá mốc ${duelTarget} điểm!`
     : 'Quân Đen đi trước — Nối 5 quân liên tiếp trên mặt bàn gỗ để chiến thắng!';
@@ -653,7 +672,7 @@ function mountCaro(modal, duelTarget = 0) {
 
   function paint() {
     modal.setAttribute('aria-label', 'THE KING · Vua Bàn Cờ');
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('king')}
         <div class="jduel-head">
@@ -716,7 +735,8 @@ function mountCaro(modal, duelTarget = 0) {
           <button type="button" class="btn" data-caro-duel>Thách đấu</button>
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     bindModalShell(modal, 'king');
     modal.querySelectorAll('[data-caro-idx]').forEach(el => {
       el.addEventListener('click', () => handleCellClick(Number(el.dataset.caroIdx)));
@@ -775,6 +795,7 @@ function mountMines(modal) {
   let started = false, finished = false, won = false, boomIdx = -1;
   let flagMode = false;
   let elapsed = 0, clock = 0;
+  let firstPaint = true;
 
   const bestKey = () => `mines-${size}`;
   const pad3 = n => String(Math.max(0, Math.min(999, n))).padStart(3, '0');
@@ -926,7 +947,7 @@ function mountMines(modal) {
         ? (won ? `Gỡ sạch bãi mìn trong ${elapsed}s! Chuẩn xác tuyệt đối!` : 'Kích nổ thủy lôi! Bấm mặt đồng hồ giữa hoặc Ván mới để gỡ lại!')
         : (flagMode ? 'Chế độ Cắm Cờ — Chạm vào ô nghi có mìn để khóa chốt an toàn!' : 'Chạm để mở nắp ô (nhấn giữ hoặc chuột phải để cắm cờ)');
 
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass ${boomIdx >= 0 ? 'rgame-shake' : ''}">
         ${renderArcadeTabs('mines')}
         <div class="jduel-head">
@@ -987,7 +1008,8 @@ function mountMines(modal) {
           <button type="button" class="btn" data-mines-duel>Thách đấu</button>
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     bindModalShell(modal, 'mines');
     modal.querySelectorAll('[data-mine-idx]').forEach(el => {
       const idx = Number(el.dataset.mineIdx);
@@ -1055,6 +1077,7 @@ function mountMemory(modal) {
   let raceMode = false; // default: relaxed, no clock
   let combo = 0, score = 0, moves = 0, timeLeft = MAX_TIME;
   let peekTimer = 0, flipBackTimer = 0, tickTimer = 0;
+  let firstPaint = true;
 
   function clearTimers() {
     if (peekTimer) { clearTimeout(peekTimer); peekTimer = 0; }
@@ -1180,7 +1203,7 @@ function mountMemory(modal) {
         ? (won ? `Trí nhớ siêu phàm! Tổng điểm: ${score} sau ${moves} lượt lật.` : `Hết giờ! Bạn đã ghép được ${matched.size / 2}/8 đôi tranh (${score} điểm).`)
         : (raceMode ? 'Đua tốc độ: ghép đủ 8 đôi trước khi hết giờ!' : 'Lật từng đôi tranh giống nhau trên mặt thảm nhung — thong thả, không giới hạn thời gian.');
 
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('memory')}
         <div class="jduel-head">
@@ -1207,7 +1230,7 @@ function mountMemory(modal) {
             ${cards.map((em, i) => {
               const isOpen = peeking || matched.has(i) || flipped.includes(i);
               const face = em.img
-                ? `<img class="mem-art-img" src="${em.img}?v=3d48" alt="${esc(em.name)}" width="120" height="184" decoding="async">`
+                ? `<img class="mem-art-img" src="${em.img}?v=3d49" alt="${esc(em.name)}" width="120" height="184" decoding="async">`
                 : `<small class="mem-corner top">${em.code}</small><span class="mem-emblem">${em.svg}</span><small class="mem-corner bot">${em.code}</small>`;
               return `<button type="button" class="mem-card ${isOpen ? 'is-open' : ''} ${matched.has(i) ? 'is-matched' : ''}" data-mem-idx="${i}" aria-label="Lá ${i + 1}">
                 <span class="mem-card-inner">
@@ -1224,7 +1247,8 @@ function mountMemory(modal) {
           <button type="button" class="btn ${raceMode ? 'main' : ''}" data-mem-mode>${raceMode ? 'Đang bật: Đua tốc độ 45s' : 'Đang bật: Thư giãn (không giờ)'}</button>
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     bindModalShell(modal, 'memory');
     modal.querySelectorAll('[data-mem-idx]').forEach(el => {
       el.addEventListener('click', () => pickCard(Number(el.dataset.memIdx)));
@@ -1258,6 +1282,7 @@ function mountHiLo(modal) {
   let chips = 100;
   let wager = 25;
   let streak = 0;
+  let firstPaint = true;
   let status = 'Thứ tự chuẩn bài Tây: 2 nhỏ nhất → 10 → J → Q → K → A lớn nhất!';
 
   function freshPile() {
@@ -1332,7 +1357,7 @@ function mountHiLo(modal) {
       [50, 'red', '50']
     ].filter(([v]) => v <= chips || v === 10);
 
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('ace')}
         <div class="jduel-head">
@@ -1396,7 +1421,8 @@ function mountHiLo(modal) {
           </div>
         `}
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     bindModalShell(modal, 'hilo');
     modal.querySelectorAll('[data-hilo-bet]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1434,6 +1460,7 @@ function mountDrop4(modal) {
   let aiTimer = 0;
   let playerWins = getBest('drop4-wins', 0);
   let aiWins = 0;
+  let firstPaint = true;
   let status = 'Chạm vào cột bất kỳ để thả Đồng Vàng rơi xuống — Nối 4 đồng thẳng hàng để thắng!';
 
   const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
@@ -1731,7 +1758,7 @@ function mountDrop4(modal) {
       return `<button type="button" class="d4-slot ${v ? 'filled' : ''} ${isWin ? 'is-win' : ''} ${isLast ? 'is-last' : ''}" data-d4-col="${c}" aria-label="Cột ${c + 1}">${coin}</button>`;
     }).join('');
 
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('king')}
         <div class="jduel-head">
@@ -1770,7 +1797,8 @@ function mountDrop4(modal) {
           ${twoPlayer ? '' : `<button type="button" class="btn" data-d4-diff>Mức khó: ${hardMode ? 'Cao thủ' : 'Chuẩn'}</button>`}
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     freshDrop = null;
     bindModalShell(modal, 'drop4');
     modal.querySelectorAll('[data-d4-col]').forEach(el => {
@@ -1804,16 +1832,18 @@ function mountBauCua(modal) {
   let bets = {};
   BAU_CUA_MASCOTS.forEach(m => { bets[m.id] = 0; });
   let lastBets = null;
+  let settledBets = null;
   let phase = 'bet'; // 'bet' | 'shaking' | 'result'
   let dice = [null, null, null];
   let wins = new Set();
   let counts = {};
   let status = 'Chọn phỉnh rồi chạm vào linh vật để đặt cược — rồi xóc đĩa mở bát!';
   let rollTimer = 0;
+  let firstPaint = true;
 
   const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
   const save = () => { try { localStorage.setItem(chipKey, String(chips)); } catch {} };
-  const newRound = () => { BAU_CUA_MASCOTS.forEach(m => { bets[m.id] = 0; }); dice = [null, null, null]; wins = new Set(); counts = {}; phase = 'bet'; };
+  const newRound = () => { BAU_CUA_MASCOTS.forEach(m => { bets[m.id] = 0; }); settledBets = null; dice = [null, null, null]; wins = new Set(); counts = {}; phase = 'bet'; };
 
   function place(id) {
     if (phase === 'shaking') return;
@@ -1858,6 +1888,8 @@ function mountBauCua(modal) {
         const c = counts[m.id] || 0;
         if (c > 0) { chips += b + b * c; gain += b * c; wins.add(m.id); } else gain -= b;
       }
+      settledBets = { ...bets };
+      BAU_CUA_MASCOTS.forEach(m => { bets[m.id] = 0; });
       const names = [...new Set(dice)].map(d => BAU_CUA_MASCOTS.find(m => m.id === d).name).join(' · ');
       status = gain > 0 ? `Mở bát: ${names}! Bạn thắng +${gain} phỉnh!` : gain === 0 ? `Mở bát: ${names}. Hòa vốn!` : `Mở bát: ${names}. Nhà cái thắng — bạn mất ${-gain} phỉnh.`;
       if (chips <= 0) { chips = 200; status += ' Hết phỉnh — nhà cái cấp lại 200 phỉnh.'; }
@@ -1871,7 +1903,7 @@ function mountBauCua(modal) {
     modal.setAttribute('aria-label', 'Bầu Cua Hoàng Gia');
     const best = getBest('baucua-chips', 200);
     const open = phase === 'result';
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('baucua')}
         <div class="jduel-head">
@@ -1904,24 +1936,28 @@ function mountBauCua(modal) {
         </div>
 
         <div class="baucua-board" role="group" aria-label="Chiếu bầu cua">
-          ${BAU_CUA_MASCOTS.map(m => `<button type="button" class="baucua-tile ${wins.has(m.id) ? 'is-win' : ''}" data-bc-bet="${m.id}" style="--bc-col:${m.color}" ${phase === 'shaking' ? 'disabled' : ''}>
-            ${renderBauCuaMascotSvg(m.id)}
-            <span class="bc-name">${m.name}</span>
-            ${bets[m.id] ? `<span class="bc-bet-badge">${bets[m.id]}</span>` : ''}
-            ${open && counts[m.id] ? `<b class="bc-hit">×${counts[m.id]}</b>` : ''}
-          </button>`).join('')}
+          ${BAU_CUA_MASCOTS.map(m => {
+            const shownBet = open ? (settledBets?.[m.id] || 0) : bets[m.id];
+            return `<button type="button" class="baucua-tile ${wins.has(m.id) ? 'is-win' : ''}" data-bc-bet="${m.id}" style="--bc-col:${m.color}" ${phase === 'shaking' ? 'disabled' : ''}>
+              ${renderBauCuaMascotSvg(m.id)}
+              <span class="bc-name">${m.name}</span>
+              ${shownBet ? `<span class="bc-bet-badge ${open ? 'settled' : ''}">${shownBet}</span>` : ''}
+              ${open && counts[m.id] ? `<b class="bc-hit">×${counts[m.id]}</b>` : ''}
+            </button>`;
+          }).join('')}
         </div>
 
         <div class="hilo-bets" role="group" aria-label="Chọn phỉnh">
           ${CHIPS.filter(v => v <= Math.max(chips, 10)).map((v, i) => `<button type="button" class="casino-chip ${['blue', 'green', 'red', 'gold'][CHIPS.indexOf(v)]} ${sel === v ? 'active' : ''}" data-bc-chip="${v}"><span>${v}</span></button>`).join('')}
         </div>
         <div class="jduel-actions">
-          <button type="button" class="btn main" data-bc-roll ${total() === 0 || phase === 'shaking' ? 'disabled' : ''}>Xóc đĩa &amp; mở bát!</button>
-          <button type="button" class="btn" data-bc-rebet ${!lastBets || phase === 'shaking' ? 'disabled' : ''}>Đặt lại cược cũ</button>
+          <button type="button" class="btn ${open ? '' : 'main'}" data-bc-roll ${total() === 0 || phase === 'shaking' ? 'disabled' : ''}>Xóc đĩa &amp; mở bát!</button>
+          <button type="button" class="btn ${open && lastBets ? 'main' : ''}" data-bc-rebet ${!lastBets || phase === 'shaking' ? 'disabled' : ''}>Đặt lại cược cũ</button>
           <button type="button" class="btn" data-bc-clear ${phase !== 'bet' || total() === 0 ? 'disabled' : ''}>Xóa bàn</button>
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     bindModalShell(modal, 'baucua');
     modal.querySelectorAll('[data-bc-bet]').forEach(el => el.addEventListener('click', () => place(el.dataset.bcBet)));
     modal.querySelectorAll('[data-bc-chip]').forEach(el => el.addEventListener('click', () => { sel = Number(el.dataset.bcChip) || 25; playTone('chip'); paint(); }));

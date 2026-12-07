@@ -371,10 +371,10 @@ export function renderBrainTrapArtSvg(q = '', idx = 0) {
 
 // ---------- Optical illusions with live proof overlays (440×200) ----------
 export const OPTICAL_ILLUSIONS = [
-  { id: 'lyer', title: 'Hai Mũi Tên Đồng', q: 'Hai mũi tên bằng đồng — thân của mũi tên nào dài hơn?', opts: ['Mũi tên trên dài hơn', 'Mũi tên dưới dài hơn', 'Hai thân dài bằng nhau'], ans: 2, exp: 'Ảo giác Müller-Lyer: hai đầu mũi tên hướng khác nhau đánh lừa mắt, nhưng thước đo cho thấy hai thân dài đúng bằng nhau.' },
-  { id: 'ebb', title: 'Hai Viên Ngọc Hổ Phách', q: 'Viên ngọc hổ phách nào có đường kính lớn hơn?', opts: ['Viên bên trái', 'Viên bên phải', 'Hai viên bằng nhau'], ans: 2, exp: 'Ảo giác Ebbinghaus: viên ngọc quanh toàn cánh hoa nhỏ trông to hơn viên quanh cánh hoa lớn, thực ra đường kính bằng nhau.' },
+  { id: 'lyer', title: 'Hai Mũi Tên Đồng', q: 'Hai mũi tên bằng đồng — thân của mũi tên nào dài hơn?', opts: ['Hai thân dài bằng nhau', 'Mũi tên trên dài hơn', 'Mũi tên dưới dài hơn'], ans: 0, exp: 'Ảo giác Müller-Lyer: hai đầu mũi tên hướng khác nhau đánh lừa mắt, nhưng thước đo cho thấy hai thân dài đúng bằng nhau.' },
+  { id: 'ebb', title: 'Hai Viên Ngọc Hổ Phách', q: 'Viên ngọc hổ phách nào có đường kính lớn hơn?', opts: ['Viên bên trái', 'Hai viên bằng nhau', 'Viên bên phải'], ans: 1, exp: 'Ảo giác Ebbinghaus: viên ngọc quanh toàn cánh hoa nhỏ trông to hơn viên quanh cánh hoa lớn, thực ra đường kính bằng nhau.' },
   { id: 'adel', title: 'Bóng Trụ Cẩm Thạch', q: 'Ô A và ô B trên bàn cờ — ô nào sáng màu hơn?', opts: ['Ô A sáng hơn', 'Ô B sáng hơn', 'Hai ô cùng một màu xám'], ans: 2, exp: 'Ảo giác Adelson: bóng đổ khiến não bù sáng cho ô B. Cầu màu nối cho thấy A và B có cùng mã màu xám.' },
-  { id: 'her', title: 'Tia Nắng Cung Điện', q: 'Hai tia nắng vàng nằm ngang cắt các nan tỏa — chúng cong hay thẳng?', opts: ['Cong phình ra ngoài', 'Cong thắt vào trong', 'Cả hai đều thẳng tuyệt đối'], ans: 2, exp: 'Ảo giác Hering: các nan tỏa ra làm mắt thấy cong, nhưng thước laser cho thấy hai tia hoàn toàn thẳng.' },
+  { id: 'her', title: 'Tia Nắng Cung Điện', q: 'Hai tia nắng vàng nằm ngang cắt các nan tỏa — chúng cong hay thẳng?', opts: ['Cả hai đều thẳng tuyệt đối', 'Cong phình ra ngoài', 'Cong thắt vào trong'], ans: 0, exp: 'Ảo giác Hering: các nan tỏa ra làm mắt thấy cong, nhưng thước laser cho thấy hai tia hoàn toàn thẳng.' },
   { id: 'jas', title: 'Hai Cung Vương Miện', q: 'Hai vòng cung vàng xếp chồng — cung nào dài hơn?', opts: ['Cung phía trên', 'Cung phía dưới', 'Hai cung bằng nhau'], ans: 2, exp: 'Ảo giác Jastrow: cung phía dưới trông dài hơn vì vị trí xếp, nhưng khi chồng khít chúng giống hệt nhau.' },
   { id: 'jade', title: 'Tháp Khối Ngọc 3D', q: 'Tháp ngọc có tất cả bao nhiêu khối (kể cả các khối khuất bên dưới)?', opts: ['8 khối', '10 khối', '12 khối'], ans: 1, exp: 'Cột cao 3 + 2 + 1 + 2 + 1 + 1 = 10 khối. Con số nhỏ trên mỗi cột cho thấy cả khối bị che khuất.' }
 ];
@@ -622,16 +622,16 @@ WONDER_ART.colosseum = () => WB('#fdba74', '#fef3c7', 'wCo', `<rect y="150" widt
 WONDER_ART.dragon = () => WB('#1e1b4b', '#0b1020', 'wDr', stars(20, 460, 185) + `<rect y="140" width="460" height="45" fill="#0c2a44"/><path d="M30 140c50-110 150-110 215-60 70-50 160-50 190 60" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/><path d="M375 80c18-6 34-16 44-10-6 10-18 16-34 20z" fill="#f59e0b"/><path d="M419 70c10-12 8-26 18-34 0 14 8 24 2 38z" fill="#ef4444"/><path d="M0 140h460" stroke="#fde68a" stroke-width="3"/>`);
 
 export const WONDER_QUIZ = [
-  { art: 'turtle', q: 'Công trình nhỏ nằm giữa hồ Hoàn Kiếm (Hà Nội) trong bức tranh này có tên là gì?', opts: ['Tháp Rùa', 'Tháp Bút', 'Chùa Trấn Quốc', 'Cầu Thê Húc'], ans: 0, exp: 'Tháp Rùa là biểu tượng của hồ Hoàn Kiếm, gắn với truyền thuyết rùa vàng trả gươm thần cho vua Lê Lợi.' },
-  { art: 'halong', q: 'Vùng vịnh có hàng nghìn đảo đá vôi xanh thẫm trong tranh nằm ở tỉnh nào của Việt Nam?', opts: ['Quảng Ninh', 'Khánh Hòa', 'Phú Quốc (Kiên Giang)', 'Ninh Bình'], ans: 0, exp: 'Vịnh Hạ Long thuộc tỉnh Quảng Ninh, là Di sản Thiên nhiên Thế giới của UNESCO.' },
+  { art: 'turtle', q: 'Công trình nhỏ nằm giữa hồ Hoàn Kiếm (Hà Nội) trong bức tranh này có tên là gì?', opts: ['Tháp Bút', 'Tháp Rùa', 'Chùa Trấn Quốc', 'Cầu Thê Húc'], ans: 1, exp: 'Tháp Rùa là biểu tượng của hồ Hoàn Kiếm, gắn với truyền thuyết rùa vàng trả gươm thần cho vua Lê Lợi.' },
+  { art: 'halong', q: 'Vùng vịnh có hàng nghìn đảo đá vôi xanh thẫm trong tranh nằm ở tỉnh nào của Việt Nam?', opts: ['Khánh Hòa', 'Phú Quốc (Kiên Giang)', 'Quảng Ninh', 'Ninh Bình'], ans: 2, exp: 'Vịnh Hạ Long thuộc tỉnh Quảng Ninh, là Di sản Thiên nhiên Thế giới của UNESCO.' },
   { art: 'onepillar', q: 'Ngôi chùa dựng trên một cột đá giữa hồ sen này có tên là gì?', opts: ['Chùa Một Cột', 'Chùa Thiên Mụ', 'Chùa Bái Đính', 'Chùa Hương'], ans: 0, exp: 'Chùa Một Cột (Diên Hựu) ở Hà Nội, xây thời vua Lý Thái Tông, mô phỏng một đóa sen nở trên mặt nước.' },
-  { art: 'dragon', q: 'Cây cầu hình rồng phun lửa, phun nước vào cuối tuần nằm ở thành phố nào?', opts: ['Đà Nẵng', 'Huế', 'Nha Trang', 'Cần Thơ'], ans: 0, exp: 'Cầu Rồng ở Đà Nẵng dài khoảng 666 m, khánh thành năm 2013.' },
-  { art: 'terraces', q: 'Những thửa ruộng bậc thang vàng óng như trong tranh nổi tiếng ở Mù Cang Chải thuộc tỉnh nào?', opts: ['Yên Bái', 'Hà Giang', 'Lào Cai', 'Sơn La'], ans: 0, exp: 'Mù Cang Chải thuộc tỉnh Yên Bái, nổi tiếng với ruộng bậc thang mùa lúa chín.' },
-  { art: 'gate', q: 'Cổng thành uy nghi mái vàng này là cổng chính phía Nam của Hoàng thành thuộc cố đô nào?', opts: ['Huế (Ngọ Môn)', 'Hà Nội (Đoan Môn)', 'Hoa Lư', 'Thăng Long'], ans: 0, exp: 'Ngọ Môn là cổng chính của Kinh thành Huế, kiến trúc triều Nguyễn.' },
-  { art: 'eiffel', q: 'Tòa tháp sắt biểu tượng của thủ đô nước Pháp trong tranh có tên là gì?', opts: ['Tháp Eiffel', 'Tháp Pisa', 'Tháp Big Ben', 'Tháp CN'], ans: 0, exp: 'Tháp Eiffel ở Paris được hoàn thành năm 1889 cho Hội chợ Thế giới.' },
+  { art: 'dragon', q: 'Cây cầu hình rồng phun lửa, phun nước vào cuối tuần nằm ở thành phố nào?', opts: ['Huế', 'Nha Trang', 'Cần Thơ', 'Đà Nẵng'], ans: 3, exp: 'Cầu Rồng ở Đà Nẵng dài khoảng 666 m, khánh thành năm 2013.' },
+  { art: 'terraces', q: 'Những thửa ruộng bậc thang vàng óng như trong tranh nổi tiếng ở Mù Cang Chải thuộc tỉnh nào?', opts: ['Hà Giang', 'Yên Bái', 'Lào Cai', 'Sơn La'], ans: 1, exp: 'Mù Cang Chải thuộc tỉnh Yên Bái, nổi tiếng với ruộng bậc thang mùa lúa chín.' },
+  { art: 'gate', q: 'Cổng thành uy nghi mái vàng này là cổng chính phía Nam của Hoàng thành thuộc cố đô nào?', opts: ['Hà Nội (Đoan Môn)', 'Hoa Lư', 'Huế (Ngọ Môn)', 'Thăng Long'], ans: 2, exp: 'Ngọ Môn là cổng chính của Kinh thành Huế, kiến trúc triều Nguyễn.' },
+  { art: 'eiffel', q: 'Tòa tháp sắt biểu tượng của thủ đô nước Pháp trong tranh có tên là gì?', opts: ['Tháp Pisa', 'Tháp Big Ben', 'Tháp CN', 'Tháp Eiffel'], ans: 3, exp: 'Tháp Eiffel ở Paris được hoàn thành năm 1889 cho Hội chợ Thế giới.' },
   { art: 'pyramid', q: 'Những công trình đá khổng lồ hình tháp tam giác giữa sa mạc trong tranh thuộc quốc gia nào?', opts: ['Ai Cập', 'Mexico', 'Peru', 'Iraq'], ans: 0, exp: 'Kim tự tháp Giza ở Ai Cập là kỳ quan cổ đại duy nhất còn tồn tại gần như nguyên vẹn.' },
-  { art: 'fuji', q: 'Ngọn núi lửa đỉnh phủ tuyết, nổi tiếng với hoa anh đào trong tranh là núi nào?', opts: ['Núi Phú Sĩ', 'Núi Everest', 'Núi Kilimanjaro', 'Núi Alps'], ans: 0, exp: 'Núi Phú Sĩ (Fuji) cao 3.776 m, là biểu tượng của nước Nhật.' },
-  { art: 'colosseum', q: 'Đấu trường cổ đại nhiều tầng vòm cuốn trong tranh nằm ở thành phố nào?', opts: ['Rome', 'Athens', 'Cairo', 'Istanbul'], ans: 0, exp: 'Đấu trường Colosseum ở Rome (Ý) có sức chứa hàng chục nghìn khán giả thời La Mã.' }
+  { art: 'fuji', q: 'Ngọn núi lửa đỉnh phủ tuyết, nổi tiếng với hoa anh đào trong tranh là núi nào?', opts: ['Núi Everest', 'Núi Phú Sĩ', 'Núi Kilimanjaro', 'Núi Alps'], ans: 1, exp: 'Núi Phú Sĩ (Fuji) cao 3.776 m, là biểu tượng của nước Nhật.' },
+  { art: 'colosseum', q: 'Đấu trường cổ đại nhiều tầng vòm cuốn trong tranh nằm ở thành phố nào?', opts: ['Athens', 'Cairo', 'Rome', 'Istanbul'], ans: 2, exp: 'Đấu trường Colosseum ở Rome (Ý) có sức chứa hàng chục nghìn khán giả thời La Mã.' }
 ];
 
 export function renderWonderSvg(artKey) {
@@ -642,6 +642,6 @@ export function renderWonderSvg(artKey) {
 // ---------- Painted stage banner (uses a real painting when the file exists, else a rich CSS/SVG gradient) ----------
 export const SCENE_IMAGES = { king: true, ace: true, mind: true, detective: true, riddle: true, legend: true };
 export function renderStageBanner(kind, caption = '') {
-  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d48" alt="" width="760" height="240" decoding="async">` : '';
+  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d49" alt="" width="760" height="240" decoding="async">` : '';
   return `<div class="rg-scene-backdrop scene-${kind}" aria-hidden="true">${img}<span class="rg-scene-vignette"></span>${caption ? `<b class="rg-scene-caption">${esc(caption)}</b>` : ''}</div>`;
 }

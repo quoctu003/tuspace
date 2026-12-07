@@ -3,6 +3,7 @@
 import {
   openRoyalGameModal,
   closeRoyalArcade,
+  updateModalHtml,
   renderArcadeTabs,
   renderCardMini,
   renderSpeakerSvg,
@@ -10,9 +11,9 @@ import {
   playArcadeTone,
   isArcadeMuted,
   toggleArcadeMute
-} from './royal-games.js?v=3d48';
-import { renderStageBanner } from './royal-game-art.js?v=3d48';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d48';
+} from './royal-games.js?v=3d49';
+import { renderStageBanner } from './royal-game-art.js?v=3d49';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d49';
 
 const CROUPIER_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#14532d"/><path d="M6 48c0-10 8-14 18-14s18 4 18 14z" fill="#111827"/><path d="M19 35l5 8 5-8z" fill="#f8fafc"/><path d="M20 38l4 3 4-3-4-2z" fill="#dc2626"/><rect x="20" y="29" width="8" height="7" rx="2" fill="#f3c9a0"/><ellipse cx="24" cy="23" rx="10" ry="11.5" fill="#f3c9a0"/><path d="M13 20c0-8 5-12 11-12s11 4 11 12c-3-3-7-4-11-4s-8 1-11 4z" fill="#1f2937"/><rect x="14" y="8" width="20" height="5" rx="2" fill="#dc2626"/><circle cx="20" cy="24" r="1.4" fill="#1c1306"/><circle cx="28" cy="24" r="1.4" fill="#1c1306"/><path d="M17 29c2 3 5 4 7 4s5-1 7-4c-3 1-5 1-7 1s-4 0-7-1z" fill="#1f2937"/></svg>';
 
@@ -45,14 +46,18 @@ export function initRoyalDeck() {
 
   // 1) Interactive 3D Pointer Tilt + Specular Glint on Royal Cards
   const cards = [...stage.querySelectorAll('.rdeck-card')];
+  const resetCardTilt = c => {
+    c.style.setProperty('--crx', '0deg');
+    c.style.setProperty('--cry', '0deg');
+  };
   if (finePointer) {
     cards.forEach(card => {
       let rect = null;
       card.addEventListener('pointerenter', () => {
-        if (!lowMotion()) rect = card.getBoundingClientRect();
+        if (!lowMotion() && !card.classList.contains('is-flipped')) rect = card.getBoundingClientRect();
       }, { passive: true });
       card.addEventListener('pointermove', e => {
-        if (lowMotion() || !rect) return;
+        if (lowMotion() || !rect || card.classList.contains('is-flipped')) return;
         const px = (e.clientX - rect.left) / Math.max(1, rect.width);
         const py = (e.clientY - rect.top) / Math.max(1, rect.height);
         const rx = ((0.5 - py) * 18).toFixed(2);
@@ -64,8 +69,7 @@ export function initRoyalDeck() {
       }, { passive: true });
       card.addEventListener('pointerleave', () => {
         rect = null;
-        card.style.setProperty('--crx', '0deg');
-        card.style.setProperty('--cry', '0deg');
+        resetCardTilt(card);
       }, { passive: true });
     });
   }
@@ -109,6 +113,7 @@ export function initRoyalDeck() {
       cards.forEach((c, idx) => {
         setTimeout(() => {
           playArcadeTone('card');
+          resetCardTilt(c);
           c.classList.toggle('is-flipped', anyUnflipped);
         }, idx * 55);
       });
@@ -125,6 +130,7 @@ export function initRoyalDeck() {
           return;
         }
       }
+      resetCardTilt(card);
       card.classList.toggle('is-flipped');
     }
   });
@@ -135,6 +141,7 @@ export function initRoyalDeck() {
         if (e.target.closest('a,button')) return;
         e.preventDefault();
         playArcadeTone('card');
+        resetCardTilt(card);
         card.classList.toggle('is-flipped');
       }
     });
@@ -182,7 +189,10 @@ export function initRoyalDeck() {
     if (rollTimer) clearTimeout(rollTimer);
     rollTimer = setTimeout(() => {
       if (cards[pickIdx]) {
-        cards.forEach((c, idx) => c.classList.toggle('is-flipped', idx === pickIdx));
+        cards.forEach((c, idx) => {
+          resetCardTilt(c);
+          c.classList.toggle('is-flipped', idx === pickIdx);
+        });
       }
       if (chosenGame === 'ace') {
         closeRoyalArcade();
@@ -202,7 +212,10 @@ export function initRoyalDeck() {
       const duelScore = Number(m[2]) || 60;
       const idx = DESTINY_GAMES.indexOf(duelGame);
       setTimeout(() => {
-        if (idx >= 0 && cards[idx]) cards[idx].classList.add('is-flipped');
+        if (idx >= 0 && cards[idx]) {
+          resetCardTilt(cards[idx]);
+          cards[idx].classList.add('is-flipped');
+        }
         openRoyalGameModal(duelGame, openJokerDuelModal, duelScore);
       }, 380);
     }
@@ -272,6 +285,7 @@ export function openJokerDuelModal(duelTarget = 0) {
   let statusMsg = '';
   let highlightWin = false;
   let acted = false;
+  let firstPaint = true;
 
   try {
     const saved = JSON.parse(localStorage.getItem('tuspace-joker21-score') || 'null');
@@ -478,7 +492,7 @@ export function openJokerDuelModal(duelTarget = 0) {
     const dScore = holeRevealed ? handScore(dealer) : `${handScore([dealer[0]])} + ?`;
     const canDouble = !finished && !dealerDrawing && player.length === 2 && chips >= activeBet * 2;
 
-    modal.innerHTML = `
+    updateModalHtml(modal, `
       <div class="jduel-box rgame-box glass">
         ${renderArcadeTabs('ace')}
         <div class="jduel-head">
@@ -546,7 +560,8 @@ export function openJokerDuelModal(duelTarget = 0) {
           `}
         </div>
       </div>
-    `;
+    `, firstPaint);
+    firstPaint = false;
     freshTarget = '';
   }
 

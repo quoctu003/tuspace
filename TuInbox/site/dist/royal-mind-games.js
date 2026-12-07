@@ -9,7 +9,7 @@ import {
   renderCrimeSceneSvg, renderClueThumbSvg, renderSuspectPortraitSvg, VISUAL_DETECTIVE_SCENES, renderVisualSceneCheckSvg,
   renderRebusSceneSvg, SPOT_DIFF_PUZZLES, renderSpotDiffPairSvg, GEMSTONES, renderGemstoneSvg,
   renderTriviaBannerSvg, WONDER_QUIZ, renderWonderSvg
-} from './royal-game-art.js?v=3d48';
+} from './royal-game-art.js?v=3d49';
 
 function dayIndex(mod) {
   const now = new Date();
@@ -392,9 +392,11 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
     `, 'Bẫy Tư Duy & Ảo Giác', 'mind', true, 'Lá bài III · Thánh điện tư duy');
 
     modal.querySelectorAll('[data-mind-mode]').forEach(b => b.addEventListener('click', () => {
+      const box = modal.querySelector('.jduel-box'); if (box) box.scrollTop = 0;
       subMode = 'trap'; notice = ''; playTone('tap'); startMode(b.dataset.mindMode);
     }));
     modal.querySelectorAll('[data-mind-sub]').forEach(b => b.addEventListener('click', () => {
+      const box = modal.querySelector('.jduel-box'); if (box) box.scrollTop = 0;
       stopTimer(); subMode = b.dataset.mindSub; notice = '';
       if (subMode === 'reader') buildMindReaderBoard();
       if (subMode === 'illusion') loadIllusions();
@@ -808,7 +810,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
                 : (idx === cur.culprit ? '<span class="det-verdict-stamp ok small">THỦ PHẠM</span>' : '');
               return `<button type="button" class="rg-opt suspect-dossier ${cls}" data-det-accuse="${idx}" ${picked !== -1 ? 'disabled' : ''}>
                 <span class="det-portrait-frame">${renderSuspectPortraitSvg(idx + (code.length + (cur.title?.length || 0)))}</span>
-                <span style="flex:1"><b style="color:#fde68a">${esc(name)}:</b> ${esc(quote)}</span>
+                <span class="suspect-dossier-text"><b style="color:#fde68a">${esc(name)}:</b> ${esc(quote)}</span>
                 ${picked === -1 ? '<em class="suspect-pick-tag">Kết luận →</em>' : ''}
                 ${stamp}
               </button>`;
@@ -843,7 +845,10 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
       ${main}
     `, 'Phá Án — Hồ Sơ Trinh Thám', 'detective', true, 'Lá bài IV · Phòng hồ sơ trinh thám');
 
-    modal.querySelectorAll('[data-det-mode]').forEach(b => b.addEventListener('click', () => { notice = ''; playTone('tap'); startDetective(b.dataset.detMode); }));
+    modal.querySelectorAll('[data-det-mode]').forEach(b => b.addEventListener('click', () => {
+      const box = modal.querySelector('.jduel-box'); if (box) box.scrollTop = 0;
+      notice = ''; playTone('tap'); startDetective(b.dataset.detMode);
+    }));
     modal.querySelectorAll('[data-det-clue]').forEach(b => {
       b.addEventListener('click', () => inspectClue(Number(b.dataset.detClue)));
       b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectClue(Number(b.dataset.detClue)); } });
@@ -1054,6 +1059,8 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       playTone('chip');
     }
     paint();
+    const cl = modal.querySelector('[data-cryptex-log]');
+    if (cl) cl.scrollTop = cl.scrollHeight;
   }
 
   function onKeyDown(e) {
@@ -1181,7 +1188,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
             <button type="button" class="cryptex-step" data-cp-step="${pos}:1" ${off ? 'disabled' : ''} aria-label="Xoay xuống">▼</button>
           </div>`).join('')}
         </div>
-        <div style="max-height:142px;overflow-y:auto;margin-top:8px">
+        <div data-cryptex-log="1" style="max-height:142px;overflow-y:auto;margin-top:8px">
           ${cipherLog.map((row, idx) => `<div class="vtk-list-row">
             <span>Lượt ${idx + 1}: <span class="gem-row">${row.guess.map(i => renderGemstoneSvg(i, 'gem-mini')).join('')}</span></span>
             ${renderCipherPins(row.exact, row.near)}
@@ -1214,7 +1221,10 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       ${stageHtml}
     `, 'Tranh Mật Mã & Tinh Mắt', 'riddle', true, 'Lá bài V · Bảo tàng mật mã');
 
-    modal.querySelectorAll('[data-rd-sub]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.rdSub; notice = ''; playTone('card'); paint(); }));
+    modal.querySelectorAll('[data-rd-sub]').forEach(b => b.addEventListener('click', () => {
+      const box = modal.querySelector('.jduel-box'); if (box) box.scrollTop = 0;
+      sub = b.dataset.rdSub; notice = ''; playTone('card'); paint();
+    }));
     modal.querySelectorAll('[data-rb-pick]').forEach(b => b.addEventListener('click', () => {
       const bankIdx = Number(b.dataset.rbPick);
       const emptySlot = typed.indexOf(-1);
@@ -1561,7 +1571,10 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
       ` : ''}
     `, 'Chinh Phục Đỉnh Tri Thức', 'legend', true, 'Lá bài VI · Đấu trường tri thức');
 
-    modal.querySelectorAll('[data-lg-mode]').forEach(b => b.addEventListener('click', () => { notice = ''; playTone('tap'); startArena(b.dataset.lgMode); }));
+    modal.querySelectorAll('[data-lg-mode]').forEach(b => b.addEventListener('click', () => {
+      const box = modal.querySelector('.jduel-box'); if (box) box.scrollTop = 0;
+      notice = ''; playTone('tap'); startArena(b.dataset.lgMode);
+    }));
     modal.querySelector('#lg-topic-select')?.addEventListener('change', e => {
       topic = e.target.value;
       notice = '';

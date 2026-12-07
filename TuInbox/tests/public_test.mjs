@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Window} from './.qa/dom/node_modules/happy-dom/lib/index.js';
+import {WONDER_QUIZ,OPTICAL_ILLUSIONS} from '../site/dist/royal-game-art.js';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
+check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
 const profile={name:'Tú <script>test</script>',headline:'Hồ sơ QA',bio:'Nội dung <img src=x>',location:'Việt Nam',languages:'Tiếng Việt',email:'owner@example.test',github:'https://github.com/example',linkedIn:'',facebook:'https://www.facebook.com/example',instagram:'https://www.instagram.com/example',tikTok:'https://www.tiktok.com/@example',photo:'',education:'',experience:'Kinh nghiệm QA',skills:'C#; JavaScript\nHTML',projects:'Tú Space',defaultSeason:'dong',motionEnabled:false,contactEnabled:true,featuredProjects:[{title:'Project <img>',category:'Web',description:'Safe <script>',tags:'C#, JS',url:'/app.html',sourceUrl:''}],milestones:[{period:'2026',title:'My work',description:'Real information'}],skillGroups:[]};
 for(const page of ['index.html','cv.html']){
  const win=new Window({url:'https://tuspace.test/'+page,settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}});
@@ -52,12 +54,20 @@ for(const page of ['index.html','cv.html']){
    check(document.querySelector('#joker-duel-modal')?.classList.contains('open')&&Boolean(document.querySelector('.croupier-badge')),'Ace card launches Xi Dach with croupier');
    document.querySelector('[data-rgame-switch="baucua"]').click();
    check(document.querySelectorAll('.baucua-tile').length===6,'Bau Cua Hoang Gia renders 6 mascot tiles');
+   document.querySelector('[data-bc-bet="bau"]').click();
+   check(!document.querySelector('[data-bc-roll]')?.disabled,'Bau Cua enables roll button after placing bet');
+   document.querySelector('[data-bc-roll]').click();
+   await new Promise(r=>setTimeout(r,680));
+   check(Boolean(document.querySelector('[data-bc-roll]')?.disabled)&&!document.querySelector('[data-bc-rebet]')?.disabled,'Bau Cua settles stakes after roll and prevents free re-rolling');
    document.querySelector('[data-rgame-switch="hilo"]').click();
    check(Boolean(document.querySelector('[data-hilo-dir="hi"]'))&&Boolean(document.querySelector('[data-hilo-dir="lo"]')),'Hi-Lo streak game opens');
    document.querySelector('[data-rgame-close]').click();
    check(!document.querySelector('#royal-arcade-modal')?.classList.contains('open'),'Royal Arcade modal closes cleanly');
    document.querySelector('[data-open-deck-game="detective"]').click();
    check(!document.querySelector('[data-det-timer]')&&Boolean(document.querySelector('.det-scene-svg')),'Detective opens with crime scene illustration and no countdown');
+   document.querySelector('#royal-arcade-modal .jduel-box').scrollTop=140;
+   document.querySelector('button[data-det-clue="0"]').click();
+   check(document.querySelector('#royal-arcade-modal .jduel-box')?.scrollTop===140,'in-game re-renders preserve modal scrollTop');
    document.querySelector('[data-rgame-close]').click();
   check(document.querySelector('[data-profile-tiktok]')?.href===profile.tikTok&&document.querySelector('[data-profile-instagram]')?.href===profile.instagram&&document.querySelector('[data-profile-facebook]')?.href===profile.facebook,'homepage binds TikTok, Instagram and Facebook profile buttons');
   check(!document.querySelector('.cv-banner')&&document.querySelector('#back-top'),'homepage removes verbose CV text banner and provides compact scroll-top orb');

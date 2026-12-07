@@ -100,7 +100,8 @@ export function startFx(){
 
   document.addEventListener('pointermove',e=>{
    if(isUltraLow()||reduced()||paused()){if(active)releaseCard();if(activeMag)releaseMag();return;}
-   const card=e.target.closest?.(cardSel);
+   const rawCard=e.target.closest?.(cardSel);
+   const card=rawCard&&!rawCard.closest('.jduel-overlay,#visitor-toolkit-modal,#modal')?rawCard:null;
    if(active&&active!==card)releaseCard();
    if(card&&!(card.classList.contains('proj')&&card.parentElement?.classList.contains('is-accordion')&&!card.classList.contains('active'))){
     if(card!==active||!activeRect){active=card;activeRect=card.getBoundingClientRect();card.classList.add('fx-tilt','fx-hover');}
@@ -112,7 +113,8 @@ export function startFx(){
     if(tiltRaf===null)tiltRaf=requestAnimationFrame(tickTilt);
    }
 
-   const btn=e.target.closest?.('.btn,.social-logo-btn');
+   const rawBtn=e.target.closest?.('.btn,.social-logo-btn');
+   const btn=rawBtn&&!rawBtn.closest('.jduel-overlay,#visitor-toolkit-modal,#modal')?rawBtn:null;
    if(activeMag&&activeMag!==btn)releaseMag();
    if(btn){
     if(btn!==activeMag||!magRect){activeMag=btn;magRect=btn.getBoundingClientRect();btn.classList.add('fx-mag');}

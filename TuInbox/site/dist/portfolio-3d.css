@@ -374,6 +374,7 @@ nav ul a:hover:not(.on){color:#fff;background:rgba(255,255,255,.06)}
  transition:transform .25s cubic-bezier(.2,.8,.2,1),translate .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,background .25s;
 }
 .btn.fx-mag{transition:transform .25s,translate .07s linear,border-color .2s,box-shadow .25s}
+.jduel-overlay .btn,#visitor-toolkit-modal .btn,#modal .btn{translate:none!important}
 .btn:not(.main):hover{
  border-color:color-mix(in srgb,var(--a) 68%,transparent);
  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 16%,rgba(18,22,48,.82)),rgba(14,16,38,.72));
@@ -1205,6 +1206,9 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  transform-style:preserve-3d;
  transition:transform .62s cubic-bezier(.22,1,.36,1);
 }
+.rdeck-card.is-flipped{--fan-y:-10px;--fan-r:0deg!important;--crx:0deg!important;--cry:0deg!important;z-index:9}
+.rdeck-card:hover .rdeck-float,.rdeck-card:focus-within .rdeck-float,.rdeck-card.is-flipped .rdeck-float,.rdeck-card.is-flipped .rdeck-sheen{animation-play-state:paused!important}
+.rdeck-card.is-flipped .rdeck-float{transform:none!important}
 .rdeck-card.is-flipped .rdeck-inner{
  transform:rotateY(180deg);
 }
@@ -1220,6 +1224,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  overflow:hidden;
 }
 .rdeck-front{
+ transform:translateZ(1px);
  background:
   radial-gradient(200px circle at var(--gx,50%) var(--gy,25%),rgba(255,232,166,.22),transparent 65%),
   repeating-linear-gradient(45deg,rgba(245,208,118,.03) 0 1px,transparent 1px 6px),
@@ -1291,7 +1296,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .rdeck-idx-mirror small{font-size:10px}
 
 .rdeck-back{
- transform:rotateY(180deg);
+ transform:rotateY(180deg) translateZ(2px);
  background:
   radial-gradient(circle at 50% 42%,rgba(245,208,118,.18),transparent 62%),
   linear-gradient(155deg,#151d3d 0%,#080c1f 58%,#1a0e2e 100%);
@@ -1463,12 +1468,12 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 
 /* ===== REALISTIC PHYSICAL TABLETOP & CASINO GAME MATERIALS ===== */
 .jduel-overlay{
- position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:14px;
+ position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:14px;
  background:radial-gradient(circle at 50% 35%,rgba(10,14,28,.82),rgba(2,4,10,.94));
 }
-.jduel-overlay.open{display:grid}
+.jduel-overlay.open{display:flex}
 .jduel-box{
- width:min(560px,100%);max-height:calc(100dvh - 22px);overflow-y:auto;padding:14px 18px 16px;border-radius:20px;position:relative;
+ box-sizing:border-box;width:100%;max-width:560px;min-width:0;max-height:calc(100dvh - 22px);overflow-x:hidden;overflow-y:auto;padding:14px 18px 16px;border-radius:20px;position:relative;
  background:linear-gradient(165deg,#191512 0%,#100e0d 52%,#161210 100%)!important;
  border:1.5px solid rgba(212,175,95,.52)!important;
  box-shadow:0 32px 80px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,238,195,.22),inset 0 0 0 3px rgba(0,0,0,.45);
@@ -1737,7 +1742,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 }
 
 /* 14. Royal Arcade — Navigation & Shared Highlights */
-.rgame-box{width:min(550px,100%)}
+.rgame-box{width:100%;max-width:550px}
 .rgame-head-right{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-end;flex-shrink:0}
 .rgame-tabs{
  display:flex;gap:5px;flex-wrap:nowrap;margin-bottom:10px;padding-bottom:8px;
@@ -2229,7 +2234,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 }
 
 /* Shared Sub-Mode Bar & Mind/Detective/Riddle/Legend Interactive Arena */
-.rgame-box.wide{width:min(620px,100%)}
+.rgame-box.wide{width:100%;max-width:620px}
 .rg-subbar{
  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
  margin:4px 0 10px;
@@ -2718,8 +2723,9 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
  border:1px solid rgba(245,208,118,.55);box-shadow:0 2px 5px rgba(0,0,0,.55);
 }
 @media(max-width:480px){
- .rgame-tab{padding:5px 4px!important;font-size:11px!important;gap:4px}
- .rgame-tab-thumb{width:13px;height:20px}
+ .rgame-tabs{gap:3.5px}
+ .rgame-tab{padding:5px 2.5px!important;font-size:10.5px!important;gap:3px;min-width:0;white-space:nowrap}
+ .rgame-tab-thumb{width:11px;height:17px}
 }
 .jduel-badge{text-transform:none;letter-spacing:.03em;font-weight:700;font-size:11px;padding:3.5px 10px}
 
@@ -2814,7 +2820,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .arena-poll-row span{width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#fde68a}
 
 /* Visitor Quick Toolkit — Refined Studio Layout */
-.vtk-box{width:min(740px,100%)!important;background:linear-gradient(168deg,#111729 0%,#0b101f 100%)!important;border-color:rgba(148,163,184,.28)!important}
+.vtk-box{width:100%!important;max-width:740px!important;background:linear-gradient(168deg,#111729 0%,#0b101f 100%)!important;border-color:rgba(148,163,184,.28)!important}
 .vtk-calm-kicker{display:inline-block;font:600 11.5px/1.2 var(--head);color:#94a3b8;margin-bottom:2px}
 .vtk-toast-bar{
  padding:7px 12px;border-radius:9px;margin:0 0 9px;
@@ -3059,17 +3065,18 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .det-clue-thumb{display:block;width:100%;height:100%;background:#2a1d15;border-radius:2px}
 .det-evidence-card strong{grid-column:2}
 .det-evidence-card small{grid-column:1 / -1;margin-top:5px!important}
-.suspect-dossier{position:relative;align-items:center!important}
+.suspect-dossier{position:relative;align-items:center!important;padding-right:12px!important;padding-bottom:10px!important;flex-wrap:nowrap}
+.suspect-dossier-text{flex:1;min-width:0}
 .det-portrait-frame{flex-shrink:0;width:48px;height:48px;border-radius:9px;overflow:hidden;border:2px solid #d4af37;box-shadow:0 4px 10px rgba(0,0,0,.55);background:#2a1d15}
 .det-suspect-portrait{display:block;width:100%;height:100%}
 .det-verdict-stamp{
-  position:absolute;right:10px;top:50%;margin-top:-17px;z-index:3;pointer-events:none;
-  padding:5px 10px;border:3px double currentColor;border-radius:6px;transform:rotate(-9deg);
-  font:900 13px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;background:rgba(10,6,4,.78);
-  animation:det-stamp-in .42s cubic-bezier(.2,1.4,.4,1) both;
+  position:static;flex-shrink:0;align-self:center;margin-left:6px;pointer-events:none;
+  padding:5px 9px;border:3px double currentColor;border-radius:6px;transform:rotate(-6deg);
+  font:900 12px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;background:rgba(10,6,4,.86);
+  white-space:nowrap;animation:det-stamp-in .42s cubic-bezier(.2,1.4,.4,1) both;
 }
-.det-verdict-stamp.ok{color:#86efac}.det-verdict-stamp.bad{color:#fb7185}.det-verdict-stamp.small{font-size:10.5px;margin-top:-13px}
-@keyframes det-stamp-in{0%{transform:rotate(-9deg) scale(2.4);opacity:0}70%{transform:rotate(-9deg) scale(.92);opacity:1}100%{transform:rotate(-9deg) scale(1)}}
+.det-verdict-stamp.ok{color:#86efac}.det-verdict-stamp.bad{color:#fb7185}.det-verdict-stamp.small{font-size:10.5px}
+@keyframes det-stamp-in{0%{transform:rotate(-6deg) scale(2.2);opacity:0}70%{transform:rotate(-6deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
 
 /* Spot-the-difference twin paintings */
 .spot-pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 8px}
@@ -3099,7 +3106,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .illusion-svg.proof-active{box-shadow:inset 0 0 0 2px rgba(253,224,71,.5)}
 
 /* Bầu Cua Hoàng Gia */
-.bc-dish{position:relative;height:112px;margin:6px auto 10px;width:min(100%,360px);border-radius:50%/36%;
+.bc-dish{position:relative;height:124px;margin:14px auto 12px;width:min(100%,360px);border-radius:50%/36%;
   background:radial-gradient(ellipse at 50% 40%,#8a5a2f 0%,#5b3a1c 62%,#2f1c0d 100%);border:3px solid #d4af37;
   box-shadow:inset 0 6px 18px rgba(0,0,0,.65),0 14px 26px rgba(0,0,0,.6);display:grid;place-items:center;overflow:visible}
 .bc-dice{display:flex;gap:14px;justify-content:center;align-items:center}
@@ -3126,6 +3133,7 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .bc-mascot{display:block;width:62px;height:62px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .bc-name{font:800 12px/1 var(--head);color:#4a1d0a;letter-spacing:.06em;text-transform:uppercase}
 .bc-bet-badge{position:absolute;top:-9px;right:-7px;min-width:30px;padding:4px 7px;border-radius:99px;text-align:center;font:800 12px/1 var(--head);color:#fff;background:radial-gradient(circle at 35% 30%,#fda4af,#be123c);border:2.5px dashed #fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.bc-bet-badge.settled{opacity:.84}
 .bc-hit{position:absolute;left:6px;top:4px;font:900 15px/1 var(--head);color:#166534;text-shadow:0 1px 0 #fff}
 .baucua-tile.is-win{border-color:#fde047;background:linear-gradient(170deg,#fffbe0,#fde68a);box-shadow:0 0 0 3px rgba(253,224,71,.7),0 0 22px rgba(253,224,71,.8),0 9px 14px rgba(0,0,0,.45);animation:caro-win-pulse .7s ease-in-out infinite alternate}
 
@@ -3159,25 +3167,24 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .mem-card.is-matched .mem-art-img{filter:saturate(1.15) brightness(1.06)}
 .king-games-bar{margin:2px 0 6px}
 
+.det-clue-head{flex-wrap:wrap;gap:6px 10px}
+.det-clue-head .vtk-text-link{flex-shrink:0;white-space:nowrap}
 @media(max-width:560px){
+  .jduel-overlay{padding:8px}
+  .jduel-box{padding:12px 12px 14px;border-radius:16px}
+  .jduel-head{flex-wrap:wrap;align-items:center;gap:8px}
+  .rgame-head-brand{flex:1 1 175px}
+  .rgame-head-right{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+  .jduel-streak{font-size:11.5px;padding:4px 9px;white-space:normal}
   .rg-scene-backdrop{height:64px;margin-bottom:7px}
   .rg-art-banner svg{max-height:128px}
-  .bc-dish{height:96px}.bc-die{width:52px;height:52px}.bc-bowl{width:160px;margin:-60px 0 0 -80px}
+  .bc-dish{height:116px;margin:12px auto 10px}.bc-die{width:52px;height:52px}.bc-bowl{width:156px;margin:-54px 0 0 -78px}
   .baucua-board{gap:7px;padding:8px}.baucua-tile{min-height:92px}.bc-mascot{width:52px;height:52px}
   .rebus-art-svg{width:66px!important;height:66px!important}
-  .det-verdict-stamp{font-size:11px;padding:4px 7px;right:6px}.det-portrait-frame{width:42px;height:42px}
+  .suspect-dossier{flex-wrap:wrap;row-gap:6px}
+  .det-verdict-stamp{margin-left:auto;font-size:11px;padding:4px 8px}
+  .det-portrait-frame{width:42px;height:42px}
   .rg-pills{gap:4px}.rg-pill{padding:5px 9px;font-size:11px}
   .gem-main{width:32px;height:32px}.cryptex-wheel{height:100px!important;width:52px!important}
   .rgame-box{overflow-x:hidden}
-}
-
-/* v=3d48 browser QA fixes: no horizontal scrollbar, stamp never covers the suspect quote */
-.jduel-box{overflow-x:hidden}
-.suspect-dossier{padding-right:132px!important}
-.det-verdict-stamp{right:8px}
-.det-clue-head{flex-wrap:wrap}
-.det-clue-head .vtk-text-link{white-space:nowrap}
-@media(max-width:560px){
-  .suspect-dossier{padding-right:10px!important;padding-bottom:40px!important}
-  .det-verdict-stamp{top:auto;bottom:6px;margin-top:0}
 }
