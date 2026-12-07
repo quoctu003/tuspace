@@ -1,70 +1,92 @@
-# Kiến trúc & Sổ tay Bảo trì Dự án — Tú Space
+# Kiến Trúc Hệ Thống & Sổ Tay Bảo Trì — Tú Space
 
-Tài liệu này giúp bạn nắm trọn cấu trúc của **Tú Space** trong 2 phút để dễ dàng sửa chữa, mở rộng tính năng và nâng cấp AI lâu dài ngay trong **Visual Studio**.
-
----
-
-## 1. Một Dự Án Duy Nhất (Single Unified Solution)
-
-Toàn bộ hệ thống (Backend .NET 10 + Database SQLite + Giao diện 3D + Không gian làm việc) nằm gọn trong **1 Solution duy nhất**:
-
-- **Điểm mở & chạy duy nhất**: `TuSpace.sln` ➔ Dự án `TuInbox/server/TuInbox.csproj` (hiển thị tên `TuSpace` trên nút xanh `▶ Run` của Visual Studio, chạy tại `http://localhost:5188`).
-- **Tự động nhận bản mới nhất**: `TuInbox.csproj` ánh xạ trực tiếp thư mục `TuInbox/site/dist` làm `wwwroot` và `Program.cs` gắn header chống lưu đệm cũ (`no-cache` + `Clear-Site-Data` khi khởi động mới trong môi trường Development). Bất kỳ chỉnh sửa nào ở C#, HTML, CSS, JS đều có hiệu lực ngay khi nhấn **Run (`F5` / `Ctrl+F5`)**.
-- **Không còn bất kỳ dữ liệu Demo nào**: Toàn bộ ứng dụng vận hành 100% trên cơ sở dữ liệu thật (`App_Data/inbox.db` & `App_Data/site-private.json`).
+Tài liệu này tóm tắt toàn bộ kiến trúc kỹ thuật của **Tú Space** để bất kỳ kỹ sư phần mềm nào đọc kho mã nguồn hoặc bảo trì dự án trong **Visual Studio / VS Code** đều nắm bắt được toàn cục chỉ trong vài phút.
 
 ---
 
-## 2. Phân Quyền Rõ Ràng: Admin Chủ Website vs Bạn Bè & Khách Hàng
+## 1. Triết Lý Kiến Trúc: Một Solution Hợp Nhất (Unified Zero-Bloat Monolith)
 
-Hệ thống phân tách chặt chẽ ở cả **tầng API máy chủ** (`site.IsOwner(userId)`) và **tầng giao diện**:
+Toàn bộ hệ thống (Backend `.NET 10` + Lưu trữ `SQLite / PostgreSQL` + Động cơ Đồ họa 3D 60 FPS + Không gian Personal OS 9 trung tâm) nằm gọn trong **1 Solution duy nhất**:
 
-| Vai trò | Cách đăng nhập | Quyền hạn & Giao diện nhìn thấy |
-| :--- | :--- | :--- |
-| **Admin Chủ Website (`quoctu003`)** | Đăng nhập bình thường tại `/app.html?auth=login` bằng `quoctu003` và mật khẩu riêng đã cấp | Toàn quyền sử dụng mọi tiện ích + mở khóa nhóm **QUẢN TRỊ TÚ SPACE** gồm:<br>• **Quản trị website (`#admin`)**: Studio cắt/thay ảnh đại diện 3D 1 chạm, sửa nhanh Trang chủ, đổi Bốn mùa 3D, sửa link Logo TikTok/Instagram/Facebook cuối trang, đóng/mở đăng ký, khóa/mở tài khoản người dùng, cấu hình OAuth.<br>• **Chỉnh sửa CV (`#profile`)**: Chỉnh sửa chuyên sâu thẻ dự án Accordion, nhóm kỹ năng Bento, cột mốc hành trình và CV A4. |
-| **Bạn bè / Khách hàng / Thành viên** | Đăng ký tài khoản mới bằng Email tại `/app.html?auth=register` hoặc đăng nhập | Sở hữu **Không gian riêng tư độc lập** gồm 2 nhóm rõ ràng:<br>• **TIỆN ÍCH CÁ NHÂN**: Tổng quan, Bảng việc Kanban, Lịch hẹn, Ghi chú (`.txt`), Tài liệu riêng (10 MB/tệp), Sổ thu chi VND, Thói quen (chuỗi ngày 🔥), Liên kết nhanh, Nhạc Lofi/Spotify/YouTube, Trợ lý & Gemini AI, Pomodoro & Công cụ.<br>• **HỘP THƯ & ĐA KÊNH**: Hộp thư tập trung, Khách hàng, Kênh kết nối 1 chạm, Mẫu trả lời, Thành viên, Báo cáo.<br>• **Tuyệt đối không thấy** menu sửa Trang chủ/CV và bị chặn `403 Forbidden` nếu gọi API quản trị. |
-
----
-
-## 3. Kiến Trúc AI Tiến Hóa Hàng Ngày (Zero-Code Model Upgrade)
-
-Khi Google hoặc các hãng AI tung ra thế hệ model mới mỗi ngày/mỗi tháng (ví dụ `gemini-2.5-pro`, `gemini-3.5-flash`, `gemini-4.0-...`), bạn **không cần sửa code hay biên dịch lại**:
-
-1. Đăng nhập vào `/app.html#settings` (mục **Kết nối Gemini của bạn & Nâng cấp Model AI**).
-2. Nhấn nút **`🔍 Dò Model mới nhất từ Google`** (`GET /api/ai/models`) — máy chủ sẽ hỏi trực tiếp API chính thức của Google để lấy danh sách tất cả model tạo sinh mới nhất mà API Key của bạn được phép dùng.
-3. Chọn từ danh sách hoặc **gõ trực tiếp mã model mới bất kỳ** vào ô `Thế hệ Model AI đang dùng` rồi bấm **Áp dụng Model AI** (`PUT /api/ai/model`).
-4. Nếu bạn đang đăng nhập bằng tài khoản Admin `quoctu003`, model mới sẽ trở thành model mặc định cho quyền chủ website; mỗi người dùng kết nối API key riêng cũng tự chọn được model riêng của họ (lưu bền vững trong `App_Data/site-private.json`).
+- **Điểm khởi chạy duy nhất**: `TuSpace.sln` ➔ Dự án `TuInbox/server/TuInbox.csproj` (profile `TuSpace`, mặc định lắng nghe tại `http://localhost:5188`).
+- **Không cần bước biên dịch Frontend rời rạc**: `TuInbox.csproj` ánh xạ trực tiếp thư mục `TuInbox/site/dist` làm `wwwroot`. Mọi mô-đun giao diện sử dụng chuẩn **ES2026 Modules** nguyên bản, đảm bảo sửa HTML/CSS/JS/C# là chạy ngay lập tức khi nhấn **`F5`**.
+- **100% Nghiệp vụ & Dữ liệu Thật**: Không tồn tại chế độ demo hay tài khoản giả lập; mọi dữ liệu người dùng và cài đặt mật mã được lưu trữ cô lập ngoài cây mã nguồn.
 
 ---
 
-## 4. Bản Đồ Mã Nguồn (Dễ Đọc, Dễ Sửa Chữa)
+## 2. Dòng Chảy Trang Chủ 3D & Hệ Thống 6 Thế Giới Sự Kiện
 
-### A. Backend (`TuInbox/server/`)
-- `Program.cs` — Khởi tạo máy chủ .NET 10, Cookie Auth, CSRF, phân tách không gian (`ShopId + UserId`), SSE thời gian thực và API nghiệp vụ cốt lõi.
-- `SiteStore.cs` — Lưu trữ Hồ sơ 3D công khai (`PublicProfile`), cài đặt chung (`WebsiteSettings`), mã hóa API Key (`DataProtection`) và bộ quản lý nâng cấp Model AI (`GeminiService`).
-- `PersonalSiteEndpoints.cs` — Các endpoint `/api/public/profile`, `/api/profile`, `/api/ai/models`, `/api/ai/model`, `/api/ai/chat`, `/api/music`.
-- `AdminEndpoints.cs` — Các endpoint đặc quyền chủ website (`/api/admin/overview`, `/api/admin/season`, `/api/admin/settings`, `/api/admin/accounts`).
-- `ChannelConnections.cs`, `SocialLogin.cs`, `ChannelHistory.cs` — Kết nối 1 chạm Telegram, Facebook Fanpage, Instagram, Zalo OA, TikTok & OAuth.
-- `Migrations.cs` & `Models.cs` — Mô hình dữ liệu EF Core SQLite & cơ chế tự nâng cấp bảng an toàn không mất dữ liệu cũ.
+Trang chủ (`TuInbox/site/dist/index.html`) tuân thủ bố cục dẫn dắt mạch lạc:
+1. **Hero & Dải băng công nghệ (`#hero`, `.marq`)** — Định danh cá nhân, vai trò chuyên môn và lối tắt điều hướng nhanh.
+2. **01 · Hồ sơ cá nhân (`#gioi-thieu`)** — Triết lý phát triển sản phẩm, thống kê thực tế và thẻ định danh **3D Holographic Creator ID**.
+3. **02 · Năng lực cốt lõi (`#ky-nang`)** — Lưới Bento 2×2 trình bày nhóm công nghệ.
+4. **03 · Sản phẩm tiêu biểu (`#du-an`)** — Dải dự án mở rộng ngang (**Horizontal Expanding Accordion**) kèm liên kết GitHub & chi tiết kiến trúc.
+5. **04 · Hành trình & Kinh nghiệm (`#hanh-trinh`)** — Lưới cột mốc phát triển, học vấn và kinh nghiệm thực chiến.
+6. **05 · Không gian cá nhân (`#khong-gian`)** — Cổng truy cập 9 trung tâm làm việc của Personal OS.
+7. **06 · Sảnh Giải Trí 3D (`#bo-bai`)** — Đặt ở phần kết màn ngay phía trên **Mạng xã hội (`#lien-he`)**, quy tụ **Bộ 6 Lá Bài Bí Ẩn**, **Xúc Xắc 3D quỹ đạo parabol** và **Điện Ấn Chương Hoàng Gia (6/6 Seals)**.
+8. **Mạng xã hội & Chân trang (`#lien-he`, `footer`)** — Dải biểu tượng điêu khắc 3D (TikTok, Instagram, Facebook, GitHub, LinkedIn, Email).
 
-### B. Frontend Công Khai & 3D (`TuInbox/site/dist/`)
-- `index.html`, `portfolio.js` — Trang chủ 3D song ngữ VI/EN, tự động đồng bộ dữ liệu thật từ `/api/public/profile`.
-- `portfolio-motion.js`, `portfolio-fx.js`, `portfolio-3d.css`, `portfolio-layout.css` — Động cơ 3D Bốn mùa (Xuân, Hạ, Thu, Đông), lá bài Tây & xúc xắc 6 mặt chuẩn quang học, thẻ Hồ sơ Hologram 3D và dải Logo mạng xã hội cuối trang.
-- `cv.html`, `personal.js` — Trang Hồ sơ CV chuẩn A4 hỗ trợ đổi nền Sáng/Tối và In / Xuất PDF sắc nét.
-
-### C. Không Gian Làm Việc Sau Đăng Nhập (`TuInbox/site/dist/`)
-- `app.html`, `app.js`, `core.js` — Khung điều phối SPA, quản lý phiên, phím tắt `Ctrl+K`, đồng hồ Pomodoro và kết nối thời gian thực SSE.
-- `views.js` — Giao diện toàn bộ tiện ích cá nhân (Kanban, Lịch, Ghi chú, Tài liệu, Thu chi, Thói quen, Liên kết, Công cụ) và Hộp thư đa kênh.
-- `extensions.js` — Studio Ảnh đại diện 3D, Trình quản trị Tú Space (`#admin`), Chỉnh sửa CV (`#profile`), Trình phát nhạc (`#music`) và Trợ lý AI + Nâng cấp Model (`#chatbot`, `#settings`).
-- `social.js` — Hộp thoại liên kết nhanh 1 chạm các kênh mạng xã hội về hộp thư chung.
+### Hệ thống Đa Thế Giới 3D (`portfolio-motion.js` + `event-themes.js` + `portfolio-3d.css`)
+Chủ sở hữu website có thể chuyển đổi tức thời giữa **6 chế độ giao diện 3D** ngay trong trang Quản trị (`/app.html#admin` hoặc `#profile`) mà không dùng thêm bất kỳ thẻ `<canvas>` phụ nào:
+- `'default'` — **Vũ Trụ Hoàng Gia Bốn Mùa** (*Xuân, Hạ, Thu, Đông* hoặc tự đổi theo mùa).
+- `'noel'` — **Giáng Sinh An Lành 3D** (Cây thông xoắn ốc 5 tầng xoay 3D, bão tuyết 3 lớp, hộp quà 3D, mũ Noel, bộ bài Giáng Sinh).
+- `'tet'` — **Tết Nguyên Đán · Xuân Phú Quý 3D** (Đèn Kéo Quân 12 nan xoay 3D, pháo hoa vòng kép, Múa Lân, bánh chưng 3D, bộ bài Tết).
+- `'trungthu'` — **Tết Trung Thu · Đêm Trăng Rằm 3D** (Đèn Ông Sao vát khối 3D, trăng rằm, đèn trời bay 3D, bộ bài Cung Trăng).
+- `'halloween'` — **Halloween · Đêm Hội Huyền Bí 3D** (Bí ngô khắc 12 múi xoay 3D phát sáng, lâu đài cổ tích, bộ bài Huyền Bí).
+- `'auto'` — **Tự động theo lịch năm** (Tự bật lễ hội đúng dịp, ngày thường hiển thị Vũ Trụ Bốn Mùa).
 
 ---
 
-## 5. Đóng Gói Xuất Bản Lên Hosting / VPS
+## 3. Phân Quyền & Bảo Mật Đa Không Gian (RBAC & Security Boundaries)
 
-Khi muốn đóng gói bản Release chính thức để đưa lên máy chủ Windows hoặc Docker Linux:
+Hệ thống kiểm soát quyền hạn nghiêm ngặt ở cả **tầng API máy chủ** (`site.IsOwner(userId)` + `ShopId` + `UserId`) và **tầng giao diện**:
+
+| Vai trò | Phạm vi Quyền hạn |
+| :--- | :--- |
+| **Khách truy cập công khai** | Xem Portfolio 3D song ngữ VI/EN, xem/in CV A4 (`/cv.html`), trò chuyện với **AI Digital Twin**, dùng bộ **Tiện ích nhanh** (VietQR, QR Wi-Fi, đóng dấu ảnh CCCD, đổi ngoại tệ) và trải nghiệm **Sảnh 6 Lá Bài & Xúc Xắc 3D**. |
+| **Thành viên đã đăng ký** | Sở hữu **Không gian làm việc riêng tư độc lập (`/app.html`)** với trọn bộ 9 trung tâm Personal OS (AI Lab, Bộ não số, Két mật `AES-256-GCM`, Life OS, Phòng Chat, Tú Drop, Bảng trắng & Code, Lịch hẹn, Công cụ nhanh) cùng dữ liệu Kanban/Thu chi/Tài liệu tách biệt hoàn toàn. Bị chặn `403 Forbidden` với mọi API chỉnh sửa trang chủ và quản trị hệ thống. |
+| **Admin Chủ Website (`Owner`)** | Toàn quyền thành viên + mở khóa nhóm **Quản trị Tú Space (`#admin` & `#profile`)**: Studio cắt/thay ảnh đại diện 3D 1 chạm, đổi chế độ Bốn mùa & Lễ hội 3D cho trang chủ, biên tập dự án/kỹ năng/hành trình/CV, cập nhật liên kết mạng xã hội, đóng/mở đăng ký công khai và quản lý trạng thái tài khoản. |
+
+---
+
+## 4. Kiến Trúc AI Tiến Hóa Hàng Ngày (Zero-Code Gemini Upgrade)
+
+Khi thế hệ mô hình ngôn ngữ lớn mới ra mắt, quản trị viên và người dùng có khóa API riêng **không cần sửa mã nguồn hay biên dịch lại**:
+1. Truy cập `/app.html#settings` ➔ nhấn **`🔍 Dò Model mới nhất từ Google`** (`GET /api/ai/models`).
+2. Chọn trực tiếp từ danh sách mô hình khả dụng hoặc nhập mã model mới vào ô cấu hình rồi nhấn **Áp dụng (`PUT /api/ai/model`)**.
+3. Khóa API luôn được mã hóa ở trạng thái nghỉ bằng `ASP.NET Core DataProtection` (`TuSpace.GeminiKeys.v1`), tuyệt đối không bao giờ trả ngược về trình duyệt.
+
+---
+
+## 5. Bản Đồ Tệp Nguồn Cốt Lõi
+
+### A. Máy chủ Backend (`TuInbox/server/`)
+- `Program.cs` — Cấu hình Kestrel, Strict CSP, HSTS, Cookie Auth, Antiforgery CSRF, Rate Limiting, SSE và kiểm tra sức khỏe `--healthcheck`.
+- `SiteStore.cs` — Quản lý cấu hình trang chủ, hồ sơ 3D công khai, đồng bộ đám mây `CloudBlobStore` và dịch vụ `GeminiService`.
+- `PersonalSiteEndpoints.cs` — Các API hồ sơ công khai, CV, thư viện nhạc và nâng cấp mô hình AI.
+- `SpaceHubEndpoints.cs` — Các API phục vụ 9 trung tâm Personal OS (AI Lab, Hội đồng AI, Két mật AES-256, Life Git, Tú Drop, Phòng Chat, Bảng trắng, Lịch hẹn & Lưu bút).
+- `AdminEndpoints.cs` — Các API đặc quyền chủ sở hữu website (`/api/admin/overview`, `/api/admin/season`, `/api/admin/settings`, `/api/admin/accounts`).
+- `SecurityShield.cs` — Bảo vệ chống tấn công dò mật khẩu theo từng tài khoản mục tiêu.
+- `Migrations.cs` & `Models.cs` — Schema EF Core và trình nâng cấp cơ sở dữ liệu tuần tự an toàn.
+
+### B. Giao diện Công khai & Đồ họa 3D (`TuInbox/site/dist/`)
+- `index.html`, `portfolio.js` — Trang chủ 3D song ngữ VI/EN.
+- `portfolio-motion.js`, `event-themes.js`, `portfolio-fx.js`, `portfolio-3d.css` — Động cơ chiếu 3D 60 FPS, 6 chế độ Thế giới Bốn mùa & Lễ hội, hiệu ứng nghiêng thẻ kính và cuộn mượt không gây reflow.
+- `royal-deck.js`, `royal-games.js`, `royal-mind-games.js`, `royal-game-art.js` — Sảnh 6 lá bài bí ẩn, xúc xắc 3D quỹ đạo parabol, Điện Ấn Chương Hoàng Gia và 12+ trò chơi bàn cờ/trí tuệ.
+- `public-ai-widget.js`, `visitor-toolkit.js` — Trợ lý AI Digital Twin (hỗ trợ giọng nói) và hộp công cụ tiện ích nhanh cho khách truy cập.
+- `cv.html`, `personal.js` — Hồ sơ CV chuẩn trang A4 hỗ trợ in và lưu PDF.
+
+### C. Không gian Làm việc Personal OS (`TuInbox/site/dist/`)
+- `app.html`, `app.js`, `core.js`, `views.js` — Khung điều phối SPA, quản lý phiên, phím tắt `Ctrl+K`, Pomodoro và các công cụ năng suất cá nhân.
+- `space-hub.js` — Giao diện và mật mã WebCrypto phía trình duyệt cho 9 trung tâm sáng tạo của Personal OS.
+- `extensions.js` — Studio quản trị giao diện 3D trang chủ, trình chỉnh sửa CV chuyên sâu, trình phát nhạc nền và trung tâm cấu hình Gemini AI.
+
+---
+
+## 6. Đóng Gói Xuất Bản Chính Thức
+
+Để xuất bản gói chạy độc lập trên Windows x64 (`TuInbox/outputs/TuSpace.zip`, tự động loại trừ dữ liệu riêng tư `App_Data`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File TuInbox\XUAT_BAN.ps1
 ```
-
-Gói xuất bản sạch sẽ được tạo tại `TuInbox/outputs/TuSpace.zip` (tự động loại trừ `App_Data` cá nhân để bảo vệ tuyệt đối mật khẩu và khóa API của bạn).

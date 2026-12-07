@@ -41,7 +41,7 @@ for(const page of ['index.html','cv.html']){
   check(!document.querySelector('#contact-form')&&!document.querySelector('#lien-he h2'),'homepage bottom removes message form and verbose social heading');
   check(Boolean(document.querySelector('#tuspace-ai-fab')),'homepage mounts floating 3D AI utility copilot');
   check(Boolean(document.querySelector('[data-pai-persona="twin"]'))&&Boolean(document.querySelector('#tuspace-ai-mic')),'public AI copilot exposes AI Digital Twin persona and AI Voice mic');
-  check(document.querySelectorAll('#bo-bai .rdeck-card').length===6&&Boolean(document.querySelector('#destiny-cube')),'homepage mounts 6-card 3D Royal Deck and 3D Destiny Dice');
+  check(document.querySelectorAll('#bo-bai .rdeck-card').length===6&&Boolean(document.querySelector('#destiny-cube'))&&document.querySelector('#bo-bai')?.previousElementSibling?.id==='khong-gian'&&document.querySelector('#bo-bai')?.nextElementSibling?.id==='lien-he','homepage mounts 6-card 3D Royal Deck and 3D Destiny Dice right after portfolio introduction and directly above Social Dock');
   check(!/CỜ CARO|DÒ MÌN|LẬT HÌNH|CAO THẤP|JOKER 21/i.test(document.querySelector('#bo-bai').textContent)&&document.querySelectorAll('#mq span').length>=8,'5 Royal Deck cards keep game names hidden for curiosity and horizontal marquee populates seamless items');
   check(!document.body.textContent.includes('JKR')&&document.querySelectorAll('#bo-bai p').length===0,'Joker card renders clean emblem without JKR glitch and Royal Deck omits verbose explanation paragraphs');
   const firstCard=document.querySelector('#bo-bai .rdeck-card');firstCard.click();

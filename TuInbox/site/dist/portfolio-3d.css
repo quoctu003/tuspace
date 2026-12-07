@@ -3311,14 +3311,42 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
 .ev-corner-garland.left{left:0}
 .ev-corner-garland.right{right:0}
 
-/* #bo-bai 3D Amphitheater Diorama — frames the 6 cards & centered 3D Destiny Die without cluttering Bio/Projects below */
-#bo-bai{position:relative;isolation:isolate}
+/* #bo-bai 3D Amphitheater Diorama — Grand Finale Interactive Stage right above #lien-he (Social Dock) */
+#bo-bai{
+  position:relative;isolation:isolate;
+  padding-top:58px;padding-bottom:46px;
+  background:radial-gradient(ellipse 68% 58% at 50% 56%,color-mix(in srgb,var(--a) 11%,rgba(245,208,118,.07)),transparent 74%);
+}
+#bo-bai::before,#bo-bai::after{
+  content:"";position:absolute;left:12%;right:12%;height:1px;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 46%,rgba(245,208,118,.48)),transparent);
+}
+#bo-bai::before{top:0}
+#bo-bai::after{bottom:0;opacity:.68}
+.rdeck-stage-head{
+  position:relative;z-index:2;text-align:center;max-width:680px;margin:0 auto 28px;
+}
+.rdeck-stage-head h2{margin-inline:auto}
+.rdeck-stage-head h2::after{
+  margin-inline:auto;width:72px;
+  background:linear-gradient(90deg,transparent,var(--a),var(--c),transparent);
+}
+.rdeck-stage-sub{
+  display:block;margin-top:12px;font-size:15px;line-height:1.6;color:var(--muted);
+}
+.social-dock-section{padding-block:34px 58px}
 #royal-deck-stage{position:relative;z-index:2}
 .ev-deck-diorama{
-  position:absolute;inset:-46px -5vw -18px;z-index:0;pointer-events:none;overflow:hidden;
+  position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
 }
 .ev-diorama-sky{
-  position:absolute;top:0;right:0;width:min(350px,56vw);pointer-events:none;opacity:.94;
+  position:absolute;top:6px;right:1.5vw;width:min(330px,46vw);pointer-events:none;opacity:.92;
+}
+@media(max-width:760px){
+  #bo-bai{padding-top:42px;padding-bottom:34px}
+  .rdeck-stage-head{margin-bottom:20px}
+  .rdeck-stage-sub{font-size:13.6px;margin-top:10px}
+  .social-dock-section{padding-block:24px 46px}
 }
 .ev-diorama-side{
   position:absolute;bottom:6px;width:clamp(124px,19vw,236px);pointer-events:none;opacity:.92;
@@ -3765,7 +3793,7 @@ html[data-event-theme="halloween"] .pai-fab-orb{
   .ev-diorama-side.left{left:-18px}
   .ev-diorama-side.right{right:-18px}
   .ev-corner-garland{width:clamp(88px,23vw,138px);opacity:.9}
-  .ev-diorama-sky{top:-8px;width:min(230px,58vw);opacity:.9}
+  .ev-diorama-sky{top:2px;right:-10px;width:min(176px,44vw);opacity:.68}
   .ev-nav-ornament{width:40px;height:30px;top:-15px}
   .ev-nav-ornament.left{left:-5px}
   .ev-nav-ornament.right{right:-5px}

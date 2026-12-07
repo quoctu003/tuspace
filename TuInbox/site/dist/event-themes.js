@@ -1,6 +1,6 @@
 // Multi-Plane 3D Festival & Seasonal Event Stage Engine (Noel · Tết Nguyên Đán · Trung Thu · Halloween · Default Royal Cosmic).
 // Pure GPU-composited SVG + 3D CSS parallax planes (zero extra <canvas>, zero <p> inside #bo-bai, zero external requests).
-import { resolveEventTheme } from './portfolio-motion.js?v=3d54';
+import { resolveEventTheme } from './portfolio-motion.js?v=3d55';
 
 export const EVENT_THEME_CATALOG = [
   ['default', 'Vũ Trụ Hoàng Gia (Mặc định)', '✨', 'Giữ nguyên giao diện gốc · Hành tinh pha lê & Bốn mùa 3D'],
@@ -19,11 +19,11 @@ export function getActiveEventTheme() {
 export function getEventCardArtUrl(cardNum, themeOverride) {
   const n = Math.max(1, Math.min(6, Number(cardNum) || 1));
   const theme = themeOverride ? resolveEventTheme(themeOverride) : getActiveEventTheme();
-  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d54`;
-  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d54`;
-  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d54`;
-  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d54`;
-  return `cards/card-${n}.webp?v=3d54`;
+  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d55`;
+  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d55`;
+  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d55`;
+  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d55`;
+  return `cards/card-${n}.webp?v=3d55`;
 }
 
 const SANTA_HAT_SVG = `<svg viewBox="0 0 88 66" aria-hidden="true">
