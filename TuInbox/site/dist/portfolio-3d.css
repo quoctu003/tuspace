@@ -3904,3 +3904,228 @@ html[data-event-theme="default"][data-season="dong"] #bo-bai{
 body.scene-idle #event-stage-3d *,body.motion-paused #event-stage-3d *,body.scene-idle .ev-deck-diorama *,body.motion-paused .ev-deck-diorama *,body.motion-paused .ev-destiny-rings{
   animation-play-state:paused!important;
 }
+
+/* =========================================================================
+   v=3d59 · MASTER 3D VISUAL ARCHITECTURE:
+   1) SEMICIRCULAR 6-CARD ROYAL FAN CRADLING CENTERED 3D DESTINY DIE (ZERO ẤN CHƯƠNG)
+   2) HEAD-TO-TOE ANODIZED CRYSTAL BEVELS, FOIL SHEEN & TACTILE DEPTH
+   ========================================================================= */
+
+/* 1. Floating Capsule Navbar Crystal Rim & Hero CTA Specular Light Sweep */
+nav::before{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:1.5px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.52),var(--a),rgba(255,255,255,.52),transparent);
+  opacity:.72;border-radius:999px;
+}
+.btn{overflow:hidden}
+.btn.main::before{
+  content:"";position:absolute;top:-30%;bottom:-30%;left:-45%;width:42%;pointer-events:none;
+  background:linear-gradient(108deg,transparent 0%,rgba(255,255,255,.58) 50%,transparent 100%);
+  transform:translate3d(-140%,0,0) rotate(16deg);
+  transition:transform .58s cubic-bezier(.22,1,.36,1);
+}
+.btn.main:hover::before{transform:translate3d(420%,0,0) rotate(16deg)}
+
+/* 2. Machined Double-Bevel Dark Crystal Cards Across All Homepage Sections */
+.glass,.bento-card{
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.24),
+    inset 0 -1.5px 0 rgba(0,0,0,.55),
+    0 26px 56px -26px rgba(0,0,0,.92);
+}
+.holo-id-card{
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.32),
+    inset 0 -2px 0 rgba(0,0,0,.62),
+    0 32px 68px -24px rgba(0,0,0,.95),
+    0 0 46px -18px color-mix(in srgb,var(--a) 44%,transparent);
+}
+.id-portrait-frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+  background:linear-gradient(122deg,transparent 24%,rgba(255,255,255,.22) 47%,rgba(255,248,220,.34) 50%,transparent 72%);
+  transform:translate3d(-135%,0,0);
+  transition:transform .72s cubic-bezier(.22,1,.36,1);
+}
+.holo-id-card:hover .id-portrait-frame::after{transform:translate3d(135%,0,0)}
+
+.workspace-links>a{
+  border-color:color-mix(in srgb,var(--a) 26%,rgba(255,255,255,.12));
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.22),
+    inset 0 -1.5px 0 rgba(0,0,0,.5),
+    0 24px 52px -26px rgba(0,0,0,.9);
+}
+.social-logo-dock{
+  position:relative;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.26),
+    inset 0 -2px 0 rgba(0,0,0,.65),
+    0 32px 72px -22px rgba(0,0,0,.94),
+    0 0 48px -18px color-mix(in srgb,var(--a) 38%,transparent);
+}
+.social-logo-dock::after{
+  content:"";position:absolute;left:16%;right:16%;bottom:-14px;height:18px;pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--a) 32%,transparent) 0%,transparent 74%);
+  opacity:.78;
+}
+
+/* 3. #bo-bai — Semicircular 6-Card Royal Fan Cradling the Centered 3D Destiny Die */
+#bo-bai{padding-top:52px;padding-bottom:50px}
+.rdeck-stage-head{margin-bottom:18px}
+#royal-deck-stage{
+  position:relative;
+  width:100%;max-width:880px;height:396px;
+  margin:4px auto 0;
+  perspective:1450px;
+}
+.rdeck-astrolabe{
+  position:absolute;inset:0;pointer-events:none;z-index:1;display:block;
+}
+.rdeck-astrolabe svg{display:block;width:100%;height:100%;overflow:visible}
+
+#bo-bai .rdeck-hand{
+  position:relative;
+  display:block!important;
+  width:100%;height:100%;max-width:none!important;
+  margin:0;z-index:4;
+  perspective:1450px;
+}
+#bo-bai .rdeck-card{
+  --card-w:144px;
+  position:absolute!important;
+  left:50%;top:16px;
+  width:var(--card-w)!important;
+  height:auto!important;
+  aspect-ratio:39 / 60;
+  margin-left:calc(var(--card-w) * -0.5);
+  transform-origin:50% 50%;
+  transform:
+    translate3d(calc(var(--fx,0px) + var(--part-x,0px)),calc(var(--fy,0px) + var(--lift-y,0px)),var(--lift-z,0px))
+    rotateZ(calc(var(--fr,0deg) + var(--part-r,0deg)))
+    rotateX(var(--crx,0deg))
+    rotateY(var(--cry,0deg))
+    scale(var(--cscale,1))!important;
+  transition:transform .42s cubic-bezier(.2,1,.32,1);
+}
+#bo-bai .rdeck-card:nth-child(1){--fx:-264px;--fy:66px;--fr:-27.5deg;--lev-d:0s;z-index:2}
+#bo-bai .rdeck-card:nth-child(2){--fx:-161px;--fy:18px;--fr:-16.8deg;--lev-d:-.85s;z-index:3}
+#bo-bai .rdeck-card:nth-child(3){--fx:-55px;--fy:-10px;--fr:-5.8deg;--lev-d:-1.7s;z-index:4}
+#bo-bai .rdeck-card:nth-child(4){--fx:55px;--fy:-10px;--fr:5.8deg;--lev-d:-2.55s;z-index:5}
+#bo-bai .rdeck-card:nth-child(5){--fx:161px;--fy:18px;--fr:16.8deg;--lev-d:-3.4s;z-index:6}
+#bo-bai .rdeck-card:nth-child(6){--fx:264px;--fy:66px;--fr:27.5deg;--lev-d:-4.25s;z-index:7}
+
+/* Physical Dealer-Hand Neighbor Parting & 3D Radial Pull-Out */
+@media(hover:hover){
+  #bo-bai .rdeck-hand .rdeck-card:has(~ .rdeck-card:hover){--part-x:-11px;--part-r:-2.2deg}
+  #bo-bai .rdeck-hand .rdeck-card:hover ~ .rdeck-card{--part-x:11px;--part-r:2.2deg}
+}
+#bo-bai .rdeck-card:hover,
+#bo-bai .rdeck-card:focus-visible{
+  --lift-y:-22px;
+  --lift-z:38px;
+  --cscale:1.075;
+  z-index:22!important;
+}
+#bo-bai .rdeck-card.is-flipped{
+  --lift-y:-20px;
+  --lift-z:52px;
+  --fr:0deg!important;
+  --part-r:0deg!important;
+  --crx:0deg!important;
+  --cry:0deg!important;
+  --cscale:1.085;
+  z-index:26!important;
+}
+#bo-bai .rdeck-card.is-destiny-scan{
+  --lift-y:-15px;
+  --cscale:1.045;
+  z-index:20!important;
+}
+#bo-bai .rdeck-card.is-destiny-scan .rdeck-front{
+  border-color:#fff6c4!important;
+  box-shadow:
+    0 28px 52px -10px rgba(0,0,0,.95),
+    0 0 38px -2px rgba(253,224,71,.78),
+    inset 0 2px 0 #ffffff!important;
+}
+#bo-bai .rdeck-card.is-destiny-target{
+  --lift-y:-22px;
+  --lift-z:46px;
+  --cscale:1.085;
+  z-index:27!important;
+}
+#bo-bai .rdeck-card.is-destiny-target .rdeck-front,
+#bo-bai .rdeck-card.is-destiny-target .rdeck-back{
+  border-color:#fff8d6!important;
+  box-shadow:
+    0 32px 60px -10px rgba(0,0,0,.96),
+    0 0 46px 0 rgba(250,204,21,.82),
+    inset 0 2px 0 #ffffff!important;
+}
+
+/* Centered 3D Destiny Die Nestled Inside the Concave Focal Heart of the 6-Card Fan */
+#bo-bai .destiny-solo{
+  position:absolute;
+  left:50%;top:248px;
+  transform:translateX(-50%);
+  margin:0!important;
+  z-index:16;
+  pointer-events:none;
+}
+#bo-bai .destiny-arena{
+  pointer-events:auto;
+  width:144px;height:118px;
+  transform:scale(.95);
+}
+#bo-bai .destiny-arena::before{
+  width:136px;height:36px;
+  border:1.4px solid rgba(253,224,71,.52);
+  background:radial-gradient(ellipse,rgba(253,224,71,.24) 0%,rgba(110,231,255,.16) 52%,transparent 76%);
+  opacity:.95;
+}
+#bo-bai .destiny-arena:hover::before{
+  transform:scale(1.16);
+  border-color:#fef08a;
+}
+
+/* Festival Side Dioramas Balanced Around the Wide 6-Card Fan */
+.ev-diorama-side{width:clamp(116px,17.2vw,222px)}
+.ev-diorama-side.left{left:-22px}
+.ev-diorama-side.right{right:-22px}
+
+/* Tablet Semicircular 6-Card Fan + Centered 3D Die */
+@media(max-width:859px) and (min-width:601px){
+  #royal-deck-stage{height:338px;max-width:640px}
+  #bo-bai .rdeck-card{--card-w:112px;top:14px}
+  #bo-bai .rdeck-card:nth-child(1){--fx:-196px;--fy:52px;--fr:-27deg}
+  #bo-bai .rdeck-card:nth-child(2){--fx:-120px;--fy:14px;--fr:-16.5deg}
+  #bo-bai .rdeck-card:nth-child(3){--fx:-41px;--fy:-8px;--fr:-5.8deg}
+  #bo-bai .rdeck-card:nth-child(4){--fx:41px;--fy:-8px;--fr:5.8deg}
+  #bo-bai .rdeck-card:nth-child(5){--fx:120px;--fy:14px;--fr:16.5deg}
+  #bo-bai .rdeck-card:nth-child(6){--fx:196px;--fy:52px;--fr:27deg}
+  #bo-bai .destiny-solo{top:202px}
+  #bo-bai .destiny-arena{transform:scale(.84)}
+}
+
+/* Mobile Semicircular 6-Card Fan + Centered 3D Die (Zero Horizontal Overflow Down to 360px) */
+@media(max-width:600px){
+  #bo-bai{padding-top:38px;padding-bottom:36px}
+  #royal-deck-stage{height:276px;max-width:360px}
+  #bo-bai .rdeck-card{--card-w:78px;top:12px}
+  #bo-bai .rdeck-card:nth-child(1){--fx:-110px;--fy:38px;--fr:-25deg}
+  #bo-bai .rdeck-card:nth-child(2){--fx:-67px;--fy:10px;--fr:-15deg}
+  #bo-bai .rdeck-card:nth-child(3){--fx:-23px;--fy:-6px;--fr:-5deg}
+  #bo-bai .rdeck-card:nth-child(4){--fx:23px;--fy:-6px;--fr:5deg}
+  #bo-bai .rdeck-card:nth-child(5){--fx:67px;--fy:10px;--fr:15deg}
+  #bo-bai .rdeck-card:nth-child(6){--fx:110px;--fy:38px;--fr:25deg}
+  #bo-bai .rdeck-card.is-flipped{
+    --fx:0px!important;
+    --fy:14px!important;
+    --lift-y:0px;
+    --cscale:1.46;
+    z-index:30!important;
+  }
+  #bo-bai .destiny-solo{top:150px}
+  #bo-bai .destiny-arena{width:128px;height:104px;transform:scale(.76)}
+}

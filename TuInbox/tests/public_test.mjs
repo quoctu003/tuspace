@@ -48,8 +48,7 @@ for(const page of ['index.html','cv.html']){
   check(firstCard.classList.contains('is-flipped'),'clicking a 3D Royal Deck card flips it in 3D space');
   document.querySelector('[data-roll-destiny]').click();
   check(document.querySelector('#destiny-toss-rig')?.classList.contains('is-tossing')&&document.querySelector('#destiny-cube')?.style.transform.includes('rotateZ'),'clicking 3D Destiny Die triggers parabolic toss arc and 3-axis spin');
-   document.querySelector('[data-open-royal-trophies]').click();
-   check(document.querySelector('#royal-arcade-modal')?.classList.contains('open')&&document.querySelectorAll('.royal-seal-card').length===6,'homepage Royal Seals pill opens 6-card Trophy Hall without spoiler paragraphs');
+   check(!document.querySelector('#bo-bai [data-open-royal-trophies]')&&!/Ấn Chương/i.test(document.querySelector('#bo-bai').textContent)&&Boolean(document.querySelector('#bo-bai .rdeck-astrolabe')),'homepage Royal Deck omits An Chuong pill and mounts radial astrolabe fan around centered 3D Destiny Die');
    document.querySelector('[data-open-deck-game="king"]').click();
    check(document.querySelector('#royal-arcade-modal')?.classList.contains('open')&&document.querySelectorAll('.caro-cell').length===121&&Boolean(document.querySelector('.caro-bowls-bar')),'King card launches 11x11 Caro with stone bowls');
    document.querySelector('[data-caro-idx="60"]').click();

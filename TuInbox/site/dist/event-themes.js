@@ -1,6 +1,6 @@
 // Multi-Plane 3D Festival & Seasonal Event Stage Engine (Noel · Tết Nguyên Đán · Trung Thu · Halloween · Default Royal Cosmic).
 // Pure GPU-composited SVG + 3D CSS parallax planes (zero extra <canvas>, zero <p> inside #bo-bai, zero external requests).
-import { resolveEventTheme } from './portfolio-motion.js?v=3d58';
+import { resolveEventTheme } from './portfolio-motion.js?v=3d59';
 
 export const EVENT_THEME_CATALOG = [
   ['default', 'Vũ Trụ Hoàng Gia (Mặc định)', '✨', 'Giữ nguyên giao diện gốc · Hành tinh pha lê & Bốn mùa 3D'],
@@ -19,11 +19,11 @@ export function getActiveEventTheme() {
 export function getEventCardArtUrl(cardNum, themeOverride) {
   const n = Math.max(1, Math.min(6, Number(cardNum) || 1));
   const theme = themeOverride ? resolveEventTheme(themeOverride) : getActiveEventTheme();
-  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d58`;
-  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d58`;
-  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d58`;
-  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d58`;
-  return `cards/card-${n}.webp?v=3d58`;
+  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d59`;
+  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d59`;
+  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d59`;
+  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d59`;
+  return `cards/card-${n}.webp?v=3d59`;
 }
 
 const SANTA_HAT_SVG = `<svg viewBox="0 0 88 66" aria-hidden="true">
@@ -599,7 +599,10 @@ export function applyEventTheme(rawTheme) {
   cards.forEach((card, idx) => {
     const artUrl = getEventCardArtUrl(idx + 1, theme);
     card.querySelectorAll('.rdeck-art-img, .rdeck-back-ghost, .rdeck-back-art-medallion img').forEach(img => {
-      if (img.getAttribute('src') !== artUrl) img.setAttribute('src', artUrl);
+      if (img.getAttribute('src') !== artUrl) {
+        if (img.classList.contains('rdeck-art-img')) img.loading = 'eager';
+        img.setAttribute('src', artUrl);
+      }
     });
     const floatBox = card.querySelector('.rdeck-float');
     let snowCap = card.querySelector('.rdeck-snow-cap');

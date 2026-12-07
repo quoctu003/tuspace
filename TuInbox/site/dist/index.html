@@ -18,23 +18,23 @@
   <link rel="preload" href="be-vietnam-pro-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="be-vietnam-pro-semibold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="be-vietnam-pro-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="portfolio-fonts.css?v=3d58">
-  <link rel="stylesheet" href="portfolio.css?v=3d58">
-  <link rel="stylesheet" href="portfolio-layout.css?v=3d58">
-  <link rel="stylesheet" href="portfolio-3d.css?v=3d58">
-  <link rel="stylesheet" href="site-appearance.css?v=3d58">
-  <link rel="modulepreload" href="portfolio.js?v=3d58">
+  <link rel="stylesheet" href="portfolio-fonts.css?v=3d59">
+  <link rel="stylesheet" href="portfolio.css?v=3d59">
+  <link rel="stylesheet" href="portfolio-layout.css?v=3d59">
+  <link rel="stylesheet" href="portfolio-3d.css?v=3d59">
+  <link rel="stylesheet" href="site-appearance.css?v=3d59">
+  <link rel="modulepreload" href="portfolio.js?v=3d59">
   <link rel="modulepreload" href="site-appearance.js">
-  <link rel="modulepreload" href="portfolio-motion.js?v=3d58">
-  <link rel="modulepreload" href="event-themes.js?v=3d58">
-  <link rel="modulepreload" href="portfolio-fx.js?v=3d58">
-  <link rel="modulepreload" href="royal-deck.js?v=3d58">
-  <link rel="modulepreload" href="royal-games.js?v=3d58">
-  <link rel="modulepreload" href="royal-game-art.js?v=3d58">
-  <link rel="modulepreload" href="royal-mind-games.js?v=3d58">
-  <link rel="modulepreload" href="public-ai-widget.js?v=3d58">
-  <link rel="modulepreload" href="visitor-toolkit.js?v=3d58">
-  <script type="module" src="portfolio.js?v=3d58"></script>
+  <link rel="modulepreload" href="portfolio-motion.js?v=3d59">
+  <link rel="modulepreload" href="event-themes.js?v=3d59">
+  <link rel="modulepreload" href="portfolio-fx.js?v=3d59">
+  <link rel="modulepreload" href="royal-deck.js?v=3d59">
+  <link rel="modulepreload" href="royal-games.js?v=3d59">
+  <link rel="modulepreload" href="royal-game-art.js?v=3d59">
+  <link rel="modulepreload" href="royal-mind-games.js?v=3d59">
+  <link rel="modulepreload" href="public-ai-widget.js?v=3d59">
+  <link rel="modulepreload" href="visitor-toolkit.js?v=3d59">
+  <script type="module" src="portfolio.js?v=3d59"></script>
 </head>
 <body>
   <a class="skip-link" href="#hero">Đến nội dung chính</a>
@@ -193,21 +193,63 @@
         <span class="rdeck-stage-sub" data-i18n="deckSub">Lật một lá bài bất kỳ hoặc chạm tung viên xúc xắc 3D để mở thử thách bí mật.</span>
       </div>
       <div id="royal-deck-stage">
+        <i class="rdeck-astrolabe" aria-hidden="true">
+          <svg viewBox="0 0 880 400" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <radialGradient id="rdeckPedGlow" cx="50%" cy="78%" r="48%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity=".32"/>
+                <stop offset="44%" stop-color="#38bdf8" stop-opacity=".14"/>
+                <stop offset="100%" stop-color="#050816" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="rdeckRayGold" x1="50%" y1="100%" x2="50%" y2="0%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity=".68"/>
+                <stop offset="68%" stop-color="#f59e0b" stop-opacity=".26"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="rdeckArcGold" x1="0%" y1="50%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0"/>
+                <stop offset="22%" stop-color="#f59e0b" stop-opacity=".42"/>
+                <stop offset="50%" stop-color="#fef08a" stop-opacity=".75"/>
+                <stop offset="78%" stop-color="#f59e0b" stop-opacity=".42"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="440" cy="316" rx="340" ry="76" fill="url(#rdeckPedGlow)"/>
+            <path d="M 148 232 Q 440 42 732 232" fill="none" stroke="url(#rdeckArcGold)" stroke-width="1.35" stroke-dasharray="4 7"/>
+            <path d="M 192 256 Q 440 96 688 256" fill="none" stroke="url(#rdeckArcGold)" stroke-width="1" opacity=".68"/>
+            <g stroke="url(#rdeckRayGold)" stroke-width="1.35" stroke-linecap="round">
+              <line x1="440" y1="312" x2="188" y2="184"/>
+              <line x1="440" y1="312" x2="284" y2="134"/>
+              <line x1="440" y1="312" x2="387" y2="106"/>
+              <line x1="440" y1="312" x2="493" y2="106"/>
+              <line x1="440" y1="312" x2="596" y2="134"/>
+              <line x1="440" y1="312" x2="692" y2="184"/>
+            </g>
+            <g fill="#fef08a" opacity=".82">
+              <circle cx="246" cy="213" r="2.3"/><circle cx="322" cy="176" r="2.3"/>
+              <circle cx="400" cy="155" r="2.5"/><circle cx="480" cy="155" r="2.5"/>
+              <circle cx="558" cy="176" r="2.3"/><circle cx="634" cy="213" r="2.3"/>
+            </g>
+            <ellipse cx="440" cy="322" rx="146" ry="36" fill="none" stroke="url(#rdeckArcGold)" stroke-width="1.5"/>
+            <ellipse cx="440" cy="322" rx="104" ry="25" fill="none" stroke="#fde68a" stroke-opacity=".46" stroke-width="1.15" stroke-dasharray="5 5"/>
+            <ellipse cx="440" cy="322" rx="64" ry="15" fill="none" stroke="#fef08a" stroke-opacity=".58" stroke-width="1.2"/>
+          </svg>
+        </i>
         <div class="rdeck-hand">
           <!-- I -->
           <div class="rdeck-card art-card arch-king" tabindex="0" role="button" aria-label="Lá bài bí ẩn I">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-1.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-1.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">I</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-1.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-1.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · I</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-1.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-1.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery1">Ẩn Số I</h3>
                 <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="king" data-i18n="cardRevealBtn">Mở lá bài</button></div>
               </div>
@@ -218,16 +260,16 @@
           <div class="rdeck-card crimson art-card arch-ace" tabindex="0" role="button" aria-label="Lá bài bí ẩn II">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-2.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-2.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">II</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-2.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-2.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · II</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-2.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-2.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery2">Ẩn Số II</h3>
                 <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="ace" data-i18n="cardRevealBtn">Mở lá bài</button></div>
               </div>
@@ -238,16 +280,16 @@
           <div class="rdeck-card violet art-card arch-mind" tabindex="0" role="button" aria-label="Lá bài bí ẩn III">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-3.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-3.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">III</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-3.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-3.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · III</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-3.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-3.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery3">Ẩn Số III</h3>
                 <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="mind" data-i18n="cardRevealBtn">Mở lá bài</button></div>
               </div>
@@ -258,16 +300,16 @@
           <div class="rdeck-card scarlet art-card arch-detective" tabindex="0" role="button" aria-label="Lá bài bí ẩn IV">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-4.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-4.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">IV</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-4.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-4.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · IV</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-4.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-4.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery4">Ẩn Số IV</h3>
                 <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="detective" data-i18n="cardRevealBtn">Mở lá bài</button></div>
               </div>
@@ -278,16 +320,16 @@
           <div class="rdeck-card sapphire art-card arch-riddle" tabindex="0" role="button" aria-label="Lá bài bí ẩn V">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-5.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-5.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">V</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-5.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-5.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · V</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-5.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-5.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery5">Ẩn Số V</h3>
                 <div class="rdeck-back-btns"><button type="button" class="rdeck-cta" data-open-deck-game="riddle" data-i18n="cardRevealBtn">Mở lá bài</button></div>
               </div>
@@ -298,16 +340,16 @@
           <div class="rdeck-card joker art-card arch-legend" tabindex="0" role="button" aria-label="Lá bài bí ẩn VI">
             <div class="rdeck-float"><div class="rdeck-inner">
               <div class="rdeck-face rdeck-front">
-                <img class="rdeck-art-img" src="cards/card-6.webp?v=3d58" alt="" width="390" height="600" loading="lazy" decoding="async">
+                <img class="rdeck-art-img" src="cards/card-6.webp?v=3d59" alt="" width="390" height="600" loading="lazy" decoding="async">
                 <i class="rdeck-gilded-rim" aria-hidden="true"></i>
                 <i class="rdeck-sheen" aria-hidden="true"></i>
                 <span class="rdeck-roman-seal" aria-hidden="true">VI</span>
               </div>
               <div class="rdeck-face rdeck-back">
-                <img class="rdeck-back-ghost" src="cards/card-6.webp?v=3d58" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                <img class="rdeck-back-ghost" src="cards/card-6.webp?v=3d59" alt="" loading="lazy" decoding="async" aria-hidden="true">
                 <button type="button" class="rdeck-unflip-btn" data-flip-back-only aria-label="Úp lại lá bài" title="Úp lại">↺</button>
                 <span class="rdeck-back-kicker">LÁ BÀI · VI</span>
-                <div class="rdeck-back-art-medallion"><img src="cards/card-6.webp?v=3d58" alt="" loading="lazy" decoding="async"></div>
+                <div class="rdeck-back-art-medallion"><img src="cards/card-6.webp?v=3d59" alt="" loading="lazy" decoding="async"></div>
                 <h3 data-i18n="cardMystery6">Ẩn Số VI</h3>
                 <div class="rdeck-back-btns">
                   <button type="button" class="rdeck-cta" data-open-deck-game="legend" data-i18n="cardRevealBtn">Mở lá bài</button>

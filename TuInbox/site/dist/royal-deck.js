@@ -15,9 +15,9 @@ import {
   recordRoyalSeal,
   getRoyalSealsSummary,
   triggerVictoryBurst
-} from './royal-games.js?v=3d58';
-import { renderStageBanner } from './royal-game-art.js?v=3d58';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d58';
+} from './royal-games.js?v=3d59';
+import { renderStageBanner } from './royal-game-art.js?v=3d59';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d59';
 
 const CROUPIER_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#14532d"/><path d="M6 48c0-10 8-14 18-14s18 4 18 14z" fill="#111827"/><path d="M19 35l5 8 5-8z" fill="#f8fafc"/><path d="M20 38l4 3 4-3-4-2z" fill="#dc2626"/><rect x="20" y="29" width="8" height="7" rx="2" fill="#f3c9a0"/><ellipse cx="24" cy="23" rx="10" ry="11.5" fill="#f3c9a0"/><path d="M13 20c0-8 5-12 11-12s11 4 11 12c-3-3-7-4-11-4s-8 1-11 4z" fill="#1f2937"/><rect x="14" y="8" width="20" height="5" rx="2" fill="#dc2626"/><circle cx="20" cy="24" r="1.4" fill="#1c1306"/><circle cx="28" cy="24" r="1.4" fill="#1c1306"/><path d="M17 29c2 3 5 4 7 4s5-1 7-4c-3 1-5 1-7 1s-4 0-7-1z" fill="#1f2937"/></svg>';
 
@@ -80,24 +80,19 @@ export function initRoyalDeck() {
 
   let rollCount = 0;
   let rollTimer = 0;
-  const cancelPendingRoll = () => { if (rollTimer) { clearTimeout(rollTimer); rollTimer = 0; } };
+  let scanTimer = 0;
+  const clearDestinyHighlights = () => {
+    cards.forEach(c => c.classList.remove('is-destiny-scan', 'is-destiny-target'));
+  };
+  const cancelPendingRoll = () => {
+    if (rollTimer) { clearTimeout(rollTimer); rollTimer = 0; }
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = 0; }
+    clearDestinyHighlights();
+  };
 
-  // Mount Royal Seals Trophy Launcher Pill beside the 3D Destiny Die (no <p> tags, no game-name spoilers)
-  const soloWrap = stage.querySelector('.destiny-solo');
-  let trophyPill = stage.querySelector('[data-open-royal-trophies]');
-  if (soloWrap && !trophyPill) {
-    trophyPill = document.createElement('button');
-    trophyPill.type = 'button';
-    trophyPill.className = 'rdeck-trophy-pill';
-    trophyPill.dataset.openRoyalTrophies = '1';
-    trophyPill.setAttribute('aria-label', 'Mở bảng Ấn Chương Hoàng Gia');
-    soloWrap.append(trophyPill);
-  }
+  // Silently sync conquered gold seal glow on cards without mounting any Ấn Chương pill on the homepage stage
   const syncDeckSeals = () => {
     const sum = getRoyalSealsSummary();
-    if (trophyPill) {
-      trophyPill.innerHTML = `${renderTrophyIconSvg()}<span>Ấn Chương · <b data-royal-seal-count>${sum.count}/${sum.total}</b></span>`;
-    }
     const unlockedSet = new Set(sum.items.filter(i => i.unlocked).map(i => i.id));
     cards.forEach((c, idx) => {
       const gid = DESTINY_GAMES[idx];
@@ -111,15 +106,6 @@ export function initRoyalDeck() {
 
   // 2) Card Flip & Game Launchers
   stage.addEventListener('click', e => {
-    const trophyBtn = e.target.closest('[data-open-royal-trophies]');
-    if (trophyBtn) {
-      e.preventDefault();
-      cancelPendingRoll();
-      playArcadeTone('sparkle');
-      openRoyalGameModal('trophies', openJokerDuelModal);
-      return;
-    }
-
     const deckGameBtn = e.target.closest('[data-open-deck-game]');
     if (deckGameBtn) {
       e.preventDefault();
@@ -231,11 +217,31 @@ export function initRoyalDeck() {
 
     const pickIdx = Math.max(0, Math.min(DESTINY_GAMES.length - 1, face - 1));
     const chosenGame = DESTINY_GAMES[pickIdx];
-    if (rollTimer) clearTimeout(rollTimer);
+    cancelPendingRoll();
+    if (cards.length) {
+      let step = 0;
+      const totalSteps = 6 + pickIdx;
+      scanTimer = setInterval(() => {
+        const cur = step % cards.length;
+        cards.forEach((c, idx) => c.classList.toggle('is-destiny-scan', idx === cur));
+        step++;
+        if (step > totalSteps) {
+          clearInterval(scanTimer);
+          scanTimer = 0;
+          cards.forEach((c, idx) => {
+            c.classList.remove('is-destiny-scan');
+            c.classList.toggle('is-destiny-target', idx === pickIdx);
+          });
+        }
+      }, 95);
+    }
     rollTimer = setTimeout(() => {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = 0; }
       if (cards[pickIdx]) {
         cards.forEach((c, idx) => {
           resetCardTilt(c);
+          c.classList.remove('is-destiny-scan');
+          c.classList.toggle('is-destiny-target', idx === pickIdx);
           c.classList.toggle('is-flipped', idx === pickIdx);
         });
       }

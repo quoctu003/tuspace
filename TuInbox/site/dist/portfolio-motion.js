@@ -444,10 +444,14 @@ export function startMotion(profile={}){
    }
   }
 
-  // Radiant 3D Bethlehem Star Topper with warm golden bloom
+  // Radiant 3D Bethlehem Star Topper with warm golden bloom & optical diffraction cross-flare
   const sp=projInto(0,-1.24,0,cx,cy,R,pTmp),sr=R*.162*(1+.06*Math.sin(t*3.2));
   ctx.fillStyle='#fbbf24';ctx.globalAlpha=.26*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*2.35,0,6.283);ctx.fill();
   ctx.fillStyle='#fef08a';ctx.globalAlpha=.52*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*1.15,0,6.283);ctx.fill();
+  ctx.strokeStyle='#fffef0';ctx.globalAlpha=.68*alpha;ctx.lineWidth=1.35;ctx.beginPath();
+  ctx.moveTo(sp[0]-sr*2.1,sp[1]);ctx.lineTo(sp[0]+sr*2.1,sp[1]);
+  ctx.moveTo(sp[0],sp[1]-sr*1.75);ctx.lineTo(sp[0],sp[1]+sr*1.75);
+  ctx.stroke();
   ctx.fillStyle='#fffef0';ctx.globalAlpha=1*alpha;ctx.beginPath();
   for(let i=0;i<=16;i++){
    const ang=t*.45+i*Math.PI/8,rr=i%2===0?sr:(sr*.36);
@@ -519,7 +523,7 @@ export function startMotion(profile={}){
    ctx.strokeStyle=isCap?'#fef3c7':'#f59e0b';ctx.globalAlpha=(isCap?.96:.58)*alpha;ctx.lineWidth=isCap?3.1:1.35;ctx.stroke();
   }
 
-  // Flowing Crimson Silk Tassels with Golden Knots beneath lantern base
+  // Flowing Crimson Silk Tassels with Golden Bead Knots beneath lantern base
   ctx.strokeStyle='#ef4444';ctx.globalAlpha=.88*alpha;ctx.lineWidth=1.75;ctx.beginPath();
   for(let i=0;i<12;i++){
    const a=(i/12)*6.2832,sway=Math.sin(t*2.2+i)*.085;
@@ -528,6 +532,12 @@ export function startMotion(profile={}){
    ctx.moveTo(pTop[0],pTop[1]);ctx.lineTo(pBot[0],pBot[1]);
   }
   ctx.stroke();
+  ctx.fillStyle='#fef08a';ctx.globalAlpha=.92*alpha;ctx.beginPath();
+  for(let i=0;i<12;i++){
+   const a=(i/12)*6.2832,pTop=projInto(Math.cos(a)*.36,.84,Math.sin(a)*.36,cx,cy,R,pTmp),kr=2.1*pTop[3];
+   ctx.moveTo(pTop[0]+kr,pTop[1]);ctx.arc(pTop[0],pTop[1],kr,0,6.283);
+  }
+  ctx.fill();
 
   setAngles(ax+.72,-t*.34+tiltY);
   ctx.fillStyle='#fde047';ctx.globalAlpha=.82*alpha;ctx.beginPath();
@@ -538,14 +548,14 @@ export function startMotion(profile={}){
   ctx.fill();
  }
 
- // 3) TRUNG THU 3D SCULPTURE: Photorealistic Cratered Harvest Moon + Cellophane & Bamboo "Đèn Ông Sao"
+ // 3) TRUNG THU 3D SCULPTURE: Photorealistic Cratered Harvest Moon + Drifting Moonlit Clouds + Cellophane "Đèn Ông Sao"
  function drawTrungThuStarMoon3D(cx,cy,R,alpha){
   if(gradCache.moonHalo){
    ctx.fillStyle=gradCache.moonHalo;ctx.globalAlpha=alpha;
    ctx.beginPath();ctx.arc(cx,cy,R*1.55,0,6.283);ctx.fill();
   }
   // Luminous Harvest Full Moon with subtle realistic Lunar Mare shading
-  ctx.fillStyle=gradCache.moonSurf||'#fef3c7';ctx.globalAlpha=(gradCache.moonSurf?.76:.34)*alpha;
+  ctx.fillStyle=gradCache.moonSurf||'#fef3c7';ctx.globalAlpha=(gradCache.moonSurf?.78:.34)*alpha;
   ctx.beginPath();ctx.arc(cx,cy,R*.78,0,6.283);ctx.fill();
   ctx.fillStyle='#d97706';ctx.globalAlpha=.11*alpha;
   ctx.beginPath();
@@ -553,6 +563,17 @@ export function startMotion(profile={}){
   ctx.moveTo(cx+R*.34,cy+R*.18);ctx.arc(cx+R*.16,cy+R*.18,R*.18,0,6.283);
   ctx.moveTo(cx+R*.08,cy-R*.32);ctx.arc(cx-R*.04,cy-R*.32,R*.12,0,6.283);
   ctx.fill();
+  // Soft drifting golden-silver cloud wisps gently veiling lower lunar limb (pure moveTo/lineTo wave ribbon)
+  const drift=Math.sin(t*.32)*R*.16;
+  ctx.fillStyle='#fef3c7';ctx.globalAlpha=.15*alpha;
+  for(const [ox,oy,rw,rh] of [[-R*.26+drift,R*.44,R*.62,R*.11],[R*.30-drift*.8,R*.54,R*.50,R*.09]]){
+   ctx.beginPath();
+   for(let i=0;i<=16;i++){
+    const a=(i/16)*6.2832,wx=cx+ox+Math.cos(a)*rw,wy=cy+oy+Math.sin(a)*rh*(1+.22*Math.sin(a*3));
+    if(i===0)ctx.moveTo(wx,wy);else ctx.lineTo(wx,wy);
+   }
+   ctx.fill();
+  }
 
   setAngles(-.16+tiltX*.7,t*.5+tiltY);
   for(let i=0;i<12;i++)projInto(STAR3D_V[i][0],STAR3D_V[i][1],STAR3D_V[i][2],cx,cy,R,starProj[i]);
@@ -645,10 +666,16 @@ export function startMotion(profile={}){
    ctx.strokeStyle='#fef9c3';ctx.globalAlpha=.96*alpha;ctx.lineWidth=3;ctx.stroke();
   }
 
-  // Gnarled woody pumpkin stem
+  // Gnarled woody pumpkin stem + curled botanical vine tendril
   ctx.strokeStyle='#4d7c0f';ctx.globalAlpha=.94*alpha;ctx.lineWidth=4.2;ctx.beginPath();
   for(let i=0;i<=10;i++){
    const u=i/10,p=projInto(Math.sin(u*2.4)*u*.22,-.66-u*.38,Math.cos(u*2.4)*u*.18,cx,cy,R,pTmp);
+   if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+  }
+  ctx.stroke();
+  ctx.strokeStyle='#84cc16';ctx.globalAlpha=.82*alpha;ctx.lineWidth=1.6;ctx.beginPath();
+  for(let i=0;i<=14;i++){
+   const u=i/14,p=projInto(.06+u*.34+Math.sin(u*9.5)*.06,-.72+u*.16,Math.cos(u*9.5)*.08,cx,cy,R,pTmp);
    if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
   }
   ctx.stroke();
@@ -833,18 +860,30 @@ export function startMotion(profile={}){
    }
   }
 
-  // 2) Deep-space starfield batched into 3 draw calls
+  // 2) Deep-space starfield batched into 3 draw calls + crisp anamorphic diffraction cross-flares on brightest foreground stars
   const fx=w/2-tiltY*w*.2,fy=h/2-tiltX*h*.2,speed=.038+warp*.095;
   for(let tint=0;tint<3;tint++){
-   ctx.fillStyle=c[tint];ctx.globalAlpha=tint===2?.78:.56;ctx.beginPath();
+   ctx.fillStyle=c[tint];ctx.globalAlpha=tint===2?.82:.58;ctx.beginPath();
    for(let i=tint;i<stars.length;i+=3){
     const s=stars[i];s.z-=speed*dt;if(s.z<=.02){s.z=1;s.x=Math.random()*2-1;s.y=Math.random()*2-1;}
     const k=1/s.z,px=fx+s.x*w*.52*k*.35,py=fy+s.y*h*.52*k*.35;
     if(px<-24||px>w+24||py<-24||py>h+24){s.z=1;continue;}
-    const size=Math.min(2.5,(1-s.z)*2.2+.25)*(.72+.28*Math.sin(t*2.2+s.p));
+    const size=Math.min(2.6,(1-s.z)*2.25+.25)*(.72+.28*Math.sin(t*2.2+s.p));
     ctx.moveTo(px+size,py);ctx.arc(px,py,size,0,6.283);
    }
    ctx.fill();
+  }
+  if(!ultraLow){
+   ctx.strokeStyle=c[2];ctx.globalAlpha=.38;ctx.lineWidth=.95;ctx.beginPath();
+   for(let i=2;i<stars.length;i+=9){
+    const s=stars[i];if(s.z>.34)continue;
+    const k=1/s.z,px=fx+s.x*w*.52*k*.35,py=fy+s.y*h*.52*k*.35;
+    if(px<0||px>w||py<0||py>h)continue;
+    const arm=(1-s.z)*7.5*(.65+.35*Math.sin(t*2.6+s.p));
+    ctx.moveTo(px-arm,py);ctx.lineTo(px+arm,py);
+    ctx.moveTo(px,py-arm*.82);ctx.lineTo(px,py+arm*.82);
+   }
+   ctx.stroke();
   }
   if(warp>.5&&!low){
    ctx.strokeStyle=c[2];ctx.globalAlpha=Math.min(.45,warp*.08);ctx.lineWidth=1.1;ctx.beginPath();
@@ -897,7 +936,10 @@ export function startMotion(profile={}){
    }else{
     if(gradCache.atmos&&gradCache.planet){
      ctx.fillStyle=gradCache.atmos;ctx.globalAlpha=planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*1.46,0,6.283);ctx.fill();
-     ctx.fillStyle=gradCache.planet;ctx.globalAlpha=.92*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+     ctx.fillStyle=gradCache.planet;ctx.globalAlpha=.94*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+     // Crisp sunlit upper-left atmospheric limb specular rim
+     ctx.strokeStyle=c[2];ctx.globalAlpha=.34*planetAlpha;ctx.lineWidth=1.8;
+     ctx.beginPath();ctx.arc(cx,cy,R*.995,2.75,4.85);ctx.stroke();
     }else{
      for(let k=4;k>=1;k--){ctx.fillStyle=k%2?c[1]:c[0];ctx.globalAlpha=.036*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(1+k*.16),0,6.283);ctx.fill();}
     }
