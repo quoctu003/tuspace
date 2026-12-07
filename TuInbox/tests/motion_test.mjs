@@ -33,6 +33,14 @@ for(const mode of ['desktop','mobile','light']){
  check(startMotion({defaultSeason:'ha',motionQuality:'light',autoSeason:false})&&callbacks.size===1,'late admin settings reuse the existing animation loop');
  check(document.documentElement.dataset.season==='ha'&&document.querySelectorAll('.game-object').length===5&&document.querySelector('.portal')===portal,'late settings apply season and lightweight quality without replacing the scene');
  check(document.querySelector('.game-object')===initialObjects[0],'applying admin settings preserves existing 3D objects');
+ for(const ev of ['noel','tet','trungthu','halloween']){
+  const fBefore=frames;
+  startMotion({eventTheme:ev,motionQuality:'light',autoSeason:false});
+  tick(180+fBefore*25);
+  check(frames===fBefore+1&&document.documentElement.dataset.eventTheme===ev&&document.querySelector('.game-object')===initialObjects[0]&&Boolean(document.querySelector('.ev-card-'+ev))&&Boolean(document.querySelector('.ev-cube-'+ev)),ev+' 3D sculpture renders frame and morphs floating 3D world artifacts');
+ }
+ startMotion({eventTheme:'default',defaultSeason:'ha',motionQuality:'light',autoSeason:false});
+ check(document.documentElement.dataset.eventTheme==='default'&&!document.querySelector('.ev-card-noel'),'restoring default theme restores classic 3D playing cards and dice');
  hidden=true;document.dispatchEvent(new Event('visibilitychange'));check(callbacks.size===0&&document.body.classList.contains('scene-idle'),'hidden tab cancels rendering and pauses CSS motion');
  hidden=false;document.dispatchEvent(new Event('visibilitychange'));check(callbacks.size===1,'returning to page resumes exactly one loop');
  reduced=true;onReduced();tick(200);check(callbacks.size===0,'device reduced-motion preference avoids continuous drawing');

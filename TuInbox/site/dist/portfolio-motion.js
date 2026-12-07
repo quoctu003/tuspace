@@ -1,17 +1,21 @@
-// High-performance 3D Cosmic & Four-Season Scene Engine (Zero-GC render loop, automatic 3-tier FPS & GPU budget).
-// Renders: 3D perspective horizon, warp starfield, shooting meteors, seasonal 3D particles (Sakura petals,
-// Summer fireflies & sun-rays, Autumn maple leaves, Winter crystal snowflakes), nested Octahedron + Icosahedron
-// holographic core inside a Fibonacci particle planet, dual counter-rotating Saturn rings, moons, and shockwaves.
+// High-performance 3D Multi-World Scene Engine (Zero-GC render loop, automatic 3-tier FPS & GPU budget).
+// Each mode renders its own complete 3D mathematical sculpture, particle weather, horizon & 3D floating artifacts:
+// - default:   3D Fibonacci Cosmic Planet + Nested Icosahedron/Octahedron + Dual Saturn Rings + 4-Season Particles
+// - noel:      3D Rotating Spiral Pine & Crystal Christmas Tree + Glossy 3D Ornaments + Bethlehem Star + Dense 3-Layer Blizzard
+// - tet:       3D Rotating Imperial Vietnamese "Đèn Kéo Quân" Palace Lantern + Silk Tassels + Ascending Multi-Ring 3D Fireworks + Đào/Mai Blossoms
+// - trungthu:  3D Rotating Volumetric 5-Pointed "Đèn Ông Sao" Star Lantern + Sculpted Harvest Full Moon + River of Rising 3D Sky Lanterns
+// - halloween: 3D Rotating Sculpted 12-Ribbed Jack-o'-Lantern + Curled Vine Stem + Counter-Rotating Alchemical Rune Rings + Flapping 3D Bats
+
 const palettes={
  xuan:['#ff9ecb','#8be3a8','#ffd6eb','#090512'],
  ha:['#ffd84d','#3ad0ff','#ff9452','#030d18'],
  thu:['#ff9a3c','#ff5d7a','#ffe07d','#0f0705'],
  dong:['#7ce8ff','#8ea8ff','#f2f7ff','#040816']
 },eventPalettes={
- noel:['#7ce8ff','#ffd86b','#ffffff','#050e24'],
- tet:['#ffd54f','#ff4d4f','#fff0b8','#19060b'],
- trungthu:['#ffd166','#ff8c42','#fff7d1','#080e26'],
- halloween:['#ff8a2b','#b86bff','#ffe39e','#0d0618']
+ noel:['#7ce8ff','#34d399','#fff6cc','#041022'],
+ tet:['#ffd54f','#ff3b3b','#fff2bf','#1b0509'],
+ trungthu:['#ffd166','#ff8c42','#fff8d6','#070e26'],
+ halloween:['#ff8a2b','#b86bff','#ffe39e','#0c0517']
 },order=['dong','xuan','ha','thu'];
 const scenes=new WeakMap();
 
@@ -35,44 +39,61 @@ const ICO_E=[];for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){if(Math.hypot(ICO_V[
 const OCT_V=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const OCT_E=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
 
+// Precomputed 3D Volumetric 5-Pointed Star Lantern (Đèn Ông Sao 3D: 10 star perimeter vertices + 2 raised 3D pyramid apexes)
+const STAR3D_V=[];
+for(let i=0;i<10;i++){
+ const ang=-Math.PI/2+i*Math.PI/5,rad=i%2===0?1.16:.48;
+ STAR3D_V.push([Math.cos(ang)*rad,Math.sin(ang)*rad,0]);
+}
+STAR3D_V.push([0,0,-.36],[0,0,.36]); // 10: front apex, 11: back apex
+
 export function startMotion(profile={}){
  const canvas=document.querySelector('#magic'),world=document.querySelector('#game-world'),ctx=canvas?.getContext?.('2d');
  if(!ctx||!world)return false;
  const existing=scenes.get(canvas);if(existing){existing.update(profile);return true;}
  const media=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null,fine=typeof matchMedia==='function'&&matchMedia('(pointer: fine)').matches;
  const deviceLow=()=>innerWidth<820||(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4;
- // Start animated by default even on Windows PCs where OS window-minimize animations are off;
- // still honor live runtime reduced-motion toggles via media.addEventListener('change').
  let adaptiveLow=false,ultraLow=false,reduced=false,low=profile.motionQuality==='light'||deviceLow(),w=1,h=1,raf=null,last=0,t=0,seasonTime=0,cost=0,slowFrames=0;
  let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y,pointerAt=-10000,progress=0,dirty=true,gx=x,gy=y,maxScroll=1;
- let stars=[],sphere=[],orbit=[],orbit2=[],flora=[],meteors=[],fireworks=[],ripples=[],tiltX=0,tiltY=0,warp=0,lastScroll=0,fwCooldown=.6;
- // Pre-allocated ring buffer for comet trail (zero array shift/allocation per frame).
+ let stars=[],sphere=[],orbit=[],orbit2=[],flora=[],meteors=[],fireworks=[],ripples=[],treeFoliage=[],treeBaubles=[],treeSpiral=[];
+ let tiltX=0,tiltY=0,warp=0,lastScroll=0,fwCooldown=.35;
  const TRAIL_LEN=22,trailX=new Float32Array(TRAIL_LEN),trailY=new Float32Array(TRAIL_LEN);let trailHead=0,trailCount=0;
- // Pre-allocated projection scratch buffers for 12 icosahedron & 6 octahedron vertices.
- const icoProj=Array.from({length:12},()=>[0,0,0,1]),octProj=Array.from({length:6},()=>[0,0,0,1]);
+ const icoProj=Array.from({length:12},()=>[0,0,0,1]),octProj=Array.from({length:6},()=>[0,0,0,1]),starProj=Array.from({length:12},()=>[0,0,0,1]);
 
  let season=palettes[profile.defaultSeason]?profile.defaultSeason:'dong';
  let eventTheme=resolveEventTheme(profile.eventTheme);
  const ring=document.querySelector('#ring'),cursor=document.querySelector('#cur'),bar=document.querySelector('#bar');
  const activePalette=()=>eventPalettes[eventTheme]||palettes[season];
- function syncPaletteDom(){
-  const pal=activePalette();
-  ['--a','--b','--c','--bg'].forEach((key,i)=>document.documentElement.style.setProperty(key,pal[i]));
-  document.documentElement.dataset.season=season;
-  document.documentElement.dataset.eventTheme=eventTheme;
- }
- function setSeason(id){season=id;syncPaletteDom();}
- function setEventTheme(raw){const next=resolveEventTheme(raw);if(next!==eventTheme){eventTheme=next;fireworks=[];}syncPaletteDom();}
- // Only the owner's settings apply. Old visitor season/pause preferences are ignored.
- syncPaletteDom();document.body.classList.add('motion-ready');document.body.classList.remove('motion-paused');document.body.classList.toggle('motion-low',low);
 
- // 3D depth-layered luxury Obsidian-Gold & Crimson Cyber-Foil cards + Neon Studio Dice
+ // Bespoke SVG emblems for Default & 4 Holiday 3D Floating Artifacts
  const SUIT_SVG={
   '♠':'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8C8.7 6.2 3.8 10 3.8 14.3c0 2.6 2 4.5 4.4 4.5 1.3 0 2.4-.6 3.1-1.6-.2 1.8-.9 3.4-2.3 4.8h6c-1.4-1.4-2.1-3-2.3-4.8.7 1 1.8 1.6 3.1 1.6 2.4 0 4.4-1.9 4.4-4.5C20.2 10 15.3 6.2 12 1.8zm0 5.4l1.9 3.6-1.9 1.3-1.9-1.3L12 7.2z"/></svg>',
   '♥':'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.4C10.1 19.7 3.4 14.2 3.4 8.5 3.4 5.3 5.9 2.9 9 2.9c1.8 0 3.2.9 3 2.2.2-1.3 1.2-2.2 3-2.2 3.1 0 5.6 2.4 5.6 5.6 0 5.7-6.7 11.2-8.6 12.9zm0-12.1l-2 2.4 2 2.4 2-2.4-2-2.4z"/></svg>',
   '♦':'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8c2.2 4.3 5.3 7.7 8.6 10.2-3.3 2.5-6.4 5.9-8.6 10.2-2.2-4.3-5.3-7.7-8.6-10.2C6.7 9.5 9.8 6.1 12 1.8zm0 6.4L9.2 12l2.8 3.8L14.8 12 12 8.2z"/></svg>',
   '♣':'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8a4 4 0 0 0-4 4c0 1.3.6 2.5 1.6 3.2a4 4 0 1 0-2.2 7.3c1.3 0 2.5-.6 3.2-1.6-.2 1.9-.9 3.6-2.4 5.3h7.6c-1.5-1.7-2.2-3.4-2.4-5.3.7 1 1.9 1.6 3.2 1.6a4 4 0 1 0-2.2-7.3c1-.7 1.6-1.9 1.6-3.2a4 4 0 0 0-4-4z"/></svg>',
   '★':'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 18.5h18V21H3v-2.5zm-.4-1.7L5.2 7.4l4.8 4L12 3.2l2 8.2 4.8-4 2.6 9.4H2.6zM5 4.8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm14 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 .8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></svg>'
+ };
+ const THEME_CARD_EMBLEMS={
+  noel:[
+   ['❄','NOEL','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 5.5 10h3.7L5 16h4.8L6.5 21h11L14.2 16H19l-4.2-6h3.7L12 2zm-1 19h2v2h-2z"/></svg>',false],
+   ['★','STAR','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 5.5 9.5 3.5M12 5.5l2.5-2M12 18.5l-2.5 2M12 18.5l2.5 2"/></svg>',false],
+   ['🔔','GIFT','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a6 6 0 0 0-6 6v4.2L4 16v1.5h16V16l-2-2.8V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 21z"/></svg>',true]
+  ],
+  tet:[
+   ['福','PHÚC','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.3" fill="currentColor"/><circle cx="18.2" cy="9.8" r="3.3" fill="currentColor"/><circle cx="15.8" cy="17.2" r="3.3" fill="currentColor"/><circle cx="8.2" cy="17.2" r="3.3" fill="currentColor"/><circle cx="5.8" cy="9.8" r="3.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="#7f1d1d"/></svg>',true],
+   ['祿','LỘC','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 14c2-4 6-6 10-6s8 2 10 6c-2 4-6 6-10 6s-8-2-10-6zm6-4c1.5-2 6.5-2 8 0l-4 3-4-3z"/></svg>',true],
+   ['春','TẾT','<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.5" ry="6.5" fill="currentColor"/><rect x="9" y="3.5" width="6" height="2" rx="1" fill="currentColor"/><rect x="9.5" y="18.5" width="5" height="2" rx="1" fill="currentColor"/><path d="M10.5 20.5v3M13.5 20.5v3" stroke="currentColor" stroke-width="1.6"/></svg>',true]
+  ],
+  trungthu:[
+   ['★','TRĂNG','<svg viewBox="0 0 24 24" aria-hidden="true"><polygon fill="currentColor" points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/></svg>',false],
+   ['☾','RẰM','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 3a9 9 0 1 0 6.5 14.8A7.5 7.5 0 0 1 14.5 3z"/></svg>',false],
+   ['❀','SEN','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4c2.2 3.5 2.5 6.8 0 10-2.5-3.2-2.2-6.5 0-10zm-5.5 3.5c3 1.5 4.8 4.2 4.5 7.5-3.2-.8-5.2-3.5-4.5-7.5zm11 0c.7 4-1.3 6.7-4.5 7.5-.3-3.3 1.5-6 4.5-7.5zM5 16h14c-1.8 2.8-4.4 4-7 4s-5.2-1.2-7-4z"/></svg>',true]
+  ],
+  halloween:[
+   ['🎃','PUMPKIN','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v3h-2zm1 3c-5.2 0-9 3.6-9 8.5S6.8 21 12 21s9-2.6 9-7.5S17.2 5 12 5zm-3.5 5.2 2 2.8H7l1.5-2.8zm7 0L17 13h-3.5l2-2.8zm-7.5 5.6c1.8 1.4 6.2 1.4 8 0l.8 1.5c-2.4 1.8-7.2 1.8-9.6 0l.8-1.5z"/></svg>',true],
+   ['☾','ARCANA','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 12c3-4 6-4 8-1l2-3 2 3c2-3 5-3 8 1-3.5.8-6 2.8-7.8 5.5L12 15l-2.2 2.5C8 14.8 5.5 12.8 2 12z"/></svg>',false],
+   ['✦','MYSTIC','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="7" fill="currentColor"/><path fill="currentColor" d="M7 19h10l-1.5 3h-7z"/></svg>',false]
+  ]
  };
  const CARD_TITLES={'A':'ACE','K':'KING','Q':'QUEEN','J':'JACK','★':'JOKER'};
  const objects=[
@@ -89,155 +110,560 @@ export function startMotion(profile={}){
  ];
  const pips=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
  const elements=[];
+
+ function renderArtifactHtml(o,i){
+  if(eventTheme==='default'){
+   if(o[7]){
+    const red=['♥','♦','★'].includes(o[7]),isJoker=o[8]==='★',svg=SUIT_SVG[o[7]],pipSvg=isJoker?SUIT_SVG['♦']:svg,corner='<span class="card-corner"><b>'+o[8]+'</b><small>'+pipSvg+'</small></span>',tag=o[2]>=110?'<em class="card-royal-tag">'+(CARD_TITLES[o[8]]||'ROYAL')+'</em>':'';
+    return '<div class="game-spin playing-card'+(isJoker?' joker-card':'')+'"><div class="card-face card-front'+(red?' red':'')+'"><i class="card-filigree"></i>'+corner+'<span class="card-medallion"></span><span class="card-symbol">'+svg+'</span>'+tag+corner.replace('card-corner','card-corner bottom')+'<i class="card-holo"></i></div><div class="card-edge"></div><div class="card-face card-back"><i class="card-back-frame"></i><span><i>✦</i></span></div></div>';
+   }
+   return '<div class="game-spin die">'+pips.map(face=>'<div class="die-face">'+face.map(p=>'<i class="die-pip" style="grid-area:'+Math.ceil(p/3)+'/'+((p-1)%3+1)+'"></i>').join('')+'</div>').join('')+'</div>';
+  }
+  const pack=THEME_CARD_EMBLEMS[eventTheme]||THEME_CARD_EMBLEMS.noel;
+  if(o[7]){
+   const [glyph,label,svg,isRed]=pack[i%pack.length];
+   const corner='<span class="card-corner"><b>'+glyph+'</b></span>';
+   const tag=o[2]>=110?'<em class="card-royal-tag">'+label+'</em>':'';
+   const backGlyph=eventTheme==='noel'?'❄':eventTheme==='tet'?'福':eventTheme==='trungthu'?'★':'✦';
+   return '<div class="game-spin playing-card ev-card-'+eventTheme+'"><div class="card-face card-front'+(isRed?' red':'')+'"><i class="card-filigree"></i>'+corner+'<span class="card-medallion"></span><span class="card-symbol">'+svg+'</span>'+tag+corner.replace('card-corner','card-corner bottom')+'<i class="card-holo"></i></div><div class="card-edge"></div><div class="card-face card-back"><i class="card-back-frame"></i><span><i>'+backGlyph+'</i></span></div></div>';
+  }
+  // 6-sided 3D Holiday Cube Artifact: Wrapped 3D Gift Box (Noel) / 3D Bamboo-tied Bánh Chưng (Tết) / 3D Glowing Silk Lantern Cube (Trung Thu) / 3D Carved Pumpkin Cube (Halloween)
+  return '<div class="game-spin die ev-cube-'+eventTheme+'">'+pips.map((_,fi)=>'<div class="die-face ev-cube-face f'+(fi+1)+'"><i class="ev-ribbon-v"></i><i class="ev-ribbon-h"></i><i class="ev-cube-seal"></i></div>').join('')+'</div>';
+ }
+
+ function syncPaletteDom(){
+  const pal=activePalette();
+  ['--a','--b','--c','--bg'].forEach((key,i)=>document.documentElement.style.setProperty(key,pal[i]));
+  document.documentElement.dataset.season=season;
+  document.documentElement.dataset.eventTheme=eventTheme;
+ }
+ function setSeason(id){season=id;syncPaletteDom();}
+ function setEventTheme(raw){
+  const next=resolveEventTheme(raw);
+  const changed=next!==eventTheme;
+  eventTheme=next;
+  syncPaletteDom();
+  if(changed){fireworks=[];refreshObjectSkins();}
+ }
+ syncPaletteDom();document.body.classList.add('motion-ready');document.body.classList.remove('motion-paused');document.body.classList.toggle('motion-low',low);
+
  function syncObjects(){
   const count=low?5:10;while(elements.length>count)elements.pop().remove();
   for(let i=elements.length;i<count;i++){
    const o=objects[i],el=document.createElement('div');el.className='game-object';
+   world.append(el);elements.push(el);
+  }
+  layoutAndSkinObjects();
+ }
+ function layoutAndSkinObjects(){
+  // In festival themes, arrange floating 3D artifacts in a framing ring AROUND (cx=77%, cy=48%) so the centerpiece 3D sculpture is 100% unobstructed!
+  const festCoords=[
+   [59,23,134],[92,26,122],[58,73,116],[90,76,94],[66,86,68],
+   [52,16,64],[94,50,70],[13,82,76],[33,14,48],[46,84,56]
+  ];
+  for(let i=0;i<elements.length;i++){
+   const o=objects[i],el=elements[i],fc=eventTheme!=='default'?festCoords[i]:null;
+   const ox=fc?fc[0]:o[0],oy=fc?fc[1]:o[1],osz=fc?fc[2]:o[2];
    const dscale=Math.max(.82,Math.min(1.15,1+(o[9]||0)/920)).toFixed(3);
-   Object.entries({x:o[0]+'%',y:o[1]+'%',size:o[2]+'px',opacity:o[3],tilt:o[4]+'deg',spin:o[5]+'s',delay:o[6]+'s',float:(6.4+(i%5)*1.1)+'s',dscale}).forEach(([key,v])=>el.style.setProperty('--'+key,v));
-   let html;
-   if(o[7]){
-    const red=['♥','♦','★'].includes(o[7]),isJoker=o[8]==='★',svg=SUIT_SVG[o[7]],pipSvg=isJoker?SUIT_SVG['♦']:svg,corner='<span class="card-corner"><b>'+o[8]+'</b><small>'+pipSvg+'</small></span>',tag=o[2]>=110?'<em class="card-royal-tag">'+(CARD_TITLES[o[8]]||'ROYAL')+'</em>':'';
-    html='<div class="game-spin playing-card'+(isJoker?' joker-card':'')+'"><div class="card-face card-front'+(red?' red':'')+'"><i class="card-filigree"></i>'+corner+'<span class="card-medallion"></span><span class="card-symbol">'+svg+'</span>'+tag+corner.replace('card-corner','card-corner bottom')+'<i class="card-holo"></i></div><div class="card-edge"></div><div class="card-face card-back"><i class="card-back-frame"></i><span><i>✦</i></span></div></div>';
-   }else{
-    html='<div class="game-spin die">'+pips.map(face=>'<div class="die-face">'+face.map(p=>'<i class="die-pip" style="grid-area:'+Math.ceil(p/3)+'/'+((p-1)%3+1)+'"></i>').join('')+'</div>').join('')+'</div>';
-   }
-   el.innerHTML='<div class="game-float">'+html+'</div>';world.append(el);elements.push(el);
+   Object.entries({x:ox+'%',y:oy+'%',size:osz+'px',opacity:o[3],tilt:o[4]+'deg',spin:o[5]+'s',delay:o[6]+'s',float:(6.4+(i%5)*1.1)+'s',dscale}).forEach(([key,v])=>el.style.setProperty('--'+key,v));
+   el.innerHTML='<div class="game-float">'+renderArtifactHtml(o,i)+'</div>';
   }
  }
+ function refreshObjectSkins(){layoutAndSkinObjects();}
  syncObjects();
+
  function updateQuality(){
   const next=adaptiveLow||profile.motionQuality==='light'||deviceLow();
   if(next!==low){low=next;document.body.classList.toggle('motion-low',low);syncObjects();}
   document.body.classList.toggle('motion-ultra-low',ultraLow);
  }
+
  function resize(){
   w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);
-  // Strict pixel budget prevents integrated/mobile GPUs (e.g. Intel HD Graphics) from choking.
   const maxPixels=ultraLow?450000:(low?680000:1300000);
   const ratio=Math.min(devicePixelRatio||1,low?1:1.2,Math.sqrt(maxPixels/(w*h)));
   canvas.width=Math.max(1,Math.floor(w*ratio));canvas.height=Math.max(1,Math.floor(h*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);
-  stars=Array.from({length:ultraLow?28:(low?46:110)},(_,i)=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random(),p:Math.random()*6.28,tint:i%3}));
-  // Seasonal & Festival 3D atmospheric particles (snowflakes / peach-apricot petals / sky lanterns / mystic bats).
-  const baseCount=eventTheme==='noel'?(ultraLow?14:(low?22:42)):eventTheme!=='default'?(ultraLow?11:(low?18:34)):(ultraLow?8:(low?12:24));
+  stars=Array.from({length:ultraLow?28:(low?48:115)},(_,i)=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random(),p:Math.random()*6.28,tint:i%3}));
+
+  // Dense multi-depth 3D blizzard for Noel (up to 125 snowflakes!), abundant blossoms/sky-lanterns for festivals.
+  const baseCount=eventTheme==='noel'?(ultraLow?34:(low?62:124)):eventTheme==='tet'?(ultraLow?18:(low?34:64)):eventTheme!=='default'?(ultraLow?16:(low?28:54)):(ultraLow?8:(low?12:24));
   flora=Array.from({length:baseCount},(_,i)=>({
-   x:Math.random()*w,y:Math.random()*h,z:.45+Math.random()*.8,
-   r:2.2+Math.random()*3.4,a:Math.random()*6.28,va:(Math.random()-.5)*1.8,
-   vx:(Math.random()-.5)*18,vy:14+Math.random()*26,p:Math.random()*6.28,alt:i%2===0,kind:i%5
+   x:Math.random()*w,y:Math.random()*h,z:.35+Math.random()*.95,
+   r:2.1+Math.random()*3.8,a:Math.random()*6.28,va:(Math.random()-.5)*1.9,
+   vx:(Math.random()-.5)*22,vy:16+Math.random()*30,p:Math.random()*6.28,alt:i%2===0,kind:i%6
   }));
+
   const n=ultraLow?60:(low?92:195),golden=Math.PI*(3-Math.sqrt(5));
   sphere=Array.from({length:n},(_,i)=>{const yy=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-yy*yy)),th=golden*i;return [Math.cos(th)*r,yy,Math.sin(th)*r,i%8===0,i%19===0];});
   const m=ultraLow?34:(low?50:115);orbit=Array.from({length:m},(_,i)=>{const a=i/m*Math.PI*2,rr=1.42+Math.random()*.38;return [Math.cos(a)*rr,(Math.random()-.5)*.05,Math.sin(a)*rr,Math.random()*6.28];});
   const m2=ultraLow?18:(low?28:72);orbit2=Array.from({length:m2},(_,i)=>{const a=i/m2*Math.PI*2,rr=1.95+Math.random()*.22;return [Math.cos(a)*rr,(Math.random()-.5)*.04,Math.sin(a)*rr,Math.random()*6.28];});
+
+  // Precompute 3D Volumetric Conical Pine Tree Foliage, Spiral Fairy-Light Garland & 3D Glass Ornaments for Noel!
+  const fn=ultraLow?72:(low?130:230);
+  treeFoliage=Array.from({length:fn},(_,i)=>{
+   const u=i/(fn-1),tier=Math.floor(u*5),tu=(u*5)-tier;
+   const py=-1.14+u*2.18;
+   const coneR=(.12+u*.96)*(.72+.34*tu);
+   const th=golden*i*1.7;
+   const scallop=1+.13*Math.sin(th*7);
+   const rr=coneR*scallop*(.84+(i%5)*.04);
+   return [Math.cos(th)*rr,py,Math.sin(th)*rr,tu>.76,i%11===0];
+  });
+  const bn=ultraLow?10:(low?18:28);
+  treeBaubles=Array.from({length:bn},(_,i)=>{
+   const u=.14+(i/bn)*.82,py=-1.1+u*2.12,rr=(.18+u*.98)*1.04,th=i*2.39996;
+   return [Math.cos(th)*rr,py,Math.sin(th)*rr,i%3];
+  });
+  const sn=ultraLow?28:(low?44:68);
+  treeSpiral=Array.from({length:sn},(_,i)=>{
+   const u=i/(sn-1),py=-1.12+u*2.16,rr=(.1+u*1.02)*1.05,th=u*Math.PI*2*4.5;
+   return [Math.cos(th)*rr,py,Math.sin(th)*rr];
+  });
+
   maxScroll=Math.max(1,(document.documentElement?.scrollHeight||document.body.scrollHeight||h)-h);
   dirty=true;
  }
 
- // Fast zero-allocation perspective projection using precomputed trig cosines/sines.
  let cY=1,sY=0,cX=1,sX=0;
  function setAngles(ax,ay){cY=Math.cos(ay);sY=Math.sin(ay);cX=Math.cos(ax);sX=Math.sin(ax);}
  function projInto(px,py,pz,cx,cy,scale,out){
   const x1=px*cY+pz*sY,z1=-px*sY+pz*cY,y1=py*cX-z1*sX,z2=py*sX+z1*cX,f=3.3/(3.3+z2);
   out[0]=cx+x1*scale*f;out[1]=cy+y1*scale*f;out[2]=z2;out[3]=f;return out;
  }
- const pTmp=[0,0,0,1];
+ const pTmp=[0,0,0,1],pTmp2=[0,0,0,1];
 
  function scroll(){const sy=scrollY||0;warp=Math.min(7,warp+Math.abs(sy-lastScroll)*.022);lastScroll=sy;progress=Math.min(Math.max(0,sy/maxScroll),1);dirty=true;document.body.classList.toggle('past-hero',sy>h*1.15);if(reduced&&bar)bar.style.transform='scaleX('+progress.toFixed(4)+')';}
  function pointer(e){if(!fine||reduced)return;x=e.clientX;y=e.clientY;pointerAt=performance.now();if(cursor)cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';ring?.classList.toggle('big',!!e.target.closest?.('a,button,input,textarea'));}
  function clickWave(e){if(reduced||ultraLow||typeof e.clientX!=='number')return;ripples.push({x:e.clientX,y:e.clientY,r:6,life:1});if(ripples.length>4)ripples.shift();}
 
- // Draw 3D Lunar New Year fireworks using only basic canvas primitives (beginPath/moveTo/lineTo/arc/fill/stroke).
+ // Ascending Rocket + Dual-Ring Chrysanthemum & Willow 3D Fireworks for Tết Nguyên Đán
  function drawTetFireworks(dt){
   if(eventTheme!=='tet'||ultraLow)return;
   if(!reduced&&dt>0){
    fwCooldown-=dt;
-   if(fwCooldown<=0&&fireworks.length<(low?2:3)){
-    fwCooldown=1.05+Math.random()*1.35;
-    const bx=w*(.15+Math.random()*.7),by=h*(.12+Math.random()*.28);
-    const cols=['#ffd54f','#ff5252','#ff8fab','#fff3c4'],sparks=[],n=low?14:22;
-    for(let i=0;i<n;i++){
-     const ang=(i/n)*6.2832+(Math.random()-.5)*.14,spd=68+Math.random()*96;
-     sparks.push({x:bx,y:by,px:bx,py:by,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,col:cols[(i+(fireworks.length*2))%4]});
-    }
-    fireworks.push({x:bx,y:by,life:1,sparks});
+   if(fwCooldown<=0&&fireworks.length<(low?2:4)){
+    fwCooldown=.75+Math.random()*1.05;
+    const bx=w*(.12+Math.random()*.76),ty=h*(.1+Math.random()*.28);
+    fireworks.push({phase:'launch',x:bx,y:h*.72,ty,vy:-(360+Math.random()*180),life:1,sparks:[]});
    }
   }
+  const cols=['#ffd54f','#ff3b3b','#ff8fab','#fff4c2'];
   for(let i=fireworks.length-1;i>=0;i--){
    const fw=fireworks[i];
-   fw.life-=dt*.72;
+   if(fw.phase==='launch'){
+    const py0=fw.y;
+    fw.y+=fw.vy*dt;
+    ctx.strokeStyle='#fde047';ctx.globalAlpha=.85;ctx.lineWidth=2.1;
+    ctx.beginPath();ctx.moveTo(fw.x,py0+16);ctx.lineTo(fw.x,fw.y);ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.95;
+    ctx.beginPath();ctx.arc(fw.x,fw.y,2.4,0,6.283);ctx.fill();
+    if(fw.y<=fw.ty||dt===0){
+     fw.phase='burst';fw.life=1;
+     const nOuter=low?16:26,nInner=low?8:14;
+     for(let k=0;k<nOuter;k++){
+      const ang=(k/nOuter)*6.2832+(Math.random()-.5)*.1,spd=85+Math.random()*95;
+      fw.sparks.push({x:fw.x,y:fw.y,px:fw.x,py:fw.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,col:cols[(k+i)%4],sz:1.8});
+     }
+     for(let k=0;k<nInner;k++){
+      const ang=(k/nInner)*6.2832,spd=38+Math.random()*36;
+      fw.sparks.push({x:fw.x,y:fw.y,px:fw.x,py:fw.y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,col:'#fff3c4',sz:1.3});
+     }
+    }
+    continue;
+   }
+   fw.life-=dt*.64;
    if(fw.life<=0){fireworks.splice(i,1);continue;}
-   if(fw.life>.74){
-    ctx.fillStyle='#fff3c4';ctx.globalAlpha=(fw.life-.74)*1.1;
-    ctx.beginPath();ctx.arc(fw.x,fw.y,(1.05-fw.life)*52,0,6.283);ctx.fill();
+   if(fw.life>.72){
+    ctx.fillStyle='#fde047';ctx.globalAlpha=(fw.life-.72)*.95;
+    ctx.beginPath();ctx.arc(fw.x,fw.y,(1.04-fw.life)*68,0,6.283);ctx.fill();
    }
    for(const sp of fw.sparks){
     sp.px=sp.x;sp.py=sp.y;
     sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;
-    sp.vx*=(1-dt*1.35);sp.vy=sp.vy*(1-dt*1.1)+46*dt;
-    ctx.strokeStyle=sp.col;ctx.globalAlpha=fw.life*.78;ctx.lineWidth=1.55;
+    sp.vx*=(1-dt*1.25);sp.vy=sp.vy*(1-dt*1.05)+52*dt;
+    ctx.strokeStyle=sp.col;ctx.globalAlpha=fw.life*.82;ctx.lineWidth=sp.sz;
     ctx.beginPath();ctx.moveTo(sp.px,sp.py);ctx.lineTo(sp.x,sp.y);ctx.stroke();
-    ctx.fillStyle='#fff9db';ctx.globalAlpha=fw.life*.92;
-    ctx.beginPath();ctx.arc(sp.x,sp.y,1.55*fw.life+.4,0,6.283);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=fw.life*.94;
+    ctx.beginPath();ctx.arc(sp.x,sp.y,sp.sz*fw.life+.35,0,6.283);ctx.fill();
    }
   }
  }
 
- // Draw seasonal & festival 3D motifs using only basic canvas primitives (compatible with every browser & headless test).
+ // 1) NOEL 3D SCULPTURE: 3D Rotating Volumetric Spiral Pine & Crystal Christmas Tree
+ function drawNoelTree3D(cx,cy,R,alpha){
+  const tilt=-.16+tiltX*.5,rot=t*.55+tiltY;
+  for(let k=3;k>=1;k--){
+   ctx.fillStyle=k===2?'#38bdf8':'#10b981';ctx.globalAlpha=.048*alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*(.84+k*.22),0,6.283);ctx.fill();
+  }
+  setAngles(tilt,rot);
+
+  // Warm wood trunk + 3D snowy glowing magic base platform (py = +1.02 .. +1.20)
+  const trTop=projInto(0,.88,0,cx,cy,R,pTmp),trBot=projInto(0,1.16,0,cx,cy,R,pTmp2);
+  ctx.strokeStyle='#b45309';ctx.globalAlpha=.82*alpha;ctx.lineWidth=Math.max(5,R*.075);
+  ctx.beginPath();ctx.moveTo(trTop[0],trTop[1]);ctx.lineTo(trBot[0],trBot[1]);ctx.stroke();
+
+  ctx.fillStyle='#bae6fd';ctx.globalAlpha=.14*alpha;ctx.beginPath();
+  for(let i=0;i<=36;i++){
+   const a=(i/36)*6.2832,p=projInto(Math.cos(a)*1.24,1.16,Math.sin(a)*1.24,cx,cy,R,pTmp);
+   if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+  }
+  ctx.fill();
+  ctx.strokeStyle='#7dd3fc';ctx.globalAlpha=.48*alpha;ctx.lineWidth=1.6;ctx.stroke();
+
+  // 5 Stacked Volumetric 3D Emerald-Pine Cone Skirts + 12 Rotating 3D Branch Ribs + Snow-Frosted Scalloped Rims!
+  const tiers=[
+   [-1.18,-.72,.40],[-.82,-.30,.62],[-.44,.14,.84],[-.04,.58,1.05],[.36,.98,1.24]
+  ];
+  const segs=36,ribs=12;
+  for(let ti=tiers.length-1;ti>=0;ti--){
+   const [yTop,yBot,rBot]=tiers[ti];
+   // Filled translucent 3D emerald cone body for unmistakable Christmas tree silhouette
+   const pApex=projInto(0,yTop,0,cx,cy,R,pTmp2);
+   ctx.fillStyle=ti%2===0?'#059669':'#047857';ctx.globalAlpha=.24*alpha;
+   ctx.beginPath();
+   ctx.moveTo(pApex[0],pApex[1]);
+   for(let i=0;i<=segs;i++){
+    const a=(i/segs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
+    const p=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
+    ctx.lineTo(p[0],p[1]);
+   }
+   ctx.lineTo(pApex[0],pApex[1]);ctx.fill();
+
+   // 12 3D Rotating Conical Bough Ribs (back faint, front glowing emerald)
+   for(const front of [false,true]){
+    ctx.beginPath();
+    for(let r=0;r<ribs;r++){
+     const a=(r/ribs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
+     const pTip=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
+     if((pTip[2]<0)===front){ctx.moveTo(pApex[0],pApex[1]);ctx.lineTo(pTip[0],pTip[1]);}
+    }
+    ctx.strokeStyle=front?'#34d399':'#065f46';ctx.globalAlpha=(front?.52:.18)*alpha;ctx.lineWidth=front?1.45:.9;ctx.stroke();
+   }
+
+   // Snow-frosted scalloped 3D pine skirt rim (front & back)
+   for(const front of [false,true]){
+    ctx.beginPath();let pen=false;
+    for(let i=0;i<=segs;i++){
+     const a=(i/segs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
+     const p=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
+     if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
+    }
+    ctx.strokeStyle=front?'#e0f2fe':'#10b981';ctx.globalAlpha=(front?.82:.24)*alpha;ctx.lineWidth=front?2.1:1;ctx.stroke();
+   }
+  }
+
+  // Shimmering 3D emerald foliage & white snow needles
+  ctx.fillStyle='#6ee7b7';ctx.globalAlpha=.85*alpha;ctx.beginPath();
+  for(const f of treeFoliage){
+   if(f[3])continue;
+   const p=projInto(f[0],f[1],f[2],cx,cy,R,pTmp);
+   if(p[2]<0){const rad=2.3*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
+  }
+  ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.globalAlpha=.94*alpha;ctx.beginPath();
+  for(const f of treeFoliage){
+   if(!f[3])continue;
+   const p=projInto(f[0],f[1],f[2],cx,cy,R,pTmp);
+   if(p[2]<0){const rad=2.7*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}
+  }
+  ctx.fill();
+
+  // 3D Double-Helix 24K Gold Fairy-Light Garland spiraling up the rotating tree
+  for(const front of [false,true]){
+   ctx.beginPath();let pen=false;
+   for(let i=0;i<treeSpiral.length;i++){
+    const s=treeSpiral[i],p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);
+    if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
+   }
+   ctx.strokeStyle='#fde047';ctx.globalAlpha=(front?.9:.24)*alpha;ctx.lineWidth=front?2.2:1.1;ctx.stroke();
+  }
+
+  // 3D Glossy Glass Christmas Ornaments (ruby red, 24K gold, glacier cyan)
+  const bCols=['#ff3b5c','#fbbf24','#38bdf8'];
+  for(let k=0;k<treeBaubles.length;k++){
+   const b=treeBaubles[k],p=projInto(b[0],b[1],b[2],cx,cy,R,pTmp);
+   const isFront=p[2]<0,rad=(isFront?5.1:3)*p[3];
+   const pulse=.7+.3*Math.sin(t*3.2+k);
+   ctx.fillStyle=bCols[b[3]];
+   if(isFront){
+    ctx.globalAlpha=.28*pulse*alpha;ctx.beginPath();ctx.arc(p[0],p[1],rad*2.25,0,6.283);ctx.fill();
+   }
+   ctx.globalAlpha=(isFront?.98:.38)*alpha;ctx.beginPath();ctx.arc(p[0],p[1],rad,0,6.283);ctx.fill();
+   if(isFront){
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.92*alpha;
+    ctx.beginPath();ctx.arc(p[0]-rad*.3,p[1]-rad*.3,rad*.34,0,6.283);ctx.fill();
+   }
+  }
+
+  // Radiant 3D Bethlehem Crystal Star Topper at tree apex (0, -1.24, 0)
+  const sp=projInto(0,-1.24,0,cx,cy,R,pTmp),sr=R*.165*(1+.08*Math.sin(t*3.6));
+  ctx.fillStyle='#fde047';ctx.globalAlpha=.32*alpha;ctx.beginPath();ctx.arc(sp[0],sp[1],sr*2.1,0,6.283);ctx.fill();
+  ctx.fillStyle='#fffbeb';ctx.globalAlpha=1*alpha;ctx.beginPath();
+  for(let i=0;i<=16;i++){
+   const ang=t*.65+i*Math.PI/8,rr=i%2===0?sr:(sr*.38);
+   const sx=sp[0]+Math.cos(ang)*rr,sy=sp[1]+Math.sin(ang)*rr;
+   if(i===0)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);
+  }
+  ctx.fill();
+ }
+
+ // 2) TẾT NGUYÊN ĐÁN 3D SCULPTURE: 3D Rotating Imperial Vietnamese "Đèn Kéo Quân" Palace Lantern
+ function drawTetLantern3D(cx,cy,R,alpha){
+  const ax=-.2+tiltX*.55,ay=t*.48+tiltY;
+  for(let k=4;k>=1;k--){
+   ctx.fillStyle=k%2?'#ff3b3b':'#fbbf24';ctx.globalAlpha=.062*alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*(.58+k*.24),0,6.283);ctx.fill();
+  }
+  setAngles(ax,ay);
+
+  // Translucent Illuminated Vermilion Silk 3D Lantern Silhouette
+  ctx.fillStyle='#dc2626';ctx.globalAlpha=.28*alpha;ctx.beginPath();
+  for(let s=0;s<=18;s++){
+   const u=s/18,py=-.86+u*1.68,rad=.28+Math.sin(u*Math.PI)*.78,p=projInto(rad,py,0,cx,cy,R,pTmp);
+   if(s===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+  }
+  for(let s=18;s>=0;s--){
+   const u=s/18,py=-.86+u*1.68,rad=.28+Math.sin(u*Math.PI)*.78,p=projInto(-rad,py,0,cx,cy,R,pTmp);
+   ctx.lineTo(p[0],p[1]);
+  }
+  ctx.fill();
+
+  ctx.fillStyle='#fff3c4';ctx.globalAlpha=(.4+.12*Math.sin(t*4.5))*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.28,0,6.283);ctx.fill();
+
+  // Inner counter-rotating "Kéo Quân" golden carousel cylinder
+  setAngles(ax,-t*.92);
+  ctx.fillStyle='#fde047';ctx.globalAlpha=.82*alpha;ctx.beginPath();
+  for(let i=0;i<8;i++){
+   const a=(i/8)*6.2832,p=projInto(Math.cos(a)*.44,Math.sin(t*2+i)*.12,Math.sin(a)*.44,cx,cy,R,pTmp);
+   const rr=3.8*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);
+  }
+  ctx.fill();
+
+  // Outer 12-ribbed 3D Curved Silk Palace Lantern body
+  setAngles(ax,ay);
+  const ribs=12,steps=18;
+  for(const front of [false,true]){
+   ctx.beginPath();
+   for(let r=0;r<ribs;r++){
+    const lon=(r/ribs)*6.2832;let pen=false;
+    for(let s=0;s<=steps;s++){
+     const u=s/steps,py=-.86+u*1.68,rad=.28+Math.sin(u*Math.PI)*.78;
+     const p=projInto(Math.cos(lon)*rad,py,Math.sin(lon)*rad,cx,cy,R,pTmp);
+     if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
+    }
+   }
+   ctx.strokeStyle=front?'#fde047':'#b91c1c';ctx.globalAlpha=(front?.88:.28)*alpha;ctx.lineWidth=front?1.95:1.1;ctx.stroke();
+  }
+
+  // Horizontal 24K Gold Parallel Filigree Hoops + Flared Pagoda Crown & Base Caps
+  for(const [u,isCap] of [[0,1],[.22,0],[.5,0],[.78,0],[1,1]]){
+   const py=-.86+u*1.68,rad=(isCap?.44:(.28+Math.sin(u*Math.PI)*.78));
+   ctx.beginPath();
+   for(let i=0;i<=32;i++){
+    const a=(i/32)*6.2832,p=projInto(Math.cos(a)*rad,py,Math.sin(a)*rad,cx,cy,R,pTmp);
+    if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+   }
+   ctx.strokeStyle=isCap?'#fff3c4':'#fbbf24';ctx.globalAlpha=(isCap?.96:.62)*alpha;ctx.lineWidth=isCap?2.8:1.4;ctx.stroke();
+  }
+
+  // Hanging 3D Swaying Crimson & Gold Silk Tassels beneath lantern base
+  ctx.strokeStyle='#ff4d4f';ctx.globalAlpha=.84*alpha;ctx.lineWidth=1.7;ctx.beginPath();
+  for(let i=0;i<12;i++){
+   const a=(i/12)*6.2832,sway=Math.sin(t*2.4+i)*.09;
+   const pTop=projInto(Math.cos(a)*.36,.82,Math.sin(a)*.36,cx,cy,R,pTmp);
+   const pBot=projInto(Math.cos(a)*.3+sway,1.46,Math.sin(a)*.3,cx,cy,R,pTmp2);
+   ctx.moveTo(pTop[0],pTop[1]);ctx.lineTo(pBot[0],pBot[1]);
+  }
+  ctx.stroke();
+
+  // Auspicious Golden Blossom Orbit Ring around the Palace Lantern
+  setAngles(ax+.72,-t*.36+tiltY);
+  ctx.fillStyle='#fde047';ctx.globalAlpha=.84*alpha;ctx.beginPath();
+  for(const o of orbit){
+   const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
+   const rad=(o[3]>4?2.4:1.5)*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
+  }
+  ctx.fill();
+ }
+
+ // 3) TRUNG THU 3D SCULPTURE: Luminous Harvest Full Moon + 3D Volumetric 5-Pointed "Đèn Ông Sao" Star Lantern
+ function drawTrungThuStarMoon3D(cx,cy,R,alpha){
+  for(let k=4;k>=1;k--){
+   ctx.fillStyle='#fbbf24';ctx.globalAlpha=.065*alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*(.74+k*.22),0,6.283);ctx.fill();
+  }
+  ctx.fillStyle='#fef3c7';ctx.globalAlpha=.3*alpha;ctx.beginPath();ctx.arc(cx,cy,R*.74,0,6.283);ctx.fill();
+
+  setAngles(-.16+tiltX*.7,t*.54+tiltY);
+  for(let i=0;i<12;i++)projInto(STAR3D_V[i][0],STAR3D_V[i][1],STAR3D_V[i][2],cx,cy,R,starProj[i]);
+
+  // Translucent Ruby-Cellophane 3D Star Body Fill
+  ctx.fillStyle='#ef4444';ctx.globalAlpha=.28*alpha;ctx.beginPath();
+  for(let i=0;i<=10;i++){const p=starProj[i%10];if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
+  ctx.fill();
+
+  ctx.strokeStyle='#fde68a';ctx.globalAlpha=.62*alpha;ctx.lineWidth=1.6;ctx.beginPath();
+  for(let i=0;i<=32;i++){
+   const a=(i/32)*6.2832,p=projInto(Math.cos(a)*.56,Math.sin(a)*.56,0,cx,cy,R,pTmp);
+   if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle='#fb923c';ctx.globalAlpha=.46*alpha;ctx.lineWidth=1.3;ctx.beginPath();
+  for(let i=0;i<10;i++){ctx.moveTo(starProj[11][0],starProj[11][1]);ctx.lineTo(starProj[i][0],starProj[i][1]);}
+  ctx.stroke();
+
+  ctx.strokeStyle='#fde047';ctx.globalAlpha=.94*alpha;ctx.lineWidth=2.6;ctx.beginPath();
+  for(let i=0;i<=10;i++){const p=starProj[i%10];if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}
+  ctx.stroke();
+
+  ctx.strokeStyle='#fffbeb';ctx.globalAlpha=.92*alpha;ctx.lineWidth=1.9;ctx.beginPath();
+  for(let i=0;i<10;i++){ctx.moveTo(starProj[10][0],starProj[10][1]);ctx.lineTo(starProj[i][0],starProj[i][1]);}
+  ctx.stroke();
+
+  ctx.fillStyle='#fffbeb';ctx.globalAlpha=.98*alpha;ctx.beginPath();
+  for(let i=0;i<10;i+=2){const p=starProj[i],rr=3.8*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);}
+  ctx.fill();
+ }
+
+ // 4) HALLOWEEN 3D SCULPTURE: 3D Rotating 12-Ribbed Carved Jack-o'-Lantern + 3D Rotating Glowing Face + Arcane Rings
+ function drawHalloweenPumpkin3D(cx,cy,R,alpha){
+  const ax=-.22+tiltX*.6,ay=t*.46+tiltY;
+  for(let k=3;k>=1;k--){
+   ctx.fillStyle=k===2?'#a855f7':'#f97316';ctx.globalAlpha=.062*alpha;
+   ctx.beginPath();ctx.arc(cx,cy,R*(.72+k*.24),0,6.283);ctx.fill();
+  }
+  ctx.fillStyle='#ea580c';ctx.globalAlpha=.24*alpha;ctx.beginPath();ctx.arc(cx,cy,R*.82,0,6.283);ctx.fill();
+  ctx.fillStyle='#fde047';ctx.globalAlpha=(.34+.12*Math.sin(t*5.2))*alpha;
+  ctx.beginPath();ctx.arc(cx,cy,R*.32,0,6.283);ctx.fill();
+
+  setAngles(ax,ay);
+  const lobes=12,steps=20;
+  for(const front of [false,true]){
+   ctx.beginPath();
+   for(let l=0;l<lobes;l++){
+    const lon=(l/lobes)*6.2832,lobeR=1+.1*Math.cos(l*Math.PI);let pen=false;
+    for(let s=0;s<=steps;s++){
+     const u=s/steps,lat=u*Math.PI;
+     const py=-Math.cos(lat)*.76*(1-.14*Math.pow(Math.cos(lat),4));
+     const rr=Math.sin(lat)*.96*lobeR;
+     const p=projInto(Math.cos(lon)*rr,py,Math.sin(lon)*rr,cx,cy,R,pTmp);
+     if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
+    }
+   }
+   ctx.strokeStyle=front?'#fb923c':'#7e22ce';ctx.globalAlpha=(front?.88:.28)*alpha;ctx.lineWidth=front?2.1:1.1;ctx.stroke();
+  }
+
+  // 3D Carved Glowing Jack-o'-Lantern Eyes & Wicked Grin rotating on the front 3D sphere!
+  for(const ex of [-.32,.32]){
+   const e1=projInto(ex-.13,-.12,-.88,cx,cy,R,pTmp);
+   if(e1[2]<0){
+    ctx.fillStyle='#fef08a';ctx.globalAlpha=.95*alpha;ctx.beginPath();
+    ctx.moveTo(e1[0],e1[1]);
+    const e2=projInto(ex,-.30,-.88,cx,cy,R,pTmp2);ctx.lineTo(e2[0],e2[1]);
+    const e3=projInto(ex+.13,-.12,-.88,cx,cy,R,pTmp2);ctx.lineTo(e3[0],e3[1]);
+    ctx.lineTo(e1[0],e1[1]);ctx.fill();
+   }
+  }
+  const mCenter=projInto(0,.26,-.92,cx,cy,R,pTmp);
+  if(mCenter[2]<0){
+   ctx.strokeStyle='#fef08a';ctx.globalAlpha=.94*alpha;ctx.lineWidth=3.2;ctx.beginPath();
+   const smile=[[-.42,.16],[-.26,.30],[-.12,.20],[0,.33],[.12,.20],[.26,.30],[.42,.16]];
+   smile.forEach(([sx,sy],si)=>{
+    const sp=projInto(sx,sy,-.88,cx,cy,R,pTmp2);
+    if(si===0)ctx.moveTo(sp[0],sp[1]);else ctx.lineTo(sp[0],sp[1]);
+   });
+   ctx.stroke();
+  }
+
+  ctx.strokeStyle='#84cc16';ctx.globalAlpha=.9*alpha;ctx.lineWidth=3.2;ctx.beginPath();
+  for(let i=0;i<=10;i++){
+   const u=i/10,p=projInto(Math.sin(u*2.4)*u*.22,-.66-u*.38,Math.cos(u*2.4)*u*.18,cx,cy,R,pTmp);
+   if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+  }
+  ctx.stroke();
+
+  setAngles(ax+.86,-t*.46+tiltY);
+  ctx.fillStyle='#c084fc';ctx.globalAlpha=.82*alpha;ctx.beginPath();
+  for(const o of orbit){
+   const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
+   const rad=1.8*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
+  }
+  ctx.fill();
+ }
+
+ // Draw seasonal & festival 3D atmospheric weather using only basic canvas primitives.
  function drawSeasonParticles(dt,c,near){
   for(const f of flora){
-   const rising=eventTheme==='trungthu'||(eventTheme==='tet'&&f.kind===4)||(eventTheme==='halloween'&&f.kind>=3)||(eventTheme==='default'&&season==='ha');
+   const rising=eventTheme==='trungthu'||(eventTheme==='tet'&&f.kind===5)||(eventTheme==='halloween'&&f.kind>=3)||(eventTheme==='default'&&season==='ha');
    if(rising){
-    const spdMul=eventTheme==='trungthu'?.44:.56;
-    f.y-=f.vy*spdMul*dt*f.z;f.x+=Math.sin(t*1.05+f.p)*20*dt;
+    const spdMul=eventTheme==='trungthu'?.48:.56;
+    f.y-=f.vy*spdMul*dt*f.z;f.x+=Math.sin(t*1.05+f.p)*22*dt;
     f.a+=f.va*.5*dt;
-    if(f.y<-22){f.y=h+20;f.x=Math.random()*w;}
+    if(f.y<-26){f.y=h+24;f.x=Math.random()*w;}
    }else if(eventTheme==='halloween'&&f.kind<3){
-    // Gliding 3D bats drifting laterally across the twilight moon.
-    f.x+=(f.alt?42:-42)*dt*f.z;f.y+=Math.sin(t*2.1+f.p)*18*dt;
-    if(f.x<-26)f.x=w+26;if(f.x>w+26)f.x=-26;
+    f.x+=(f.alt?46:-46)*dt*f.z;f.y+=Math.sin(t*2.2+f.p)*20*dt;
+    if(f.x<-28)f.x=w+28;if(f.x>w+28)f.x=-28;
    }else{
-    const sway=eventTheme==='tet'?28:eventTheme==='noel'?19:(season==='thu'?34:(season==='xuan'?26:16));
-    const fallMul=(eventTheme==='noel'||season==='dong')?.72:.85;
+    const wind=eventTheme==='noel'?(24+10*Math.sin(t*.42)):eventTheme==='tet'?28:(season==='thu'?34:(season==='xuan'?26:16));
+    const fallMul=eventTheme==='noel'?.92:(season==='dong'?.68:.85);
     f.y+=f.vy*fallMul*dt*f.z;
-    f.x+=(f.vx+Math.sin(t*.85+f.p)*sway)*dt;
+    f.x+=(f.vx+Math.sin(t*.9+f.p)*wind)*dt;
     f.a+=f.va*dt;
-    if(f.y>h+18){f.y=-16;f.x=Math.random()*w;}
+    if(f.y>h+20){f.y=-18;f.x=Math.random()*w;}
    }
-   if(f.x<-26)f.x=w+26;if(f.x>w+26)f.x=-26;
+   if(f.x<-28)f.x=w+28;if(f.x>w+28)f.x=-28;
    if(near&&!low){
     const dx=f.x-x,dy=f.y-y,d2=dx*dx+dy*dy;
-    if(d2>1&&d2<14400){const inv=1/Math.sqrt(d2);f.x+=dx*inv*35*dt;f.y+=dy*inv*35*dt;}
+    if(d2>1&&d2<14400){const inv=1/Math.sqrt(d2);f.x+=dx*inv*38*dt;f.y+=dy*inv*38*dt;}
    }
    const sz=f.r*f.z,spin3d=.35+.65*Math.abs(Math.cos(t*1.4+f.p));
    if(eventTheme==='noel'){
     if(f.kind===0){
-     // Soft warm-gold & snow bokeh puffs.
-     const pulse=.55+.45*Math.sin(t*2.4+f.p);
-     ctx.fillStyle=f.alt?'#ffffff':'#fde68a';ctx.globalAlpha=.22+.32*pulse;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*1.15,0,6.283);ctx.fill();
+     // Near foreground soft snow bokeh puff
+     ctx.fillStyle='#ffffff';ctx.globalAlpha=.16+.18*(.5+.5*Math.sin(t*2+f.p));
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*1.9,0,6.283);ctx.fill();
+    }else if(f.kind===1){
+     // Fine blizzard powder flake
+     ctx.fillStyle=f.alt?'#ffffff':'#bae6fd';ctx.globalAlpha=.55+.35*spin3d;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*.62,0,6.283);ctx.fill();
     }else{
-     // 6-ray 3D crystal Christmas snowflake with crystalline cross-branches.
-     ctx.strokeStyle=f.kind===1?'#bae6fd':'#ffffff';
-     ctx.globalAlpha=.38+.46*(.5+.5*Math.sin(t*1.9+f.p));ctx.lineWidth=1.2;
+     // 6-ray Dendritic Crystal Snowflake with crystalline side-branches!
+     ctx.strokeStyle=f.kind===2?'#bae6fd':'#ffffff';
+     ctx.globalAlpha=.44+.46*(.5+.5*Math.sin(t*1.9+f.p));ctx.lineWidth=1.15;
      ctx.beginPath();
      for(let k=0;k<3;k++){
-      const ang=f.a+k*1.0472,ca=Math.cos(ang)*sz*1.55,sa=Math.sin(ang)*sz*1.55*spin3d;
+      const ang=f.a+k*1.0472,ca=Math.cos(ang)*sz*1.65,sa=Math.sin(ang)*sz*1.65*spin3d;
       ctx.moveTo(f.x-ca,f.y-sa);ctx.lineTo(f.x+ca,f.y+sa);
+      if(!low&&sz>2.3){
+       const bx=ca*.58,by=sa*.58,px=-sa*.28,py=ca*.28;
+       ctx.moveTo(f.x+bx,f.y+by);ctx.lineTo(f.x+bx*.78+px,f.y+by*.78+py);
+       ctx.moveTo(f.x-bx,f.y-by);ctx.lineTo(f.x-bx*.78-px,f.y-by*.78-py);
+      }
      }
      ctx.stroke();
     }
    }else if(eventTheme==='tet'){
-    if(f.kind===4){
-     // Rising warm golden lantern ember.
+    if(f.kind===5){
      const pulse=.5+.5*Math.sin(t*3.2+f.p);
-     ctx.fillStyle='#ffd54f';ctx.globalAlpha=.18*pulse;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*2.5,0,6.283);ctx.fill();
-     ctx.fillStyle='#fff4c2';ctx.globalAlpha=.55+.4*pulse;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*.75,0,6.283);ctx.fill();
+     ctx.fillStyle='#ffd54f';ctx.globalAlpha=.2*pulse;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*2.6,0,6.283);ctx.fill();
+     ctx.fillStyle='#fff4c2';ctx.globalAlpha=.65+.32*pulse;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*.78,0,6.283);ctx.fill();
+    }else if(f.kind===0&&!low){
+     // Full 5-petal spinning Hoa Mai / Hoa Đào blossom!
+     ctx.fillStyle=f.alt?'#ffd54f':'#ff8fab';ctx.globalAlpha=.58+.32*spin3d;
+     ctx.beginPath();
+     for(let k=0;k<5;k++){
+      const ang=f.a+k*1.2566,px=f.x+Math.cos(ang)*sz*.95,py=f.y+Math.sin(ang)*sz*.95*spin3d;
+      ctx.moveTo(px+sz*.52,py);ctx.arc(px,py,sz*.52,0,6.283);
+     }
+     ctx.fill();
     }else{
-     // Tumbling 3D pink peach (hoa đào) & golden apricot (hoa mai) blossom petals.
-     const ca=Math.cos(f.a),sa=Math.sin(f.a),w1=sz*1.48,h1=sz*.92*spin3d;
-     ctx.fillStyle=f.alt?'#ff8fab':'#ffd54f';ctx.globalAlpha=.44+.42*spin3d;
+     const ca=Math.cos(f.a),sa=Math.sin(f.a),w1=sz*1.5,h1=sz*.94*spin3d;
+     ctx.fillStyle=f.alt?'#ff8fab':'#ffd54f';ctx.globalAlpha=.46+.44*spin3d;
      ctx.beginPath();
      ctx.moveTo(f.x+ca*w1,f.y+sa*w1);
      ctx.lineTo(f.x-sa*h1,f.y+ca*h1);
@@ -246,40 +672,37 @@ export function startMotion(profile={}){
      ctx.lineTo(f.x+ca*w1,f.y+sa*w1);ctx.fill();
     }
    }else if(eventTheme==='trungthu'){
-    if(f.kind<3){
-     // Rising 3D glowing paper sky lantern (Đèn trời Trung Thu).
-     const flick=.65+.35*Math.sin(t*4.2+f.p),lw=sz*1.55,lh=sz*2.05;
-     ctx.fillStyle='#ff9f1c';ctx.globalAlpha=.16*flick;
-     ctx.beginPath();ctx.arc(f.x,f.y,lh*1.65,0,6.283);ctx.fill();
-     ctx.fillStyle=f.alt?'#ff6b35':'#ffb703';ctx.globalAlpha=.68+.22*flick;
+    if(f.kind<4){
+     const flick=.65+.35*Math.sin(t*4.2+f.p),lw=sz*1.6,lh=sz*2.15;
+     ctx.fillStyle='#ff9f1c';ctx.globalAlpha=.18*flick;
+     ctx.beginPath();ctx.arc(f.x,f.y,lh*1.75,0,6.283);ctx.fill();
+     ctx.fillStyle=f.alt?'#ff5e3a':'#ffb703';ctx.globalAlpha=.74+.2*flick;
      ctx.beginPath();
      ctx.moveTo(f.x-lw,f.y-lh*.7);ctx.lineTo(f.x+lw,f.y-lh*.7);
      ctx.lineTo(f.x+lw*.72,f.y+lh*.75);ctx.lineTo(f.x-lw*.72,f.y+lh*.75);
      ctx.lineTo(f.x-lw,f.y-lh*.7);ctx.fill();
-     ctx.fillStyle='#fff9db';ctx.globalAlpha=.92;
-     ctx.beginPath();ctx.arc(f.x,f.y+lh*.45,sz*.52,0,6.283);ctx.fill();
+     ctx.fillStyle='#fffbeb';ctx.globalAlpha=.95;
+     ctx.beginPath();ctx.arc(f.x,f.y+lh*.45,sz*.56,0,6.283);ctx.fill();
     }else{
-     // Golden osmanthus petal.
-     ctx.fillStyle='#fde047';ctx.globalAlpha=.45+.35*spin3d;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*.72,0,6.283);ctx.fill();
+     ctx.fillStyle='#fde047';ctx.globalAlpha=.5+.36*spin3d;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*.76,0,6.283);ctx.fill();
     }
    }else if(eventTheme==='halloween'){
     if(f.kind<3){
-     // Flapping 3D bat silhouette.
-     const flap=Math.sin(t*7.2+f.p)*sz*1.1,bw=sz*2.1;
-     ctx.fillStyle=f.alt?'#2e1065':'#f97316';ctx.globalAlpha=f.alt?.72:.45;
+     const flap=Math.sin(t*7.4+f.p)*sz*1.15,bw=sz*2.25;
+     ctx.fillStyle=f.alt?'#c084fc':'#fb923c';ctx.globalAlpha=f.alt?.55:.62;
      ctx.beginPath();
      ctx.moveTo(f.x,f.y);
-     ctx.lineTo(f.x-bw,f.y-sz*.8+flap);ctx.lineTo(f.x-bw*.55,f.y+sz*.45);
-     ctx.lineTo(f.x,f.y+sz*.2);
-     ctx.lineTo(f.x+bw*.55,f.y+sz*.45);ctx.lineTo(f.x+bw,f.y-sz*.8+flap);
+     ctx.lineTo(f.x-bw,f.y-sz*.85+flap);ctx.lineTo(f.x-bw*.55,f.y+sz*.48);
+     ctx.lineTo(f.x,f.y+sz*.22);
+     ctx.lineTo(f.x+bw*.55,f.y+sz*.48);ctx.lineTo(f.x+bw,f.y-sz*.85+flap);
      ctx.lineTo(f.x,f.y);ctx.fill();
     }else{
      const pulse=.5+.5*Math.sin(t*3.4+f.p);
-     ctx.fillStyle=f.alt?'#ff8a2b':'#c084fc';ctx.globalAlpha=.18*pulse;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*2.6,0,6.283);ctx.fill();
-     ctx.fillStyle='#fde68a';ctx.globalAlpha=.55+.4*pulse;
-     ctx.beginPath();ctx.arc(f.x,f.y,sz*.7,0,6.283);ctx.fill();
+     ctx.fillStyle=f.alt?'#ff8a2b':'#c084fc';ctx.globalAlpha=.2*pulse;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*2.7,0,6.283);ctx.fill();
+     ctx.fillStyle='#fde68a';ctx.globalAlpha=.6+.38*pulse;
+     ctx.beginPath();ctx.arc(f.x,f.y,sz*.74,0,6.283);ctx.fill();
     }
    }else{
     ctx.strokeStyle=f.alt?c[0]:c[2];ctx.fillStyle=f.alt?c[0]:c[2];
@@ -320,19 +743,29 @@ export function startMotion(profile={}){
  function draw(dt,now){
   const c=activePalette();ctx.clearRect(0,0,w,h);
   const mobile=w<820,near=fine&&now-pointerAt<2200;
-  // Camera tilt follows the pointer (or drifts smoothly) for 3D parallax depth.
   const tx=near?(y/h-.5)*.55:Math.sin(t*.21)*.14,ty=near?(x/w-.5)*.78:Math.cos(t*.17)*.2;
   tiltX+=(tx-tiltX)*Math.min(1,dt*2.8);tiltY+=(ty-tiltY)*Math.min(1,dt*2.8);warp+=(0-warp)*Math.min(1,dt*1.9);
 
-  // 1) Perspective 3D floor grid horizon at bottom for spatial grounding.
+  // 1) World-Specific 3D Horizon: Rolling Snowhills (Noel) / Shimmering Moonlit Water (Trung Thu) / Cosmic Perspective Grid
   if(!mobile&&!ultraLow){
    const gy0=h*.84+tiltX*18,vx=w*.5-tiltY*w*.16;
-   ctx.strokeStyle=c[1];ctx.lineWidth=1;
-   for(let i=-6;i<=6;i++){ctx.globalAlpha=.048*(1-Math.abs(i)/7);ctx.beginPath();ctx.moveTo(vx+i*28,gy0);ctx.lineTo(vx+i*220,h+10);ctx.stroke();}
-   for(let row=0;row<4;row++){const p=((t*.18+row*.25)%1),yy=gy0+p*p*(h-gy0+10);ctx.globalAlpha=.058*p*(1-p*.4);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+   if(eventTheme==='noel'){
+    for(let row=0;row<3;row++){
+     ctx.strokeStyle=row===0?'#bae6fd':'#ffffff';ctx.globalAlpha=.14-row*.035;ctx.lineWidth=2;ctx.beginPath();
+     for(let xx=0;xx<=w+40;xx+=40){
+      const yy=h*(.85+row*.048)+Math.sin(xx*.0045+row*1.9+tiltY)*18;
+      if(xx===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+     }
+     ctx.stroke();
+    }
+   }else{
+    ctx.strokeStyle=c[1];ctx.lineWidth=1;
+    for(let i=-6;i<=6;i++){ctx.globalAlpha=.048*(1-Math.abs(i)/7);ctx.beginPath();ctx.moveTo(vx+i*28,gy0);ctx.lineTo(vx+i*220,h+10);ctx.stroke();}
+    for(let row=0;row<4;row++){const p=((t*.18+row*.25)%1),yy=gy0+p*p*(h-gy0+10);ctx.globalAlpha=.058*p*(1-p*.4);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+   }
   }
 
-  // 2) Deep-space warp starfield batched by color tint (3 draw calls instead of 160!).
+  // 2) Deep-space starfield batched into 3 draw calls
   const fx=w/2-tiltY*w*.2,fy=h/2-tiltX*h*.2,speed=.038+warp*.095;
   for(let tint=0;tint<3;tint++){
    ctx.fillStyle=c[tint];ctx.globalAlpha=tint===2?.78:.56;ctx.beginPath();
@@ -355,8 +788,8 @@ export function startMotion(profile={}){
    ctx.stroke();
   }
 
-  // 3) Shooting meteors across the cosmos.
-  if(!ultraLow&&!reduced&&dt>0&&meteors.length<(low?1:2)&&Math.random()<dt*(low?.28:.45)){
+  // 3) Shooting meteors (Default / Trung Thu / Noel wishing stars)
+  if(eventTheme!=='tet'&&!ultraLow&&!reduced&&dt>0&&meteors.length<(low?1:2)&&Math.random()<dt*(low?.25:.4)){
    const sx=Math.random()*w*.85+w*.1,sy=Math.random()*h*.42,ang=2.45+Math.random()*.35,spd=540+Math.random()*320;
    meteors.push({x:sx,y:sy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd*-1+spd*.65,life:1});
   }
@@ -367,104 +800,99 @@ export function startMotion(profile={}){
    ctx.fillStyle=c[2];ctx.globalAlpha=m.life*.92;ctx.beginPath();ctx.arc(m.x,m.y,2.1,0,6.283);ctx.fill();
   }
 
-  // 4) Flowing volumetric aurora ribbons.
+  // 4) Flowing volumetric aurora / silk / twilight mist ribbons
   const ribbonCount=ultraLow?1:(low?2:3);
   for(let ribbon=0;ribbon<ribbonCount;ribbon++){
    ctx.beginPath();
-   for(let xx=0;xx<=w+44;xx+=44){const yy=h*(.26+ribbon*.22)+Math.sin(xx*.0038+t*(.26+ribbon*.05)+ribbon*2.1)*h*.075+Math.cos(xx*.0019-t*.15)*h*.03;if(xx===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
-   ctx.strokeStyle=c[ribbon%3];ctx.globalAlpha=ribbon===2?.08:.14;ctx.lineWidth=low?2:(ribbon===1?4.5:3);ctx.stroke();
+   for(let xx=0;xx<=w+44;xx+=44){const yy=h*(.24+ribbon*.22)+Math.sin(xx*.0038+t*(.28+ribbon*.06)+ribbon*2.1)*h*.075+Math.cos(xx*.0019-t*.15)*h*.03;if(xx===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
+   ctx.strokeStyle=c[ribbon%3];ctx.globalAlpha=eventTheme==='noel'?(ribbon===1?.22:.16):(ribbon===2?.08:.14);ctx.lineWidth=low?2:(ribbon===1?5:3.2);ctx.stroke();
   }
 
-  // 5) Central 3D Planet + Dual Nested Sacred Polyhedra (Octahedron + Icosahedron) + Rings + Moons.
+  // 5) BESPOKE 3D CENTERPIECE SCULPTURE PER WORLD!
   const scrollY0=(typeof scrollY==='number'?scrollY:0);
-  const cx=w*(mobile?.7:.77)+tiltY*36,cy=h*(mobile?.31:.47)-Math.min(scrollY0,h*2.2)*.42+tiltX*24;
+  const cx=w*(mobile?.72:.77)+tiltY*36,cy=h*(mobile?.33:.48)-Math.min(scrollY0,h*2.2)*.38+tiltX*24;
   const R=Math.min(w,h)*(mobile?.23:.28)*(1+Math.sin(t*.85)*.018),ax=-.4+tiltX,ay=t*.24+tiltY;
-  if(cy>-R*2.4&&cy<h+R*2.2){
-   const planetAlpha=mobile?.66:1;
-   // Atmospheric halo & inner core energy pulse.
-   for(let k=4;k>=1;k--){ctx.fillStyle=k%2?c[1]:c[0];ctx.globalAlpha=.036*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(1+k*.16),0,6.283);ctx.fill();}
-   for(let k=3;k>=1;k--){ctx.fillStyle=k===1?c[2]:c[0];ctx.globalAlpha=(k===1?.2:.08)*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(.11*k),0,6.283);ctx.fill();}
-
-   // Innermost fast-spinning diamond Octahedron crystal.
-   if(!ultraLow){
-    setAngles(-t*.68+tiltX,t*.82-tiltY);
-    const oR=R*.25;
-    for(let i=0;i<6;i++)projInto(OCT_V[i][0],OCT_V[i][1],OCT_V[i][2],cx,cy,oR,octProj[i]);
-    ctx.strokeStyle=c[2];ctx.globalAlpha=.62*planetAlpha;ctx.lineWidth=1.2;ctx.beginPath();
-    for(const [a,b] of OCT_E){ctx.moveTo(octProj[a][0],octProj[a][1]);ctx.lineTo(octProj[b][0],octProj[b][1]);}
-    ctx.stroke();
-   }
-
-   // Counter-rotating holographic Icosahedron cage (batched front/back paths).
-   setAngles(t*.42-tiltX*1.3,-t*.55+tiltY*1.3);
-   const cR=R*.48;
-   for(let i=0;i<12;i++)projInto(ICO_V[i][0],ICO_V[i][1],ICO_V[i][2],cx,cy,cR,icoProj[i]);
-   for(const front of [false,true]){
-    ctx.beginPath();
-    for(const [a,b] of ICO_E){const pa=icoProj[a],pb=icoProj[b];if((pa[2]<0&&pb[2]<0)===front){ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);}}
-    ctx.strokeStyle=front?c[2]:c[0];ctx.globalAlpha=(front?.56:.18)*planetAlpha;ctx.lineWidth=front?1.45:.85;ctx.stroke();
-   }
-   ctx.fillStyle=c[2];ctx.globalAlpha=.85*planetAlpha;ctx.beginPath();
-   for(const p of icoProj){if(p[2]<0){const rr=2.4*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);}}
-   ctx.fill();
-
-   // Wireframe latitude/longitude: back hemisphere faint, front hemisphere crisp.
-   setAngles(ax,ay);
-   const segs=low?24:34;
-   for(const front of [false,true]){
-    ctx.beginPath();
-    for(let lat=-2;lat<=2;lat++){const yy=lat/3,rr=Math.sqrt(1-yy*yy);let pen=false;for(let i=0;i<=segs;i++){const a=i/segs*6.283,p=projInto(Math.cos(a)*rr,yy,Math.sin(a)*rr,cx,cy,R,pTmp);if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;}}
-    for(let mer=0;mer<6;mer++){const b=mer/6*Math.PI;let pen=false;for(let i=0;i<=segs;i++){const a=i/segs*Math.PI,p=projInto(Math.cos(b)*Math.sin(a),Math.cos(a),Math.sin(b)*Math.sin(a),cx,cy,R,pTmp);if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;}}
-    ctx.strokeStyle=front?c[0]:c[1];ctx.globalAlpha=(front?.38:.11)*planetAlpha;ctx.lineWidth=front?1.25:.85;ctx.stroke();
-   }
-
-   // Fibonacci sphere surface particles batched into 3 depth/highlight passes for ultra-smooth FPS!
-   const scaleMul=mobile?.9:1.18;
-   ctx.fillStyle=c[1];ctx.globalAlpha=.32*planetAlpha;ctx.beginPath();
-   for(const s of sphere){if(!s[3]&&!s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);if(p[2]>=0){const rad=1.25*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}}
-   ctx.fill();
-   ctx.fillStyle=c[0];ctx.globalAlpha=.82*planetAlpha;ctx.beginPath();
-   for(const s of sphere){if(!s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);if(p[2]<0||s[3]){const rad=(s[3]?2.15:1.4)*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}}
-   ctx.fill();
-   ctx.fillStyle=c[2];ctx.globalAlpha=.96*planetAlpha;ctx.beginPath();
-   for(const s of sphere){if(s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp),rad=2.95*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}
-   ctx.fill();
-
-   // Inner tilted orbit ring (batched).
-   setAngles(ax+.96,-t*.38+tiltY);
-   ctx.fillStyle=c[0];ctx.globalAlpha=.68*planetAlpha;ctx.beginPath();
-   for(const o of orbit){
-    const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
-    if(p[2]>0&&(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)<R*R*.96)continue;
-    const rad=(o[3]>3.8?1.85:1.35)*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
-   }
-   ctx.fill();
-
-   // Outer counter-tilted secondary ring (batched).
-   setAngles(ax-.62,t*.26+tiltY);
-   ctx.fillStyle=c[1];ctx.globalAlpha=.48*planetAlpha;ctx.beginPath();
-   for(const o of orbit2){
-    const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
-    if(p[2]>0&&(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)<R*R*.96)continue;
-    const rad=1.2*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
-   }
-   ctx.fill();
-
-   // Two orbiting moons with glowing halos.
-   setAngles(ax,ay*.2);
-   for(const [spd,rad,yAmp,sz,col] of [[.62,2.22,.36,4.8,2],[-.41,1.72,-.48,3.2,0]]){
-    const mp=projInto(Math.cos(t*spd)*rad,Math.sin(t*spd)*yAmp,Math.sin(t*spd)*rad,cx,cy,R,pTmp);
-    if(mp[2]>0&&(mp[0]-cx)*(mp[0]-cx)+(mp[1]-cy)*(mp[1]-cy)<R*R)continue;
-    ctx.fillStyle=c[col];ctx.globalAlpha=.22*planetAlpha;ctx.beginPath();ctx.arc(mp[0],mp[1],sz*2.6*mp[3],0,6.283);ctx.fill();
-    ctx.fillStyle=c[2];ctx.globalAlpha=.95*planetAlpha;ctx.beginPath();ctx.arc(mp[0],mp[1],sz*mp[3],0,6.283);ctx.fill();
+  if(cy>-R*2.5&&cy<h+R*2.4){
+   const planetAlpha=mobile?.72:1;
+   if(eventTheme==='noel'){
+    drawNoelTree3D(cx,cy,R,planetAlpha);
+   }else if(eventTheme==='tet'){
+    drawTetLantern3D(cx,cy,R,planetAlpha);
+   }else if(eventTheme==='trungthu'){
+    drawTrungThuStarMoon3D(cx,cy,R,planetAlpha);
+   }else if(eventTheme==='halloween'){
+    drawHalloweenPumpkin3D(cx,cy,R,planetAlpha);
+   }else{
+    for(let k=4;k>=1;k--){ctx.fillStyle=k%2?c[1]:c[0];ctx.globalAlpha=.036*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(1+k*.16),0,6.283);ctx.fill();}
+    for(let k=3;k>=1;k--){ctx.fillStyle=k===1?c[2]:c[0];ctx.globalAlpha=(k===1?.2:.08)*planetAlpha;ctx.beginPath();ctx.arc(cx,cy,R*(.11*k),0,6.283);ctx.fill();}
+    if(!ultraLow){
+     setAngles(-t*.68+tiltX,t*.82-tiltY);
+     const oR=R*.25;
+     for(let i=0;i<6;i++)projInto(OCT_V[i][0],OCT_V[i][1],OCT_V[i][2],cx,cy,oR,octProj[i]);
+     ctx.strokeStyle=c[2];ctx.globalAlpha=.62*planetAlpha;ctx.lineWidth=1.2;ctx.beginPath();
+     for(const [a,b] of OCT_E){ctx.moveTo(octProj[a][0],octProj[a][1]);ctx.lineTo(octProj[b][0],octProj[b][1]);}
+     ctx.stroke();
+    }
+    setAngles(t*.42-tiltX*1.3,-t*.55+tiltY*1.3);
+    const cR=R*.48;
+    for(let i=0;i<12;i++)projInto(ICO_V[i][0],ICO_V[i][1],ICO_V[i][2],cx,cy,cR,icoProj[i]);
+    for(const front of [false,true]){
+     ctx.beginPath();
+     for(const [a,b] of ICO_E){const pa=icoProj[a],pb=icoProj[b];if((pa[2]<0&&pb[2]<0)===front){ctx.moveTo(pa[0],pa[1]);ctx.lineTo(pb[0],pb[1]);}}
+     ctx.strokeStyle=front?c[2]:c[0];ctx.globalAlpha=(front?.56:.18)*planetAlpha;ctx.lineWidth=front?1.45:.85;ctx.stroke();
+    }
+    ctx.fillStyle=c[2];ctx.globalAlpha=.85*planetAlpha;ctx.beginPath();
+    for(const p of icoProj){if(p[2]<0){const rr=2.4*p[3];ctx.moveTo(p[0]+rr,p[1]);ctx.arc(p[0],p[1],rr,0,6.283);}}
+    ctx.fill();
+    setAngles(ax,ay);
+    const segs=low?24:34;
+    for(const front of [false,true]){
+     ctx.beginPath();
+     for(let lat=-2;lat<=2;lat++){const yy=lat/3,rr=Math.sqrt(1-yy*yy);let pen=false;for(let i=0;i<=segs;i++){const a=i/segs*6.283,p=projInto(Math.cos(a)*rr,yy,Math.sin(a)*rr,cx,cy,R,pTmp);if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;}}
+     for(let mer=0;mer<6;mer++){const b=mer/6*Math.PI;let pen=false;for(let i=0;i<=segs;i++){const a=i/segs*Math.PI,p=projInto(Math.cos(b)*Math.sin(a),Math.cos(a),Math.sin(b)*Math.sin(a),cx,cy,R,pTmp);if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;}}
+     ctx.strokeStyle=front?c[0]:c[1];ctx.globalAlpha=(front?.38:.11)*planetAlpha;ctx.lineWidth=front?1.25:.85;ctx.stroke();
+    }
+    const scaleMul=mobile?.9:1.18;
+    ctx.fillStyle=c[1];ctx.globalAlpha=.32*planetAlpha;ctx.beginPath();
+    for(const s of sphere){if(!s[3]&&!s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);if(p[2]>=0){const rad=1.25*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}}
+    ctx.fill();
+    ctx.fillStyle=c[0];ctx.globalAlpha=.82*planetAlpha;ctx.beginPath();
+    for(const s of sphere){if(!s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp);if(p[2]<0||s[3]){const rad=(s[3]?2.15:1.4)*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}}
+    ctx.fill();
+    ctx.fillStyle=c[2];ctx.globalAlpha=.96*planetAlpha;ctx.beginPath();
+    for(const s of sphere){if(s[4]){const p=projInto(s[0],s[1],s[2],cx,cy,R,pTmp),rad=2.95*p[3]*scaleMul;ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);}}
+    ctx.fill();
+    setAngles(ax+.96,-t*.38+tiltY);
+    ctx.fillStyle=c[0];ctx.globalAlpha=.68*planetAlpha;ctx.beginPath();
+    for(const o of orbit){
+     const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
+     if(p[2]>0&&(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)<R*R*.96)continue;
+     const rad=(o[3]>3.8?1.85:1.35)*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
+    }
+    ctx.fill();
+    setAngles(ax-.62,t*.26+tiltY);
+    ctx.fillStyle=c[1];ctx.globalAlpha=.48*planetAlpha;ctx.beginPath();
+    for(const o of orbit2){
+     const p=projInto(o[0],o[1],o[2],cx,cy,R,pTmp);
+     if(p[2]>0&&(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)<R*R*.96)continue;
+     const rad=1.2*p[3];ctx.moveTo(p[0]+rad,p[1]);ctx.arc(p[0],p[1],rad,0,6.283);
+    }
+    ctx.fill();
+    setAngles(ax,ay*.2);
+    for(const [spd,rad,yAmp,sz,col] of [[.62,2.22,.36,4.8,2],[-.41,1.72,-.48,3.2,0]]){
+     const mp=projInto(Math.cos(t*spd)*rad,Math.sin(t*spd)*yAmp,Math.sin(t*spd)*rad,cx,cy,R,pTmp);
+     if(mp[2]>0&&(mp[0]-cx)*(mp[0]-cx)+(mp[1]-cy)*(mp[1]-cy)<R*R)continue;
+     ctx.fillStyle=c[col];ctx.globalAlpha=.22*planetAlpha;ctx.beginPath();ctx.arc(mp[0],mp[1],sz*2.6*mp[3],0,6.283);ctx.fill();
+     ctx.fillStyle=c[2];ctx.globalAlpha=.95*planetAlpha;ctx.beginPath();ctx.arc(mp[0],mp[1],sz*mp[3],0,6.283);ctx.fill();
+    }
    }
   }
 
-  // 6) Four-Season & Festival 3D Atmospheric Particles + Lunar New Year 3D Fireworks.
+  // 6) Atmospheric 3D Weather + Lunar New Year 3D Fireworks
   drawTetFireworks(dt);
   drawSeasonParticles(dt,c,near);
 
-  // 7) Click shockwave ripples.
+  // 7) Click shockwave ripples
   for(let i=ripples.length-1;i>=0;i--){
    const rp=ripples[i];rp.r+=dt*270;rp.life-=dt*1.35;
    if(rp.life<=0){ripples.splice(i,1);continue;}
@@ -472,7 +900,7 @@ export function startMotion(profile={}){
    ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r,0,6.283);ctx.stroke();
   }
 
-  // 8) Zero-allocation pointer comet ribbon.
+  // 8) Zero-allocation pointer comet ribbon
   if(!low&&!reduced){
    const tx2=near?x:w*(.58+.28*Math.sin(t*.23)),ty2=near?y:h*(.5+.25*Math.sin(t*.37));
    gx+=(tx2-gx)*Math.min(1,dt*4.5);gy+=(ty2-gy)*Math.min(1,dt*4.5);
@@ -488,7 +916,6 @@ export function startMotion(profile={}){
 
  function frame(now){
   raf=null;if(document.hidden)return;
-  // Silky 60 FPS frame pacing (16.38ms skips >60Hz duplicate ticks while hitting full 60Hz on 4-thread laptops).
   const minGap=ultraLow?24:16.38;
   if(!last||now-last>=minGap){
    const begin=performance.now(),dt=last?Math.min((now-last)/1000,.08):0;last=now;
@@ -509,13 +936,11 @@ export function startMotion(profile={}){
     }
    }
    draw(reduced?0:dt,now);
-   // Real-time frame budget monitor: smoothly steps down detail only under sustained heavy load.
    const elapsed=performance.now()-begin;
    cost=cost*.9+elapsed*.1;
    if(!low&&cost>11){adaptiveLow=true;cost=0;updateQuality();resize();}
    else if(low&&!ultraLow&&cost>18){slowFrames++;if(slowFrames>14){ultraLow=true;updateQuality();resize();}}
   }
-  // Device accessibility settings apply automatically; the site has no on/off button.
   if(!reduced)raf=requestAnimationFrame(frame);
  }
  function resume(){document.body.classList.toggle('scene-idle',document.hidden);if(raf!==null){cancelAnimationFrame(raf);raf=null;}last=0;if(!document.hidden)raf=requestAnimationFrame(frame);}

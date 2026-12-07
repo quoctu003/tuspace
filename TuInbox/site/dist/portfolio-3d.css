@@ -3424,21 +3424,177 @@ html[data-event-theme="halloween"] .rdeck-card:not(.is-conquered) .rdeck-roman-s
   100%{transform:scale(1.06);opacity:1}
 }
 
-/* NOEL (Giáng Sinh An Lành 3D) Material Shaders */
+/* 3D Floating World Cubes & Holiday Foil Cards (#game-world bespoke 3D artifacts) */
+.ev-cube-face{padding:0!important;display:block!important;overflow:hidden}
+.ev-cube-face::before{display:none!important}
+.ev-ribbon-v,.ev-ribbon-h{position:absolute;pointer-events:none}
+.ev-ribbon-v{top:0;bottom:0;left:41%;width:18%}
+.ev-ribbon-h{left:0;right:0;top:41%;height:18%}
+.ev-cube-seal{
+  position:absolute;left:50%;top:50%;width:32%;height:32%;translate:-50% -50%;
+  border-radius:50%;pointer-events:none;
+}
+
+/* Noel 3D Gift Boxes & Frosted Pine/Crimson Foil Plaques */
+.ev-cube-noel .ev-cube-face{
+  background:radial-gradient(circle at 30% 25%,#dc2626 0%,#991b1b 65%,#450a0a 100%)!important;
+  border-color:#fde68a!important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.45),0 0 22px rgba(56,189,248,.28)!important;
+}
+.ev-cube-noel .ev-cube-face.f2,.ev-cube-noel .ev-cube-face.f4,.ev-cube-noel .ev-cube-face.f6{
+  background:radial-gradient(circle at 30% 25%,#15803d 0%,#14532d 65%,#052e16 100%)!important;
+}
+.ev-cube-noel .ev-ribbon-v,.ev-cube-noel .ev-ribbon-h{
+  background:linear-gradient(90deg,#fef08a,#f59e0b,#fde047);
+  box-shadow:0 0 6px rgba(0,0,0,.45);
+}
+.ev-cube-noel .ev-cube-seal{
+  background:radial-gradient(circle,#fffbeb,#f59e0b);
+  border:1.5px solid #fef08a;box-shadow:0 0 10px rgba(253,224,71,.8);
+}
+.playing-card.ev-card-noel .card-front{
+  color:#bae6fd;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(52,211,153,.24),transparent 62%),
+    linear-gradient(150deg,#0c3b26 0%,#07192e 54%,#0a2540 100%);
+  border-color:#e0f2fe;
+  box-shadow:inset 0 2.5px 0 rgba(255,255,255,.82),inset 0 0 18px rgba(0,0,0,.65),0 0 30px rgba(56,189,248,.35),0 18px 40px rgba(0,0,0,.82);
+}
+.playing-card.ev-card-noel .card-front.red{
+  color:#fef08a;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(239,68,68,.32),transparent 62%),
+    linear-gradient(150deg,#5c111b 0%,#220810 54%,#0f291e 100%);
+  border-color:#fde68a;
+}
+
+/* Tết 3D Bamboo-Tied Bánh Chưng Cubes & Mạ Vàng Bao Lì Xì Envelopes */
+.ev-cube-tet .ev-cube-face{
+  background:
+    repeating-linear-gradient(45deg,rgba(190,242,100,.07) 0 3px,transparent 3px 8px),
+    radial-gradient(circle at 30% 25%,#4d7c0f 0%,#365314 62%,#1a2e05 100%)!important;
+  border-color:#fde68a!important;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.5),0 0 22px rgba(251,191,36,.32)!important;
+}
+.ev-cube-tet .ev-ribbon-v,.ev-cube-tet .ev-ribbon-h{
+  background:linear-gradient(90deg,#fef9c3,#fde047,#fef08a);
+  width:11%;
+}
+.ev-cube-tet .ev-ribbon-v{left:44.5%}
+.ev-cube-tet .ev-ribbon-h{height:11%;top:44.5%;width:auto}
+.ev-cube-tet .ev-cube-seal{
+  border-radius:4px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#dc2626,#991b1b);
+  border:1.5px solid #fde047;box-shadow:0 0 10px rgba(251,191,36,.65);
+}
+.playing-card.ev-card-tet .card-front,
+.playing-card.ev-card-tet .card-front.red{
+  color:#fde047;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(253,224,71,.28),transparent 60%),
+    linear-gradient(155deg,#b91c1c 0%,#7f1d1d 52%,#450a0a 100%);
+  border-color:#fde047;
+  box-shadow:inset 0 0 0 2px rgba(253,224,71,.36),0 0 32px rgba(245,158,11,.42),0 18px 40px rgba(0,0,0,.85);
+}
+.playing-card.ev-card-tet .card-back{
+  background:linear-gradient(155deg,#7f1d1d,#3b0709);border-color:#fde047;
+}
+
+/* Trung Thu 3D Glowing Silk Lantern Cubes & Moon Palace Plaques */
+.ev-cube-trungthu .ev-cube-face{
+  background:radial-gradient(circle at 50% 50%,#fef9c3 0%,#fb923c 48%,#c2410c 88%)!important;
+  border:2px solid #fde047!important;
+  box-shadow:0 0 28px rgba(251,191,36,.52),inset 0 0 10px rgba(124,45,18,.55)!important;
+}
+.ev-cube-trungthu .ev-ribbon-v,.ev-cube-trungthu .ev-ribbon-h{background:rgba(120,53,15,.48);width:7%}
+.ev-cube-trungthu .ev-ribbon-v{left:46.5%}
+.ev-cube-trungthu .ev-ribbon-h{height:7%;top:46.5%;width:auto}
+.ev-cube-trungthu .ev-cube-seal{background:radial-gradient(circle,#ffffff,#fde047);box-shadow:0 0 14px #fef08a}
+.playing-card.ev-card-trungthu .card-front{
+  color:#fde047;
+  background:radial-gradient(circle at 50% 44%,rgba(251,191,36,.26),transparent 62%),linear-gradient(155deg,#172554 0%,#0b132b 55%,#1e1b4b 100%);
+  border-color:#fde68a;
+}
+
+/* Halloween 3D Carved Glowing Pumpkin Cubes & Gothic Velvet Tarot */
+.ev-cube-halloween .ev-cube-face{
+  background:radial-gradient(circle at 50% 50%,#fef08a 0%,#ea580c 46%,#2e1065 92%)!important;
+  border-color:#fb923c!important;
+  box-shadow:0 0 26px rgba(249,115,22,.45),inset 0 0 14px rgba(15,5,28,.7)!important;
+}
+.ev-cube-halloween .ev-ribbon-v,.ev-cube-halloween .ev-ribbon-h{background:rgba(46,16,101,.55);width:8%}
+.ev-cube-halloween .ev-ribbon-v{left:46%}
+.ev-cube-halloween .ev-ribbon-h{height:8%;top:46%;width:auto}
+.ev-cube-halloween .ev-cube-seal{background:radial-gradient(circle,#fef08a,#f97316);box-shadow:0 0 12px #fb923c}
+.playing-card.ev-card-halloween .card-front{
+  color:#fdba74;
+  background:radial-gradient(circle at 50% 45%,rgba(168,85,247,.28),transparent 62%),linear-gradient(155deg,#2e1065 0%,#0f071e 55%,#3b0764 100%);
+  border-color:#fb923c;
+}
+
+/* =========================================================================
+   FULL-PAGE HEAD-TO-TOE WORLD SHADERS (Hero -> Marquee -> Bento -> Projects -> Timeline -> Footer)
+   ========================================================================= */
+
+/* 1. NOEL — Winter Wonderland: Frosted Alpine Pine, Ice-Crystal & Warm Lantern Gold */
 html[data-event-theme="noel"] body{
   background-image:
-    radial-gradient(ellipse 95% 58% at 50% -8%,rgba(56,189,248,.22),transparent 64%),
-    radial-gradient(ellipse 75% 45% at 50% 105%,rgba(186,230,253,.14),transparent 62%);
+    radial-gradient(ellipse 95% 58% at 50% -8%,rgba(56,189,248,.24),transparent 64%),
+    radial-gradient(ellipse 70% 50% at 82% 38%,rgba(16,185,129,.14),transparent 60%),
+    radial-gradient(ellipse 75% 45% at 50% 105%,rgba(186,230,253,.16),transparent 62%);
+}
+html[data-event-theme="noel"] h1,
+html[data-event-theme="noel"] h2{
+  background:linear-gradient(108deg,#ffffff 18%,#bae6fd 52%,#fde68a 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 html[data-event-theme="noel"] nav{
-  background:linear-gradient(135deg,rgba(12,26,56,.94),rgba(7,15,34,.96));
-  border-color:rgba(186,230,253,.46);
-  box-shadow:inset 0 2px 0 rgba(241,245,249,.62),0 20px 48px -16px rgba(0,0,0,.92),0 0 30px -10px rgba(56,189,248,.38);
+  background:linear-gradient(135deg,rgba(10,26,52,.94),rgba(6,15,32,.96));
+  border-color:rgba(186,230,253,.5);
+  box-shadow:inset 0 2.5px 0 rgba(248,250,252,.75),0 20px 48px -16px rgba(0,0,0,.92),0 0 32px -10px rgba(56,189,248,.42);
+}
+html[data-event-theme="noel"] nav ul a.on{
+  background:linear-gradient(135deg,rgba(15,76,48,.72),rgba(12,42,78,.82));
+  border-color:rgba(186,230,253,.72);color:#f0f9ff;
+}
+html[data-event-theme="noel"] .hero-in .hi,
+html[data-event-theme="noel"] .sec-kicker{
+  background:linear-gradient(125deg,rgba(15,76,48,.58),rgba(12,36,68,.84));
+  border-color:rgba(186,230,253,.52);color:#e0f2fe;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 26px -12px rgba(56,189,248,.55);
 }
 html[data-event-theme="noel"] .btn.main{
-  background:linear-gradient(120deg,#e0f2fe 0%,#7dd3fc 48%,#38bdf8 100%);
+  background:linear-gradient(120deg,#f0f9ff 0%,#7dd3fc 48%,#38bdf8 100%);
   color:#041527;
-  box-shadow:0 14px 34px -8px rgba(56,189,248,.8),inset 0 1.5px 0 #ffffff;
+  box-shadow:0 14px 34px -8px rgba(56,189,248,.82),inset 0 2px 0 #ffffff;
+}
+html[data-event-theme="noel"] .marq{
+  background:linear-gradient(90deg,rgba(6,18,36,.94),rgba(11,46,38,.92),rgba(6,18,36,.94));
+  border-block:1px solid rgba(186,230,253,.42);
+  box-shadow:inset 0 1.5px 0 rgba(241,245,249,.45);
+}
+html[data-event-theme="noel"] .marq span::after{content:"❄";color:#bae6fd;-webkit-text-fill-color:#bae6fd}
+html[data-event-theme="noel"] .glass,
+html[data-event-theme="noel"] .bento-card{
+  background:linear-gradient(158deg,rgba(11,30,54,.9) 0%,rgba(6,16,32,.95) 100%);
+  border-color:rgba(186,230,253,.34);
+  box-shadow:inset 0 2px 0 rgba(241,249,255,.58),inset 0 -1px 0 rgba(0,0,0,.4),0 22px 48px -26px rgba(0,0,0,.9);
+}
+html[data-event-theme="noel"] .tech-pill{
+  background:rgba(16,185,129,.11);border-color:rgba(125,211,252,.3);color:#e0f2fe;
+}
+html[data-event-theme="noel"] .tech-pill:hover{
+  background:rgba(220,38,38,.24);border-color:#fde68a;color:#ffffff;
+}
+html[data-event-theme="noel"] .proj{
+  background:linear-gradient(155deg,#0c243e 0%,#082922 54%,#051020 100%)!important;
+}
+html[data-event-theme="noel"] .timeline article::before{
+  background:#fde047;box-shadow:0 0 0 5px #041022,0 0 18px #38bdf8;
+}
+html[data-event-theme="noel"] footer{
+  background:linear-gradient(180deg,rgba(6,18,36,.85),rgba(12,32,58,.94));
+  border-top:1.5px solid rgba(224,242,254,.45);
 }
 html[data-event-theme="noel"] .pai-fab{
   background:linear-gradient(135deg,rgba(12,26,56,.96),rgba(7,15,34,.98));
@@ -3453,33 +3609,67 @@ html[data-event-theme="noel"] .dc-face{
   box-shadow:inset 0 2px 1px rgba(255,255,255,.78),inset 0 -6px 14px rgba(0,0,0,.78),inset 0 0 16px rgba(56,189,248,.45),0 0 22px rgba(56,189,248,.34);
 }
 
-/* TẾT NGUYÊN ĐÁN (Xuân Phú Quý 3D) Material Shaders */
+/* 2. TẾT NGUYÊN ĐÁN — Imperial Vermilion Silk Lacquer, 24K Liquid Gold & Peach Blossom */
 html[data-event-theme="tet"] body{
   background-image:
-    radial-gradient(ellipse 95% 60% at 50% -8%,rgba(239,68,68,.28),transparent 65%),
-    radial-gradient(ellipse 80% 48% at 50% 102%,rgba(251,191,36,.18),transparent 64%);
+    radial-gradient(ellipse 95% 60% at 50% -8%,rgba(239,68,68,.3),transparent 65%),
+    radial-gradient(ellipse 72% 52% at 80% 40%,rgba(245,158,11,.18),transparent 60%),
+    radial-gradient(ellipse 80% 48% at 50% 102%,rgba(251,191,36,.2),transparent 64%);
+}
+html[data-event-theme="tet"] h1,
+html[data-event-theme="tet"] h2{
+  background:linear-gradient(108deg,#fffbeb 16%,#fde047 52%,#fb7185 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 html[data-event-theme="tet"] nav{
-  background:linear-gradient(135deg,rgba(62,13,20,.94),rgba(30,7,12,.96));
-  border-color:rgba(251,191,36,.58);
-  box-shadow:inset 0 1.5px 0 rgba(254,240,138,.45),0 20px 48px -16px rgba(0,0,0,.94),0 0 32px -10px rgba(245,158,11,.42);
+  background:linear-gradient(135deg,rgba(66,12,19,.94),rgba(32,6,11,.96));
+  border-color:rgba(251,191,36,.62);
+  box-shadow:inset 0 1.5px 0 rgba(254,240,138,.52),0 20px 48px -16px rgba(0,0,0,.94),0 0 32px -10px rgba(245,158,11,.45);
 }
 html[data-event-theme="tet"] nav ul a.on{
-  background:linear-gradient(135deg,rgba(185,28,28,.62),rgba(120,53,15,.72));
-  border-color:rgba(253,224,71,.75);color:#fef9c3;
+  background:linear-gradient(135deg,rgba(185,28,28,.72),rgba(120,53,15,.78));
+  border-color:rgba(253,224,71,.82);color:#fef9c3;
+}
+html[data-event-theme="tet"] .hero-in .hi,
+html[data-event-theme="tet"] .sec-kicker{
+  background:linear-gradient(125deg,rgba(153,27,27,.72),rgba(92,28,12,.86));
+  border-color:rgba(253,224,71,.62);color:#fef08a;
 }
 html[data-event-theme="tet"] .btn.main{
   background:linear-gradient(115deg,#fef08a 0%,#fbbf24 52%,#f59e0b 100%);
   color:#2b0908;
-  box-shadow:0 14px 34px -8px rgba(251,191,36,.82),inset 0 1.5px 0 #ffffff;
+  box-shadow:0 14px 34px -8px rgba(251,191,36,.85),inset 0 1.5px 0 #ffffff;
 }
-html[data-event-theme="tet"] .glass{
-  background:linear-gradient(155deg,rgba(48,12,18,.9) 0%,rgba(22,6,11,.95) 100%);
-  border-color:rgba(251,191,36,.32);
+html[data-event-theme="tet"] .btn:not(.main){
+  background:linear-gradient(145deg,rgba(62,14,20,.9),rgba(30,7,12,.94));
+  border-color:rgba(251,191,36,.36);color:#fef3c7;
+}
+html[data-event-theme="tet"] .glass,
+html[data-event-theme="tet"] .bento-card{
+  background:linear-gradient(155deg,rgba(54,12,18,.92) 0%,rgba(24,6,10,.96) 100%);
+  border-color:rgba(251,191,36,.4);
+  box-shadow:inset 0 1.5px 0 rgba(254,240,138,.32),0 22px 48px -26px rgba(0,0,0,.92);
+}
+html[data-event-theme="tet"] .tech-pill{
+  background:rgba(245,158,11,.13);border-color:rgba(251,191,36,.38);color:#fef3c7;
+}
+html[data-event-theme="tet"] .tech-pill:hover{
+  background:rgba(220,38,38,.45);border-color:#fde047;color:#ffffff;
+}
+html[data-event-theme="tet"] .proj{
+  background:linear-gradient(155deg,#450a11 0%,#2b0c14 54%,#180509 100%)!important;
 }
 html[data-event-theme="tet"] .marq{
-  background:linear-gradient(90deg,rgba(32,7,11,.94),rgba(68,14,20,.94),rgba(32,7,11,.94));
-  border-color:rgba(251,191,36,.38);
+  background:linear-gradient(90deg,rgba(36,7,11,.95),rgba(82,15,22,.95),rgba(36,7,11,.95));
+  border-color:rgba(251,191,36,.48);
+}
+html[data-event-theme="tet"] .marq span::after{content:"❀";color:#fde047;-webkit-text-fill-color:#fde047}
+html[data-event-theme="tet"] .timeline article::before{
+  background:#fde047;box-shadow:0 0 0 5px #1b0509,0 0 18px #ef4444;
+}
+html[data-event-theme="tet"] footer{
+  background:linear-gradient(180deg,rgba(36,7,11,.88),rgba(22,4,8,.96));
+  border-top:1.5px solid rgba(251,191,36,.44);
 }
 html[data-event-theme="tet"] .dc-face{
   background:linear-gradient(135deg,rgba(254,240,138,.25) 0%,transparent 40%),radial-gradient(circle at 30% 25%,#5c141b,#1f060a 72%,#0f0306 100%);
@@ -3498,24 +3688,76 @@ html[data-event-theme="tet"] .pai-fab-orb{
   background:linear-gradient(135deg,#fde047,#f59e0b);color:#7f1d1d;
 }
 
-/* TRUNG THU & HALLOWEEN Shaders */
+/* 3. TRUNG THU — Moon Palace Indigo, Jade & Harvest Full-Moon Gold */
+html[data-event-theme="trungthu"] body{
+  background-image:
+    radial-gradient(ellipse 90% 58% at 62% -6%,rgba(251,191,36,.24),transparent 64%),
+    radial-gradient(ellipse 75% 48% at 50% 104%,rgba(249,115,22,.16),transparent 64%);
+}
+html[data-event-theme="trungthu"] h1,
+html[data-event-theme="trungthu"] h2{
+  background:linear-gradient(108deg,#fffef0 18%,#ffd166 54%,#fb923c 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
 html[data-event-theme="trungthu"] nav{
-  background:linear-gradient(135deg,rgba(18,28,68,.94),rgba(9,14,38,.96));
-  border-color:rgba(253,224,71,.52);
+  background:linear-gradient(135deg,rgba(16,28,68,.94),rgba(9,14,38,.96));
+  border-color:rgba(253,224,71,.55);
+}
+html[data-event-theme="trungthu"] .marq{
+  background:linear-gradient(90deg,rgba(9,15,40,.94),rgba(32,24,62,.94),rgba(9,15,40,.94));
+  border-color:rgba(253,224,71,.4);
+}
+html[data-event-theme="trungthu"] .marq span::after{content:"★";color:#fde047;-webkit-text-fill-color:#fde047}
+html[data-event-theme="trungthu"] .glass,
+html[data-event-theme="trungthu"] .bento-card{
+  background:linear-gradient(155deg,rgba(16,28,66,.92) 0%,rgba(8,14,36,.96) 100%);
+  border-color:rgba(253,224,71,.36);
+}
+html[data-event-theme="trungthu"] .tech-pill{
+  background:rgba(251,191,36,.11);border-color:rgba(253,224,71,.34);color:#fef9c3;
 }
 html[data-event-theme="trungthu"] .btn.main{
   background:linear-gradient(115deg,#fef08a 0%,#fbbf24 52%,#fb923c 100%);color:#1e1305;
 }
-html[data-event-theme="halloween"] nav{
-  background:linear-gradient(135deg,rgba(36,14,58,.94),rgba(16,7,28,.96));
-  border-color:rgba(251,146,60,.52);
+html[data-event-theme="trungthu"] .pai-fab-orb{
+  background:linear-gradient(135deg,#fde047,#f97316);color:#451a03;
 }
-html[data-event-theme="halloween"] .glass{
-  background:linear-gradient(155deg,rgba(34,14,54,.9) 0%,rgba(15,6,26,.95) 100%);
-  border-color:rgba(192,132,252,.3);
+
+/* 4. HALLOWEEN — Aristocratic Midnight Masquerade: Gothic Velvet Plum & Pumpkin Flame */
+html[data-event-theme="halloween"] body{
+  background-image:
+    radial-gradient(ellipse 92% 58% at 50% -8%,rgba(168,85,247,.26),transparent 64%),
+    radial-gradient(ellipse 75% 48% at 75% 45%,rgba(249,115,22,.16),transparent 62%);
+}
+html[data-event-theme="halloween"] h1,
+html[data-event-theme="halloween"] h2{
+  background:linear-gradient(108deg,#fef3c7 16%,#fb923c 54%,#c084fc 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-event-theme="halloween"] nav{
+  background:linear-gradient(135deg,rgba(38,14,62,.94),rgba(16,7,28,.96));
+  border-color:rgba(251,146,60,.55);
+}
+html[data-event-theme="halloween"] .marq{
+  background:linear-gradient(90deg,rgba(16,6,28,.95),rgba(48,16,72,.95),rgba(16,6,28,.95));
+  border-color:rgba(251,146,60,.42);
+}
+html[data-event-theme="halloween"] .glass,
+html[data-event-theme="halloween"] .bento-card{
+  background:linear-gradient(155deg,rgba(36,14,58,.92) 0%,rgba(15,6,26,.96) 100%);
+  border-color:rgba(192,132,252,.36);
+}
+html[data-event-theme="halloween"] .tech-pill{
+  background:rgba(249,115,22,.12);border-color:rgba(192,132,252,.36);color:#ffedd5;
+}
+html[data-event-theme="halloween"] .proj{
+  background:linear-gradient(155deg,#2a1046 0%,#1a0b2e 54%,#0d0518 100%)!important;
 }
 html[data-event-theme="halloween"] .btn.main{
   background:linear-gradient(115deg,#fed7aa 0%,#fb923c 50%,#c084fc 100%);color:#180726;
+}
+html[data-event-theme="halloween"] .pai-fab-orb{
+  background:linear-gradient(135deg,#fb923c,#9333ea);color:#fffbeb;
 }
 
 @media(max-width:760px){
