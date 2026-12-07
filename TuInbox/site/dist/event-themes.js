@@ -1,12 +1,12 @@
 // Multi-Plane 3D Festival & Seasonal Event Stage Engine (Noel · Tết Nguyên Đán · Trung Thu · Halloween · Default Royal Cosmic).
 // Pure GPU-composited SVG + 3D CSS parallax planes (zero extra <canvas>, zero <p> inside #bo-bai, zero external requests).
-import { resolveEventTheme } from './portfolio-motion.js?v=3d55';
+import { resolveEventTheme } from './portfolio-motion.js?v=3d56';
 
 export const EVENT_THEME_CATALOG = [
   ['default', 'Vũ Trụ Hoàng Gia (Mặc định)', '✨', 'Giữ nguyên giao diện gốc · Hành tinh pha lê & Bốn mùa 3D'],
   ['noel', 'Giáng Sinh An Lành 3D', '🎄', 'Tuyết rơi 3D, tuần lộc qua trăng, cây thông, mũ Noel & bộ bài Giáng Sinh'],
   ['tet', 'Tết Nguyên Đán · Xuân Phú Quý 3D', '🧧', 'Pháo hoa 3D, đèn lồng đỏ, Múa Lân, đào mai, bánh chưng & bộ bài Tết'],
-  ['trungthu', 'Tết Trung Thu · Đêm Trăng Rằm 3D', '🏮', 'Trăng rằm vàng, đèn trời & đèn ông sao bay 3D, Thỏ Ngọc & bộ bài Cung Trăng'],
+  ['trungthu', 'Tết Trung Thu · Đêm Trăng Rằm 3D', '🏮', 'Trăng rằm vàng, đèn trời & đèn ông sao bay 3D, Cây Đa, Thỏ Ngọc & bộ bài Cung Trăng'],
   ['halloween', 'Halloween · Đêm Hội Huyền Bí 3D', '🎃', 'Trăng tím huyền ảo, bí ngô phát sáng, lâu đài cổ tích & bộ bài Huyền Bí'],
   ['auto', 'Tự Động Theo Lịch Sự Kiện & Mùa', '🗓️', 'Tự bật Tết, Trung Thu, Halloween, Noel đúng dịp lễ; ngày thường chạy Bốn mùa']
 ];
@@ -19,11 +19,11 @@ export function getActiveEventTheme() {
 export function getEventCardArtUrl(cardNum, themeOverride) {
   const n = Math.max(1, Math.min(6, Number(cardNum) || 1));
   const theme = themeOverride ? resolveEventTheme(themeOverride) : getActiveEventTheme();
-  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d55`;
-  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d55`;
-  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d55`;
-  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d55`;
-  return `cards/card-${n}.webp?v=3d55`;
+  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d56`;
+  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d56`;
+  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d56`;
+  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d56`;
+  return `cards/card-${n}.webp?v=3d56`;
 }
 
 const SANTA_HAT_SVG = `<svg viewBox="0 0 88 66" aria-hidden="true">
@@ -52,6 +52,26 @@ const TET_NAV_BLOSSOM_SVG = `<svg viewBox="0 0 76 54" aria-hidden="true">
     <circle cx="4.6" cy="6.5" r="6" fill="#ffd54f"/><circle cx="-4.6" cy="6.5" r="6" fill="#fde047"/>
     <circle cx="-7.5" cy="-2.5" r="6" fill="#ffd54f"/><circle r="3" fill="#dc2626"/>
   </g>
+</svg>`;
+
+const TRUNGTHU_NAV_STAR_SVG = `<svg viewBox="0 0 76 54" aria-hidden="true">
+  <path d="M4 45 Q30 26 66 15" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(30,24)">
+    <polygon points="0,-16 4.4,-5.4 15.8,-5 6.8,2.2 10,13.4 0,7 -10,13.4 -6.8,2.2 -15.8,-5 -4.4,-5.4" fill="#dc2626" stroke="#fde047" stroke-width="1.8"/>
+    <circle r="4.8" fill="#fef08a"/>
+  </g>
+  <circle cx="54" cy="17" r="4.6" fill="#fde047"/><circle cx="62" cy="14" r="3.4" fill="#fb923c"/>
+</svg>`;
+
+const HALLOWEEN_NAV_CREST_SVG = `<svg viewBox="0 0 76 54" aria-hidden="true">
+  <path d="M5 45 Q32 25 66 14" stroke="#3b0764" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(30,26)">
+    <ellipse cx="0" cy="2" rx="14" ry="11" fill="#ea580c" stroke="#7c2d12" stroke-width="1.8"/>
+    <path d="M-2 -12 L2 -12 L1 -8 L-1 -8 Z" fill="#15803d"/>
+    <polygon points="-6,0 -2,-4 -1,2" fill="#fef08a"/><polygon points="6,0 2,-4 1,2" fill="#fef08a"/>
+    <path d="M-7 5 Q0 10 7 5" stroke="#fde047" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <circle cx="56" cy="16" r="4.2" fill="#c084fc"/><circle cx="56" cy="16" r="2" fill="#fef08a"/>
 </svg>`;
 
 const FAB_ICONS = {
@@ -171,6 +191,16 @@ function renderTopCanopy(theme) {
           <line x1="48" y1="22" x2="48" y2="52" stroke="#c084fc" stroke-width="2"/>
           <polygon points="34,52 62,52 56,92 40,92" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
           <circle class="ev-bulb b1" cx="48" cy="72" r="7" fill="#fde047"/>
+        </g>
+      </svg>
+    </div>
+    <div class="ev-corner-garland right">
+      <svg viewBox="0 0 220 170">
+        <path d="M230 14 Q158 34 86 10" stroke="#2e1065" stroke-width="4.5" fill="none"/>
+        <g class="ev-lantern-swing s2" style="transform-origin:172px 22px">
+          <line x1="172" y1="22" x2="172" y2="54" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="158,54 186,54 180,94 164,94" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
+          <circle class="ev-bulb b2" cx="172" cy="74" r="7" fill="#fb923c"/>
         </g>
       </svg>
     </div>`;
@@ -327,9 +357,32 @@ function renderDeckDiorama(theme) {
           <circle cx="264" cy="86" r="46" fill="#fef9c3"/>
         </svg>
       </div>
+      <div class="ev-diorama-side left">
+        <svg viewBox="0 0 240 480">
+          <path d="M22 474 C28 386 38 308 26 226 M32 318 Q84 268 134 274" stroke="#5c2d16" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <circle cx="42" cy="214" r="52" fill="#0f3d2e" opacity=".92"/>
+          <circle cx="94" cy="246" r="42" fill="#14532d" opacity=".88"/>
+          <g class="ev-lantern-swing s1" style="transform-origin:118px 274px">
+            <line x1="118" y1="274" x2="118" y2="306" stroke="#fde047" stroke-width="2.2"/>
+            <polygon points="118,302 126,325 151,325 131,340 138,364 118,349 98,364 105,340 85,325 110,325" fill="#dc2626" stroke="#fde047" stroke-width="2.4"/>
+            <circle cx="118" cy="335" r="9.5" fill="#fef08a"/>
+          </g>
+          <g transform="translate(36,418)">
+            <ellipse cx="46" cy="36" rx="52" ry="15" fill="#78350f" stroke="#fde047" stroke-width="2"/>
+            <rect x="16" y="12" width="28" height="22" rx="6" fill="#d97706" stroke="#fef08a" stroke-width="1.6"/>
+            <rect x="48" y="8" width="30" height="26" rx="7" fill="#b45309" stroke="#fef08a" stroke-width="1.6"/>
+            <circle cx="30" cy="23" r="4.5" fill="#fef08a"/><circle cx="63" cy="21" r="5" fill="#fef08a"/>
+          </g>
+        </svg>
+      </div>
       <div class="ev-diorama-side right">
         <svg viewBox="0 0 240 480">
-          <g transform="translate(142,374)">
+          <g class="ev-lantern-swing s2" style="transform-origin:178px 186px">
+            <line x1="178" y1="186" x2="178" y2="218" stroke="#fde047" stroke-width="2"/>
+            <ellipse cx="178" cy="242" rx="26" ry="22" fill="#f97316" stroke="#fde047" stroke-width="2.2"/>
+            <circle cx="178" cy="242" r="9" fill="#fef9c3" opacity=".82"/>
+          </g>
+          <g class="ev-rabbit-bob" transform="translate(142,374)">
             <ellipse cx="0" cy="36" rx="36" ry="42" fill="#f8fafc"/>
             <circle cx="-8" cy="-14" r="25" fill="#ffffff"/>
             <ellipse cx="-18" cy="-54" rx="8" ry="26" transform="rotate(-10 -18 -54)" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
@@ -351,12 +404,20 @@ function renderDeckDiorama(theme) {
         </defs>
         <circle cx="264" cy="86" r="82" fill="url(#evHwMoon)"/>
         <circle cx="264" cy="86" r="44" fill="#fed7aa"/>
+        <path d="M214 78 C224 68 234 72 240 80 C246 72 256 68 266 78 C255 79 247 84 240 90 C233 84 225 79 214 78 Z" fill="#1e0b36"/>
       </svg>
     </div>
     <div class="ev-diorama-side left">
       <svg viewBox="0 0 240 480">
-        <g transform="translate(72,402)">
+        <path d="M18 470 C24 378 16 300 44 236 M30 322 Q74 288 108 296" stroke="#2e1065" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <g class="ev-lantern-swing s1" style="transform-origin:98px 294px">
+          <line x1="98" y1="294" x2="98" y2="322" stroke="#c084fc" stroke-width="2"/>
+          <polygon points="86,322 110,322 105,356 91,356" fill="#1e1b4b" stroke="#fb923c" stroke-width="2"/>
+          <circle class="ev-bulb b2" cx="98" cy="339" r="5.5" fill="#fde047"/>
+        </g>
+        <g class="ev-pumpkin-bob" transform="translate(72,402)">
           <ellipse cx="0" cy="24" rx="50" ry="40" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
+          <rect x="-5" y="-22" width="10" height="12" rx="3" fill="#15803d"/>
           <polygon points="-22,14 -9,0 -4,18" fill="#fef08a"/><polygon points="22,14 9,0 4,18" fill="#fef08a"/>
           <path d="M-26 34 L-12 44 L0 36 L12 44 L26 34 L16 50 L-16 50 Z" fill="#fde047"/>
         </g>
@@ -364,10 +425,13 @@ function renderDeckDiorama(theme) {
     </div>
     <div class="ev-diorama-side right">
       <svg viewBox="0 0 240 480">
-        <path d="M92,465 L92,332 L114,274 L136,332 L136,362 L168,362 L168,258 L196,188 L224,258 L224,465 Z" fill="#170b2c" stroke="#7e22ce" stroke-width="2"/>
-        <rect class="ev-bulb b1" x="189" y="276" width="14" height="24" rx="7" fill="#fde047"/>
+        <path d="M84,468 L84,328 L108,266 L132,328 L132,358 L164,358 L164,248 L194,176 L224,248 L224,468 Z" fill="#170b2c" stroke="#9333ea" stroke-width="2.2"/>
+        <rect class="ev-bulb b1" x="187" y="268" width="14" height="24" rx="7" fill="#fde047"/>
+        <rect class="ev-bulb b3" x="101" y="346" width="12" height="20" rx="6" fill="#fb923c"/>
+        <rect class="ev-bulb b2" x="187" y="336" width="14" height="24" rx="7" fill="#fb923c"/>
       </svg>
-    </div>`;
+    </div>
+    <div class="ev-diorama-floor halloween"></div>`;
 }
 
 export function applyEventTheme(rawTheme) {
@@ -415,12 +479,19 @@ export function applyEventTheme(rawTheme) {
     }
   }
 
-  // 3) Update Floating Capsule Navbar Ornaments (Santa Hats on Noel / Đào Mai on Tết)
+  // 3) Update Floating Capsule Navbar Ornaments across all 4 Festival Worlds (Noel / Tết / Trung Thu / Halloween)
   const nav = document.querySelector('nav');
   if (nav) {
     let ornL = nav.querySelector('.ev-nav-ornament.left');
     let ornR = nav.querySelector('.ev-nav-ornament.right');
-    if (theme === 'noel' || theme === 'tet') {
+    const NAV_ORNAMENTS = {
+      noel: SANTA_HAT_SVG,
+      tet: TET_NAV_BLOSSOM_SVG,
+      trungthu: TRUNGTHU_NAV_STAR_SVG,
+      halloween: HALLOWEEN_NAV_CREST_SVG
+    };
+    const svgMarkup = NAV_ORNAMENTS[theme];
+    if (svgMarkup) {
       if (!ornL) {
         ornL = document.createElement('i');
         ornL.className = 'ev-nav-ornament left';
@@ -433,7 +504,6 @@ export function applyEventTheme(rawTheme) {
         ornR.setAttribute('aria-hidden', 'true');
         nav.append(ornR);
       }
-      const svgMarkup = theme === 'noel' ? SANTA_HAT_SVG : TET_NAV_BLOSSOM_SVG;
       ornL.innerHTML = svgMarkup;
       ornR.innerHTML = svgMarkup;
       ornL.hidden = false;
