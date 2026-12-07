@@ -9,7 +9,9 @@ import {
   renderCrimeSceneSvg, renderClueThumbSvg, renderSuspectPortraitSvg, VISUAL_DETECTIVE_SCENES, renderVisualSceneCheckSvg,
   renderRebusSceneSvg, SPOT_DIFF_PUZZLES, renderSpotDiffPairSvg, GEMSTONES, renderGemstoneSvg,
   renderTriviaBannerSvg, WONDER_QUIZ, renderWonderSvg
-} from './royal-game-art.js?v=3d49';
+} from './royal-game-art.js?v=3d50';
+
+const noticeCls = msg => /Chưa khớp|Chưa phải|đánh lừa|Hết 7 lượt|sai|không đúng/i.test(String(msg || '')) ? 'is-bad' : 'is-highlight';
 
 function dayIndex(mod) {
   const now = new Date();
@@ -100,7 +102,7 @@ const BRAIN_TRAPS = [
 
 const MYSTIC_RUNES = ['🜂', '🜄', '🜁', '🜃', '☉', '☽', '⚝', '☥', '⚜', '❖', '✦', '❂'];
 
-export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
+export function mountMindGame(modal, renderShell, playTone, duelTarget = 0, onSeal = null, onBurst = null) {
   let subMode = 'trap'; // 'trap' | 'illusion' | 'reader' | 'create'
   let playMode = 'survival'; // 'survival' | 'blitz' | 'daily'
   let pool = [];
@@ -214,7 +216,11 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
       if (playMode === 'blitz') timeLeft = Math.min(90, timeLeft + 3);
       saveBestScore('mind', score);
       best = getBestScore('mind', score);
+      onSeal?.('mind');
       playTone(streak >= 3 ? 'combo' : 'win');
+      paint();
+      if (streak >= 3) onBurst?.(modal);
+      return;
     } else {
       streak = 0;
       if (playMode === 'survival') lives = Math.max(0, lives - 1);
@@ -283,7 +289,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
           <div class="mind-helper-row">
             <button type="button" class="vtk-mini-chip ${useHelper ? 'primary' : ''}" data-mind-toggle-helper="1">${useHelper ? 'Đang bật nháp tính nhanh' : 'Bật thước tính nhẩm nhanh (tùy chọn)'}</button>
             ${useHelper ? `<div class="mind-slider-calc">
-              <span>Thử kéo số: <b id="mind-hlp-n">${helperNum}</b> → ${helperNum} − (${d1} + ${d2}) = <strong id="mind-hlp-res">${diffVal}</strong></span>
+              <span>Thử kéo số: <b id="mind-hlp-n">${helperNum}</b> → <span id="mind-hlp-expr">${helperNum} − (${d1} + ${d2})</span> = <strong id="mind-hlp-res">${diffVal}</strong></span>
               <input id="mind-hlp-range" aria-label="Số thử nhẩm" type="range" min="10" max="99" value="${helperNum}">
             </div>` : '<span class="vtk-subtle-note">Ví dụ: Nghĩ số 42 → lấy 42 − (4 + 2) = 36 → tìm ô số 36 bên dưới.</span>'}
           </div>
@@ -387,7 +393,7 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
         ${playMode === 'blitz' ? `<span class="rg-timer-badge ${timeLeft <= 12 ? 'danger' : ''}" data-rg-timer>${timeLeft}s</span>` : ''}
       </div>` : ''}
       ${subMode === 'illusion' ? `<div class="rg-hud-strip"><span>Điểm: <b>${score}</b> · Kỷ lục: <b>${best}</b></span><span>Ảo giác ${illIdx % OPTICAL_ILLUSIONS.length + 1}/${OPTICAL_ILLUSIONS.length}</span></div>` : ''}
-      ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:9px">${esc(notice)}</p>` : ''}
+      ${notice ? `<p class="jduel-status ${noticeCls(notice)}" style="margin-bottom:9px">${esc(notice)}</p>` : ''}
       ${bodyHtml}
     `, 'Bẫy Tư Duy & Ảo Giác', 'mind', true, 'Lá bài III · Thánh điện tư duy');
 
@@ -408,7 +414,11 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
       illPicked = Number(b.dataset.illOpt);
       if (illPicked === il.ans) {
         score += 25; saveBestScore('mind', score); best = getBestScore('mind', score);
+        onSeal?.('mind');
         notice = 'Tinh mắt! Bạn nhìn thấu ảo giác (+25 điểm).'; playTone('win');
+        paint();
+        onBurst?.(modal);
+        return;
       } else { notice = 'Mắt bị đánh lừa rồi — xem thước đo kiểm chứng bên trên.'; playTone('lose'); }
       paint();
     }));
@@ -421,18 +431,27 @@ export function mountMindGame(modal, renderShell, playTone, duelTarget = 0) {
       helperNum = Number(e.target.value) || 42;
       const a = Math.floor(helperNum / 10), b = helperNum % 10, df = helperNum - (a + b);
       const nEl = modal.querySelector('#mind-hlp-n');
+      const exprEl = modal.querySelector('#mind-hlp-expr');
       const rEl = modal.querySelector('#mind-hlp-res');
       if (nEl) nEl.textContent = String(helperNum);
+      if (exprEl) exprEl.textContent = `${helperNum} − (${a} + ${b})`;
       if (rEl) rEl.textContent = String(df);
-      const calcSpan = e.target.previousElementSibling;
-      if (calcSpan) calcSpan.innerHTML = `Thử kéo số: <b>${helperNum}</b> → ${helperNum} − (${a} + ${b}) = <strong>${df}</strong>`;
-      modal.querySelectorAll('[data-mind-n]').forEach(c => c.classList.toggle('is-focus', Number(c.dataset.mindN) === df));
+      let focusEl = null;
+      modal.querySelectorAll('[data-mind-n]').forEach(c => {
+        const hit = Number(c.dataset.mindN) === df;
+        c.classList.toggle('is-focus', hit);
+        if (hit) focusEl = c;
+      });
+      const grid = modal.querySelector('.mind-grid');
+      if (grid && focusEl) {
+        grid.scrollTop = Math.max(0, focusEl.offsetTop - grid.offsetTop - grid.clientHeight / 2 + focusEl.offsetHeight / 2);
+      }
     });
     modal.querySelectorAll('[data-mind-opt]').forEach(b => b.addEventListener('click', () => chooseOption(Number(b.dataset.mindOpt))));
     modal.querySelector('[data-mind-next]')?.addEventListener('click', () => { notice = ''; playTone('card'); nextQuestion(); paint(); });
     modal.querySelector('[data-mind-restart]')?.addEventListener('click', () => { notice = ''; startMode(playMode); });
     modal.querySelector('[data-mind-ai]')?.addEventListener('click', generateAiTrap);
-    modal.querySelector('[data-mind-reveal]')?.addEventListener('click', () => { readerStep = 1; playTone('win'); paint(); });
+    modal.querySelector('[data-mind-reveal]')?.addEventListener('click', () => { readerStep = 1; onSeal?.('mind'); playTone('win'); paint(); onBurst?.(modal); });
     modal.querySelector('[data-mind-reroll]')?.addEventListener('click', () => { buildMindReaderBoard(); playTone('card'); paint(); });
     modal.querySelector('[data-mind-duel]')?.addEventListener('click', async () => {
       await copyChallengeLink('mind', Math.max(score, best, 60), 'Bẫy Tư Duy');
@@ -606,7 +625,18 @@ const CRIME_CASES = [
   }
 ];
 
-export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0) {
+const CASE_LEADS = {
+  'HS-01': 'Sổ tay thám tử: Đối chiếu mốc mất điện toàn tuyến 21:30 với thiết bị mà từng người khai đã sử dụng lúc 22:30–23:00.',
+  'HS-02': 'Sổ tay thám tử: Trời lạnh ngoài trời, ấm trong phòng thì hơi sương chỉ đọng ở mặt nào của kính?',
+  'HS-03': 'Sổ tay thám tử: Hai người uống cùng bình trà, chỉ khác tốc độ uống — thứ gì trong ly cần 20 phút mới tan ra?',
+  'HS-04': 'Sổ tay thám tử: Hãy mở thử một cuốn sách in bất kỳ và xem trang lẻ 45 với trang chẵn 46 nằm ở đâu.',
+  'HS-05': 'Sổ tay thám tử: Nếu một chiếc ô tô mới đỗ vào sân lúc 07:50 ngay sau cơn mưa lớn, mặt sân dưới gầm xe phải khô hay ướt?',
+  'HS-06': 'Sổ tay thám tử: Một người bị đánh ngất ngay cuối đoạn ghi âm có thể tự bấm dừng rồi tua băng cassette về 00:00 không?',
+  'HS-07': 'Sổ tay thám tử: Làm cách nào để đi từ trong nhà ra cổng trên tuyết mà mũi giày lại quay ngược vào phía nhà?',
+  'HS-08': 'Sổ tay thám tử: Bờ biển Nha Trang hướng về phía Đông, còn Mặt Trời lúc 17:45 luôn lặn ở hướng nào?'
+};
+
+export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0, onSeal = null, onBurst = null) {
   let mode = 'investigate'; // 'investigate' | 'scene-spot' | 'daily' — no countdown anywhere
   let pool = [];
   let cur = null;
@@ -619,6 +649,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
   let secretDone = false;
   let aiBusy = false;
   let hintShown = false;
+  let leadOpen = false;
   let notice = duelTarget > 0 ? `Thách đấu Thám tử: Hãy vượt mốc ${duelTarget} điểm phá án!` : '';
 
   // scene-spot state
@@ -637,6 +668,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
     picked = -1;
     inspected = new Set();
     hintShown = false;
+    leadOpen = false;
     if (mode === 'daily') {
       const reg = CRIME_CASES.filter(c => c.code !== 'HS-07');
       cur = reg[dayIndex(reg.length)];
@@ -681,8 +713,12 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
       score += 35 + 15 + streak * 5 + (thorough ? 20 : inspected.size * 6);
       saveBestScore('detective', score);
       best = getBestScore('detective', score);
+      onSeal?.('detective');
       notice = thorough ? 'Thám tử chuẩn xác — điều tra đủ vật chứng (+20 điểm thưởng).' : '';
       setTimeout(() => playTone('win'), 140);
+      paint();
+      onBurst?.(modal);
+      return;
     } else {
       streak = 0;
       if (mode === 'investigate') badges = Math.max(0, badges - 1);
@@ -729,8 +765,12 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
       streak++;
       saveBestScore('detective', score);
       best = getBestScore('detective', score);
+      onSeal?.('detective');
       notice = 'Bắt quả tang! Bạn đã khoanh vùng đúng vật chứng mâu thuẫn.';
       playTone('sparkle'); setTimeout(() => playTone('win'), 120);
+      paint();
+      onBurst?.(modal);
+      return;
     } else {
       sceneMisses++; sceneMiss = at; streak = 0;
       notice = 'Chưa phải chỗ đó — hãy soi kỹ lại lời khai của nghi phạm.';
@@ -800,6 +840,11 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
                 </button>`;
               }).join('')}
             </div>
+            ${openedCount >= totalClues && picked === -1 ? `<div class="det-lead-bar">
+              ${leadOpen
+                ? `<div class="det-lead-note">${esc(CASE_LEADS[code] || 'Sổ tay thám tử: Hãy đặt 3 vật chứng cạnh nhau để tìm ra lời khai duy nhất trái quy luật vật lý hoặc thời gian.')}</div>`
+                : `<button type="button" class="vtk-mini-chip primary" data-det-lead="1">Mở sổ tay gợi ý hướng suy luận (không lộ đáp án)</button>`}
+            </div>` : ''}
           </div>
           <div class="det-accuse-title">Bước 2 — Chọn người có lời khai mâu thuẫn / thủ phạm:</div>
           <div class="rg-options" style="grid-template-columns:1fr">
@@ -841,7 +886,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
         ${mode === 'investigate' ? `<span style="display:inline-flex;align-items:center;gap:6px">Huy hiệu thám tử: ${renderLifePips(badges, 3)}</span>` : ''}
         <span>Chuỗi phá án: <b>${streak}</b></span>
       </div>
-      ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
+      ${notice ? `<p class="jduel-status ${noticeCls(notice)}" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${main}
     `, 'Phá Án — Hồ Sơ Trinh Thám', 'detective', true, 'Lá bài IV · Phòng hồ sơ trinh thám');
 
@@ -855,6 +900,7 @@ export function mountDetectiveGame(modal, renderShell, playTone, duelTarget = 0)
     });
     modal.querySelectorAll('[data-det-accuse]').forEach(b => b.addEventListener('click', () => accuse(Number(b.dataset.detAccuse))));
     modal.querySelector('[data-det-hint]')?.addEventListener('click', () => { hintShown = true; playTone('chip'); paint(); });
+    modal.querySelector('[data-det-lead]')?.addEventListener('click', () => { leadOpen = true; playTone('sparkle'); paint(); });
     modal.querySelector('[data-det-next]')?.addEventListener('click', () => { notice = ''; playTone('card'); loadNextCase(); paint(); });
     modal.querySelector('[data-det-restart]')?.addEventListener('click', () => { notice = ''; startDetective(mode); });
     modal.querySelector('[data-det-ai]')?.addEventListener('click', generateAiCase);
@@ -951,7 +997,7 @@ function buildIqPuzzle() {
 }
 
 
-export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
+export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0, onSeal = null, onBurst = null) {
   let sub = 'rebus';
   let score = 0;
   let best = getBestScore('riddle', 0);
@@ -962,6 +1008,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
   let letters = [];
   let typed = [];
   let rebusSolved = false;
+  let rebusWrong = false;
 
   let iq = buildIqPuzzle();
   let iqPicked = -1;
@@ -970,6 +1017,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
   let spotFound = new Set();
   let spotHint = -1;
   let spotDone = false;
+  let spotMiss = null;
 
   let secretCode = [];
   let cipherSlot = [0, 1, 2, 3];
@@ -984,10 +1032,12 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
     letters = [...cleanChars, ...fillers].sort(() => Math.random() - 0.5).map(ch => ({ ch, used: false }));
     typed = Array(cleanChars.length).fill(-1);
     rebusSolved = false;
+    rebusWrong = false;
   }
 
   function checkRebusComplete() {
     const cleanTarget = [...curRebus.ans].filter(ch => ch !== ' ').join('');
+    rebusWrong = false;
     if (typed.every(v => v >= 0)) {
       const attempt = typed.map(i => letters[i].ch).join('');
       if (attempt === cleanTarget) {
@@ -995,9 +1045,12 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         score += 35;
         saveBestScore('riddle', score);
         best = getBestScore('riddle', score);
+        onSeal?.('riddle');
         notice = `Chính xác: "${curRebus.ans}" (+35 điểm).`;
         playTone('win');
+        setTimeout(() => onBurst?.(modal), 30);
       } else {
+        rebusWrong = true;
         notice = 'Chưa khớp đáp án — chạm vào ô chữ hoặc nhấn Backspace để xếp lại.';
         playTone('lose');
       }
@@ -1006,19 +1059,24 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
 
   function loadSpot(idx) {
     spotIdx = ((idx % SPOT_DIFF_PUZZLES.length) + SPOT_DIFF_PUZZLES.length) % SPOT_DIFF_PUZZLES.length;
-    spotFound = new Set(); spotHint = -1; spotDone = false;
+    spotFound = new Set(); spotHint = -1; spotDone = false; spotMiss = null;
   }
 
   function foundSpot(i) {
     if (spotDone || spotFound.has(i)) return;
-    spotFound.add(i); spotHint = -1;
+    spotFound.add(i); spotHint = -1; spotMiss = null;
     playTone('sparkle');
+    const foundName = SPOT_DIFF_PUZZLES[spotIdx]?.diffs?.[i]?.name || 'điểm khác';
     if (spotFound.size >= 3) {
       spotDone = true; score += 45;
       saveBestScore('riddle', score); best = getBestScore('riddle', score);
+      onSeal?.('riddle');
       notice = 'Tinh mắt xuất sắc! Đã tìm đủ 3 điểm khác biệt (+45 điểm).';
       setTimeout(() => playTone('win'), 120);
-    } else notice = `Đã tìm thấy ${spotFound.size}/3 điểm khác — còn ${3 - spotFound.size} chỗ nữa!`;
+      paint();
+      onBurst?.(modal);
+      return;
+    } else notice = `Đã phát hiện "${foundName}" (${spotFound.size}/3) — còn ${3 - spotFound.size} chỗ nữa!`;
     paint();
   }
 
@@ -1050,8 +1108,10 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       score += pts;
       saveBestScore('riddle', score);
       best = getBestScore('riddle', score);
+      onSeal?.('riddle');
       notice = `Đã mở khóa trục ngọc Cryptex sau ${cipherLog.length} lượt (+${pts} điểm).`;
       playTone('win');
+      setTimeout(() => onBurst?.(modal), 30);
     } else if (cipherLog.length >= 7) {
       notice = `Hết 7 lượt thử. Tổ hợp đúng là: ${secretCode.map(i => GEMSTONES[i].name).join(' · ')}`;
       playTone('lose');
@@ -1114,7 +1174,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         const wordTiles = [...word].map(() => {
           const pos = charCursor++;
           const bIdx = typed[pos];
-          return `<button type="button" class="rebus-slot ivory-tile-slot ${bIdx >= 0 ? 'filled' : ''}" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
+          return `<button type="button" class="rebus-slot ivory-tile-slot ${bIdx >= 0 ? 'filled' : ''} ${rebusWrong ? 'is-wrong' : ''}" data-rb-slot="${pos}">${bIdx >= 0 ? esc(letters[bIdx].ch) : ''}</button>`;
         }).join('');
         return `<span class="rebus-word-group">${wordTiles}</span>`;
       }).join('');
@@ -1141,15 +1201,19 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
     } else if (sub === 'spot') {
       const pz = SPOT_DIFF_PUZZLES[spotIdx];
       stageHtml = `<div class="rg-stage-card atelier-brass-table">
-        <span class="rg-kicker">Tinh mắt tìm điểm khác · ${esc(pz.title)} · Đã thấy ${spotFound.size}/3</span>
+        <span class="rg-kicker">Tinh mắt tìm điểm khác (${spotIdx + 1}/${SPOT_DIFF_PUZZLES.length}) · ${esc(pz.title)} · Đã thấy ${spotFound.size}/3</span>
         <div class="spot-pair-grid">
-          <figure class="spot-frame"><figcaption>Tranh gốc</figcaption>${renderSpotDiffPairSvg(spotIdx, false, spotFound, spotHint)}</figure>
-          <figure class="spot-frame"><figcaption>Tranh dị bản</figcaption>${renderSpotDiffPairSvg(spotIdx, true, spotFound, spotHint)}</figure>
+          <figure class="spot-frame"><figcaption>Tranh gốc</figcaption>${renderSpotDiffPairSvg(spotIdx, false, spotFound, spotHint, spotMiss)}</figure>
+          <figure class="spot-frame"><figcaption>Tranh dị bản</figcaption>${renderSpotDiffPairSvg(spotIdx, true, spotFound, spotHint, spotMiss)}</figure>
+        </div>
+        <div class="spot-checklist" aria-label="Danh sách điểm khác biệt">
+          ${pz.diffs.map((df, di) => `<span class="spot-chip ${spotFound.has(di) ? 'found' : ''}">${spotFound.has(di) ? `✓ ${esc(df.name)}` : `? Chi tiết ẩn ${di + 1}`}</span>`).join('')}
         </div>
         <p class="rebus-hint-line">Chạm vào chỗ khác biệt trên <b>bất kỳ</b> bức tranh nào — không giới hạn thời gian.</p>
       </div>
       <div class="jduel-actions">
         ${spotDone ? '<button type="button" class="btn main" data-spot-next="1">Bức tranh tiếp theo →</button>' : '<button type="button" class="btn" data-spot-hint="1">Soi gợi ý 1 điểm</button>'}
+        <button type="button" class="btn" data-spot-next="1">Đổi cặp tranh khác</button>
         <button type="button" class="btn" data-riddle-duel="1">Thách đấu bạn bè</button>
       </div>`;
     } else if (sub === 'matrix') {
@@ -1217,7 +1281,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
         <span>Điểm giải mã: <b>${score}</b></span>
         <span>Kỷ lục: <b>${best}</b></span>
       </div>
-      ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
+      ${notice ? `<p class="jduel-status ${noticeCls(notice)}" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${stageHtml}
     `, 'Tranh Mật Mã & Tinh Mắt', 'riddle', true, 'Lá bài V · Bảo tàng mật mã');
 
@@ -1242,6 +1306,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       if (bankIdx >= 0) {
         letters[bankIdx].used = false;
         typed[slotIdx] = -1;
+        rebusWrong = false;
         notice = '';
         playTone('tile');
         paint();
@@ -1250,6 +1315,7 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
     modal.querySelector('[data-rb-clear]')?.addEventListener('click', () => {
       letters.forEach(l => { l.used = false; });
       typed.fill(-1);
+      rebusWrong = false;
       notice = '';
       playTone('tile');
       paint();
@@ -1274,20 +1340,37 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
       }
     });
     modal.querySelector('[data-rb-next]')?.addEventListener('click', () => { notice = ''; playTone('card'); loadRebus(rebusIdx + 1); paint(); });
-    modal.querySelectorAll('[data-spot-diff]').forEach(el => el.addEventListener('click', () => foundSpot(Number(el.dataset.spotDiff))));
+    modal.querySelectorAll('[data-spot-diff]').forEach(el => el.addEventListener('click', e => {
+      e.stopPropagation();
+      foundSpot(Number(el.dataset.spotDiff));
+    }));
+    modal.querySelectorAll('.spot-svg').forEach((svgEl, sIdx) => svgEl.addEventListener('click', e => {
+      if (spotDone || e.target.closest?.('[data-spot-diff]')) return;
+      const r = svgEl.getBoundingClientRect();
+      const x = r && r.width > 0 ? Math.round(((e.clientX - r.left) / r.width) * 320) : 160;
+      const y = r && r.height > 0 ? Math.round(((e.clientY - r.top) / r.height) * 210) : 105;
+      spotMiss = { x, y, right: sIdx === 1 };
+      notice = 'Chưa phải chỗ khác biệt — hãy quan sát kỹ màu sắc, ánh sáng và chi tiết nhỏ!';
+      playTone('tile');
+      paint();
+    }));
     modal.querySelector('[data-spot-hint]')?.addEventListener('click', () => {
       const left = [0, 1, 2].filter(i => !spotFound.has(i));
-      if (left.length) { spotHint = left[Math.floor(Math.random() * left.length)]; playTone('chip'); paint(); }
+      if (left.length) { spotHint = left[Math.floor(Math.random() * left.length)]; spotMiss = null; playTone('chip'); paint(); }
     });
-    modal.querySelector('[data-spot-next]')?.addEventListener('click', () => { loadSpot(spotIdx + 1); notice = ''; playTone('card'); paint(); });
+    modal.querySelectorAll('[data-spot-next]').forEach(b => b.addEventListener('click', () => { loadSpot(spotIdx + 1); notice = ''; playTone('card'); paint(); }));
     modal.querySelectorAll('[data-iq-pick]').forEach(b => b.addEventListener('click', () => {
       iqPicked = Number(b.dataset.iqPick);
       if (iqPicked === iq.ansIdx) {
         score += 30;
         saveBestScore('riddle', score);
         best = getBestScore('riddle', score);
+        onSeal?.('riddle');
         notice = 'Tư duy hình học chính xác (+30 điểm).';
         playTone('win');
+        paint();
+        onBurst?.(modal);
+        return;
       } else {
         notice = 'Chưa khớp mảnh ghép — xem giải thích quy luật bên dưới.';
         playTone('lose');
@@ -1321,25 +1404,43 @@ export function mountRiddleGame(modal, renderShell, playTone, duelTarget = 0) {
 // ============================================================================
 // VI. ĐẤU TRƯỜNG TRI THỨC — THÁP 6 CẤP ĐỘ & BIỂU ĐỒ KHẢO SÁT TRỰC QUAN
 // ============================================================================
-const TRIVIA_BANK = [
+export const TRIVIA_BANK = [
   { cat: 'tech', q: 'Trong khoa học máy tính, cấu trúc dữ liệu nào hoạt động theo nguyên tắc LIFO (Vào sau – Ra trước)?', opts: ['Queue (Hàng đợi)', 'Stack (Ngăn xếp)', 'Linked List', 'Binary Heap'], ans: 1, exp: 'Stack (Ngăn xếp) xử lý phần tử được đưa vào sau cùng trước tiên (Last-In, First-Out).' },
   { cat: 'tech', q: 'Kiến trúc mạng nơ-ron sâu nào là nền tảng cốt lõi đằng sau các mô hình ngôn ngữ lớn (LLM) hiện đại?', opts: ['Transformer (Self-Attention)', 'Perceptron đơn tầng', 'K-Means Clustering', 'Decision Tree'], ans: 0, exp: 'Kiến trúc Transformer (2017) với cơ chế Self-Attention tạo nền tảng cho thế hệ AI tạo sinh.' },
   { cat: 'tech', q: 'Độ phức tạp thời gian trung bình của thuật toán Tìm kiếm nhị phân (Binary Search) trên mảng đã sắp xếp n phần tử là bao nhiêu?', opts: ['O(n)', 'O(n log n)', 'O(log n)', 'O(n²)'], ans: 2, exp: 'Mỗi bước Binary Search chia đôi phạm vi tìm kiếm nên chỉ tốn O(log₂ n) phép so sánh.' },
   { cat: 'tech', q: 'Giao thức HTTPS bảo vệ dữ liệu truyền giữa trình duyệt và máy chủ nhờ tầng mã hóa nào?', opts: ['TLS / SSL', 'FTP', 'ARP', 'DHCP'], ans: 0, exp: 'HTTPS vận hành trên tầng bảo mật TLS (Transport Layer Security) để chống nghe lén và giả mạo.' },
+  { cat: 'tech', q: 'Thuật toán nào tìm đường đi ngắn nhất từ một đỉnh tới mọi đỉnh trên đồ thị có trọng số không âm?', opts: ['Bubble Sort', 'Dijkstra', 'QuickSort', 'Huffman Coding'], ans: 1, exp: 'Thuật toán Edsger Dijkstra (1956) dùng hàng đợi ưu tiên để mở rộng đỉnh có khoảng cách nhỏ nhất.' },
+  { cat: 'tech', q: 'Trong hệ quản trị cơ sở dữ liệu quan hệ, chữ A trong bộ tính chất giao dịch ACID viết tắt cho khái niệm nào?', opts: ['Automation', 'Atomicity (Tính nguyên tử)', 'Availability', 'Authorization'], ans: 1, exp: 'Atomicity đảm bảo giao dịch hoặc thực hiện trọn vẹn 100%, hoặc hoàn tác toàn bộ nếu gặp sự cố.' },
+  { cat: 'tech', q: 'Cơ chế nào giúp trình duyệt chặn trang web độc hại thực thi mã JavaScript chèn trái phép (XSS)?', opts: ['Content Security Policy (CSP)', 'DNS Prefetch', 'Gzip Compression', 'WebP Encoding'], ans: 0, exp: 'Content Security Policy (CSP) giới hạn nguồn kịch bản hợp lệ và chặn mã inline không được cấp phép.' },
   { cat: 'science', q: 'Hành tinh nào trong Hệ Mặt Trời tự quay quanh trục theo chiều ngược lại (Đông sang Tây) so với Trái Đất?', opts: ['Sao Hỏa', 'Sao Kim (Venus)', 'Sao Mộc', 'Sao Thủy'], ans: 1, exp: 'Sao Kim quay nghịch chiều nên đứng trên Sao Kim sẽ thấy Mặt Trời mọc ở hướng Tây.' },
   { cat: 'science', q: 'Kim loại nào dẫn điện tốt nhất ở điều kiện nhiệt độ phòng?', opts: ['Vàng (Au)', 'Đồng (Cu)', 'Bạc (Ag)', 'Nhôm (Al)'], ans: 2, exp: 'Bạc (Ag) có độ dẫn điện và dẫn nhiệt cao nhất trong các kim loại tự nhiên.' },
   { cat: 'science', q: 'Ánh sáng từ Mặt Trời mất khoảng bao lâu để truyền tới bề mặt Trái Đất (~150 triệu km)?', opts: ['Khoảng 8 giây', 'Khoảng 8 phút 20 giây', 'Khoảng 1 giờ', 'Tức thời 0 giây'], ans: 1, exp: 'Với vận tốc ~300.000 km/s, ánh sáng Mặt Trời cần khoảng 499 giây (~8 phút 19 giây) để tới Trái Đất.' },
   { cat: 'science', q: 'Cơ quan nào trong cơ thể người tiêu thụ khoảng 20% tổng năng lượng dù chỉ chiếm ~2% trọng lượng cơ thể?', opts: ['Tim', 'Bộ não', 'Gan', 'Phổi'], ans: 1, exp: 'Bộ não hoạt động liên tục với khoảng 86 tỷ nơ-ron nên tiêu thụ ~20% năng lượng toàn cơ thể.' },
+  { cat: 'science', q: 'Khí nào chiếm tỷ lệ thể tích lớn nhất (~78%) trong bầu khí quyển Trái Đất khô?', opts: ['Oxy (O₂)', 'Carbon dioxide (CO₂)', 'Nitơ (N₂)', 'Argon (Ar)'], ans: 2, exp: 'Khí quyển Trái Đất gồm khoảng 78% Nitơ (N₂), 21% Oxy (O₂) và ~1% Argon cùng các khí vết khác.' },
+  { cat: 'science', q: 'Bào quan nào được mệnh danh là "nhà máy phát năng lượng ATP" bên trong tế bào nhân thực?', opts: ['Ribosome', 'Ty thể (Mitochondria)', 'Không bào', 'Bộ máy Golgi'], ans: 1, exp: 'Ty thể thực hiện hô hấp tế bào tạo ra phân tử ATP cung cấp năng lượng cho mọi hoạt động sống.' },
+  { cat: 'science', q: 'Hiện tượng vật lý nào giải thích vì sao bầu trời ban ngày không mây lại có màu xanh lam?', opts: ['Tán xạ Rayleigh', 'Phản xạ toàn phần', 'Hiệu ứng Doppler', 'Nhiễu xạ âm thanh'], ans: 0, exp: 'Ánh sáng lam có bước sóng ngắn bị các phân tử khí quyển tán xạ Rayleigh mạnh hơn ánh sáng đỏ.' },
   { cat: 'history', q: 'Kinh đô Hoa Lư dưới triều Đinh – Tiền Lê thế kỷ X thuộc địa phận tỉnh nào của Việt Nam hiện nay?', opts: ['Thanh Hóa', 'Ninh Bình', 'Phú Thọ', 'Thừa Thiên Huế'], ans: 1, exp: 'Quần thể cố đô Hoa Lư nằm tại tỉnh Ninh Bình ngày nay.' },
   { cat: 'history', q: 'Cây cầu nổi tiếng nào bắc qua sông Hàn tại Đà Nẵng có màn trình diễn phun lửa và phun nước cuối tuần?', opts: ['Cầu Sông Hàn', 'Cầu Rồng', 'Cầu Trần Thị Lý', 'Cầu Thuận Phước'], ans: 1, exp: 'Cầu Rồng khánh thành năm 2013 là biểu tượng kiến trúc hiện đại của thành phố Đà Nẵng.' },
   { cat: 'history', q: 'Tuyến kênh đào nào nối liền Địa Trung Hải với Biển Đỏ, rút ngắn hải trình Á – Âu?', opts: ['Kênh đào Panama', 'Kênh đào Suez', 'Eo biển Gibraltar', 'Eo biển Malacca'], ans: 1, exp: 'Kênh đào Suez đi qua Ai Cập kết nối trực tiếp Địa Trung Hải với Biển Đỏ từ năm 1869.' },
+  { cat: 'history', q: 'Trường đại học đầu tiên của Việt Nam được xây dựng năm 1076 dưới triều Lý có tên là gì?', opts: ['Quốc Tử Giám', 'Thiền viện Trúc Lâm', 'Phủ Hoài Đức', 'Sùng Chính Viện'], ans: 0, exp: 'Quốc Tử Giám (Hà Nội) được lập năm 1076 dưới triều vua Lý Nhân Tông, đào tạo hiền tài đất nước.' },
+  { cat: 'history', q: 'Chiến thắng Bạch Đằng năm 938 chấm dứt hơn một thiên niên kỷ Bắc thuộc gắn liền với vị anh hùng nào?', opts: ['Đinh Bộ Lĩnh', 'Lê Hoàn', 'Ngô Quyền', 'Lý Thường Kiệt'], ans: 2, exp: 'Ngô Quyền dùng trận địa cọc gỗ bịt sắt trên sông Bạch Đằng đánh tan quân Nam Hán năm 938.' },
+  { cat: 'history', q: 'Đỉnh núi Phan Xi Păng — "Nóc nhà Đông Dương" cao 3.143 m — nằm trên dãy núi nào?', opts: ['Dãy Trường Sơn Bắc', 'Dãy Hoàng Liên Sơn', 'Dãy Đông Triều', 'Dãy Bạch Mã'], ans: 1, exp: 'Đỉnh Phan Xi Păng thuộc dãy Hoàng Liên Sơn, nằm giữa ranh giới hai tỉnh Lào Cai và Lai Châu.' },
+  { cat: 'history', q: 'Quần thể hang động Sơn Đoòng lớn nhất thế giới nằm tại vườn quốc gia nào của Việt Nam?', opts: ['Cúc Phương', 'Cát Tiên', 'Phong Nha – Kẻ Bàng', 'Ba Bể'], ans: 2, exp: 'Hang Sơn Đoòng thuộc Vườn quốc gia Phong Nha – Kẻ Bàng (tỉnh Quảng Bình).' },
   { cat: 'culture', q: 'Loại hình sân khấu dân gian nào của đồng bằng Bắc Bộ biểu diễn trên mặt nước với nhân vật chú Tễu?', opts: ['Tuồng cổ', 'Múa rối nước', 'Đờn ca tài tử', 'Nhã nhạc cung đình'], ans: 1, exp: 'Múa rối nước là di sản nghệ thuật dân gian đặc sắc gắn liền với văn minh lúa nước Việt Nam.' },
   { cat: 'culture', q: 'Quốc gia có chủ quyền nào nhỏ nhất thế giới về diện tích lãnh thổ (~0,49 km²)?', opts: ['Monaco', 'San Marino', 'Vatican', 'Maldives'], ans: 2, exp: 'Thành quốc Vatican nằm trọn trong lòng thủ đô Rome (Ý) là quốc gia nhỏ nhất thế giới.' },
   { cat: 'culture', q: 'Kiệt tác "Truyện Kiều" của Nguyễn Du được sáng tác theo thể thơ truyền thống nào?', opts: ['Thất ngôn bát cú', 'Song thất lục bát', 'Lục bát', 'Ngũ ngôn'], ans: 2, exp: 'Truyện Kiều gồm 3.254 câu thơ viết hoàn toàn bằng thể thơ Lục bát.' },
+  { cat: 'culture', q: 'Nhạc cụ dân tộc Việt Nam nào chỉ có duy nhất một sợi dây nhưng tạo được âm sắc ngân nga độc đáo?', opts: ['Đàn tranh', 'Đàn bầu (Độc huyền cầm)', 'Đàn nguyệt', 'Đàn tỳ bà'], ans: 1, exp: 'Đàn bầu (Độc huyền cầm) dùng kỹ thuật gảy âm bồi kết hợp uốn cần đàn để luyến láy giai điệu.' },
+  { cat: 'culture', q: 'Bức họa "Đêm đầy sao" (The Starry Night, 1889) là tác phẩm kinh điển của danh họa nào?', opts: ['Claude Monet', 'Pablo Picasso', 'Vincent van Gogh', 'Leonardo da Vinci'], ans: 2, exp: 'Vincent van Gogh vẽ "Đêm đầy sao" năm 1889 với những nét cọ xoáy cuộn đầy cảm xúc.' },
+  { cat: 'culture', q: 'Di sản "Nhã nhạc cung đình Việt Nam" được UNESCO vinh danh gắn liền với kinh đô nào?', opts: ['Cố đô Huế', 'Thăng Long', 'Cổ Loa', 'Tây Đô'], ans: 0, exp: 'Nhã nhạc cung đình Huế được UNESCO công nhận là Kiệt tác truyền khẩu và phi vật thể nhân loại năm 2003.' },
   { cat: 'logic', q: 'Số tiếp theo trong dãy Fibonacci kinh điển: 1, 1, 2, 3, 5, 8, 13, 21, ... là số nào?', opts: ['29', '34', '32', '36'], ans: 1, exp: 'Mỗi số bằng tổng hai số liền trước: 13 + 21 = 34.' },
   { cat: 'logic', q: 'Tam giác vuông có hai cạnh góc vuông dài 6 cm và 8 cm thì cạnh huyền dài bao nhiêu?', opts: ['10 cm', '12 cm', '14 cm', '9 cm'], ans: 0, exp: 'Theo định lý Pythagore: √(6² + 8²) = √100 = 10 cm.' },
   { cat: 'logic', q: 'Khi gieo đồng thời 2 con xúc xắc cân đối 6 mặt, tổng số chấm nào có xác suất xuất hiện cao nhất?', opts: ['Tổng bằng 6', 'Tổng bằng 7', 'Tổng bằng 8', 'Tổng bằng 12'], ans: 1, exp: 'Tổng bằng 7 có 6 tổ hợp xảy ra: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — xác suất 6/36 cao nhất.' },
-  { cat: 'boss', q: '[Cấp Độ Huyền Thoại] Nhà toán học nào đã chứng minh Định lý Bất toàn năm 1931 — chỉ ra rằng mọi hệ tiên đề toán học đủ mạnh và nhất quán đều tồn tại những mệnh đề đúng nhưng không thể chứng minh trong chính hệ đó?', opts: ['Alan Turing', 'Kurt Gödel', 'Leonhard Euler', 'John von Neumann'], ans: 1, exp: 'Kurt Gödel công bố hai Định lý Bất toàn năm 1931, làm thay đổi sâu sắc nền tảng toán học và khoa học máy tính.' }
+  { cat: 'logic', q: 'Tổng tất cả các số tự nhiên liên tiếp từ 1 đến 100 (1 + 2 + 3 + ... + 100) bằng bao nhiêu?', opts: ['5.000', '5.050', '5.100', '4.950'], ans: 1, exp: 'Theo công thức Gauss: n(n + 1)/2 = 100 × 101 / 2 = 5.050.' },
+  { cat: 'logic', q: 'Số nguyên tố chẵn duy nhất trong tập hợp các số tự nhiên là số nào?', opts: ['Số 0', 'Số 2', 'Số 4', 'Không tồn tại'], ans: 1, exp: 'Số 2 chỉ chia hết cho 1 và chính nó; mọi số chẵn lớn hơn 2 đều chia hết cho 2 nên là hợp số.' },
+  { cat: 'logic', q: 'Một bàn cờ vua tiêu chuẩn 8×8 có bao nhiêu ô vuông đơn vị (1×1)?', opts: ['48 ô', '64 ô', '81 ô', '100 ô'], ans: 1, exp: 'Bàn cờ vua gồm 8 hàng × 8 cột = 64 ô vuông đơn vị đan xen trắng đen.' },
+  { cat: 'boss', q: '[Cấp Độ Huyền Thoại] Nhà toán học nào đã chứng minh Định lý Bất toàn năm 1931 — chỉ ra rằng mọi hệ tiên đề toán học đủ mạnh và nhất quán đều tồn tại những mệnh đề đúng nhưng không thể chứng minh trong chính hệ đó?', opts: ['Alan Turing', 'Kurt Gödel', 'Leonhard Euler', 'John von Neumann'], ans: 1, exp: 'Kurt Gödel công bố hai Định lý Bất toàn năm 1931, làm thay đổi sâu sắc nền tảng toán học và khoa học máy tính.' },
+  { cat: 'boss', q: '[Cấp Độ Huyền Thoại] Năm 1936, nhà khoa học nào đã chứng minh không thể tồn tại một thuật toán tổng quát quyết định xem mọi chương trình bất kỳ có dừng hay chạy vô hạn (Bài toán Dừng — Halting Problem)?', opts: ['Alan Turing', 'Claude Shannon', 'Edsger Dijkstra', 'Donald Knuth'], ans: 0, exp: 'Alan Turing định hình mô hình Máy Turing năm 1936 và chứng minh tính bất khả quyết định của Bài toán Dừng.' },
+  { cat: 'boss', q: '[Cấp Độ Huyền Thoại] Công trình năm 1948 của nhà khoa học nào đã khai sinh Lý thuyết Thông tin hiện đại, định nghĩa đơn vị "bit" và khái niệm Entropy thông tin?', opts: ['Nikola Tesla', 'Claude Shannon', 'Norbert Wiener', 'Richard Hamming'], ans: 1, exp: 'Bài báo "A Mathematical Theory of Communication" (1948) của Claude Shannon đặt nền móng cho toàn bộ truyền thông số.' }
 ];
 
 const LEGEND_TOPICS = [
@@ -1357,7 +1458,17 @@ const LIFE_ICO = {
   sage: '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2.5a5.5 5.5 0 0 0-3 10.1V15h6v-2.4A5.5 5.5 0 0 0 10 2.5z"/><path d="M8 17.5h4"/></svg>'
 };
 
-export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
+function shuffleQuestionOpts(item) {
+  if (!item || !Array.isArray(item.opts)) return item;
+  const tagged = item.opts.map((t, idx) => ({ t, ok: idx === item.ans }));
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  return { ...item, opts: tagged.map(x => x.t), ans: tagged.findIndex(x => x.ok) };
+}
+
+export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0, onSeal = null, onBurst = null) {
   let mode = 'arena'; // 'arena' | 'wonders' | 'daily' | 'blitz'
   let topic = 'all';
   let pool = [];
@@ -1405,14 +1516,14 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
       return;
     }
     if (mode === 'arena' && level === 6 && !bossCleared) {
-      bossCleared = true;
-      cur = TRIVIA_BANK.find(x => x.cat === 'boss');
+      const bosses = TRIVIA_BANK.filter(x => x.cat === 'boss');
+      cur = shuffleQuestionOpts(bosses[Math.floor(Math.random() * bosses.length)]);
       notice = 'Đã chạm Cấp 6 — Mở khóa Câu hỏi Đỉnh Vinh Quang!';
       playTone('win');
       return;
     }
     if (!pool.length) rebuildPool();
-    cur = pool.pop();
+    cur = shuffleQuestionOpts(pool.pop());
   }
 
   function startArena(nextMode) {
@@ -1449,18 +1560,24 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
   function pickAnswer(idx) {
     if (picked !== -1 || !cur) return;
     picked = idx;
+    const wasBoss = cur.cat === 'boss';
+    if (wasBoss) bossCleared = true;
     if (idx === cur.ans) {
       if (mode === 'wonders') {
         wStreak++;
         score += 30 + Math.min(40, wStreak * 5);
       } else {
-        score += cur.cat === 'boss' ? 100 : 25 + level * 5;
+        score += wasBoss ? 100 : 25 + level * 5;
         level++;
       }
       if (mode === 'blitz') timeLeft = Math.min(90, timeLeft + 3);
       saveBestScore('legend', score);
       best = getBestScore('legend', score);
+      onSeal?.('legend');
       playTone('win');
+      paint();
+      if (wasBoss || wStreak >= 2 || level >= 6) onBurst?.(modal);
+      return;
     } else {
       wStreak = 0;
       if (mode === 'arena') lives = Math.max(0, lives - 1);
@@ -1523,7 +1640,7 @@ export function mountLegendGame(modal, renderShell, playTone, duelTarget = 0) {
         ${mode === 'blitz' ? `<span class="rg-timer-badge ${timeLeft <= 12 ? 'danger' : ''}" data-lg-timer>${timeLeft}s</span>` : ''}
       </div>
       ${mode === 'arena' ? `<div class="arena-tower-bar" aria-label="Tháp cấp độ">${towerSteps}</div>` : ''}
-      ${notice ? `<p class="jduel-status is-highlight" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
+      ${notice ? `<p class="jduel-status ${noticeCls(notice)}" style="margin-bottom:8px">${esc(notice)}</p>` : ''}
       ${ended ? `
         <div class="rg-stage-card imperial-arena-table" style="text-align:center">
           <span class="rg-kicker">Tổng kết đấu trường</span>

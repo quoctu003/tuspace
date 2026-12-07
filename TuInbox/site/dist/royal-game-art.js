@@ -3,6 +3,9 @@
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+let _svgUid = 0;
+const uid = p => `${p}${++_svgUid}`;
+
 const svg = (vb, inner, cls = '', label = '', fit = 'xMidYMid meet') =>
   `<svg class="${cls}" viewBox="${vb}" role="img" aria-label="${esc(label)}" preserveAspectRatio="${fit}">${inner}</svg>`;
 
@@ -12,13 +15,17 @@ const pin = (n, x, y, ins) =>
   `<circle class="pin-core" cx="${x}" cy="${y}" r="11" fill="${ins ? '#16a34a' : '#f59e0b'}" stroke="#fff7d6" stroke-width="1.6"/>` +
   `<text class="pin-n" x="${x}" y="${y + 4.2}" text-anchor="middle" font-size="12" font-weight="800" fill="#1c1306">${ins ? '✓' : n + 1}</text></g>`;
 
-const room = (c1, c2) =>
-  `<defs><linearGradient id="gaRm${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>` +
-  `<linearGradient id="gaWd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#2e1a0c"/></linearGradient></defs>` +
-  `<rect width="480" height="210" fill="url(#gaRm${c1.slice(1)})"/>`;
+const room = (c1, c2) => {
+  const id = uid('gaRm');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>` +
+    `<rect width="480" height="210" fill="url(#${id})"/>`;
+};
 
-const desk = (x = 0, w = 480, y = 150) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${210 - y}" fill="url(#gaWd)"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="#a9703a" opacity=".7"/>`;
+const desk = (x = 0, w = 480, y = 150) => {
+  const id = uid('gaWd');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#2e1a0c"/></linearGradient></defs>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${210 - y}" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="#a9703a" opacity=".7"/>`;
+};
 
 // ---------- Crime scene panoramas (480×210) with 3 clickable forensic pins ----------
 const SCENES = {
@@ -75,13 +82,13 @@ const SCENES = {
     `<rect x="398" y="104" width="64" height="76" rx="3" fill="#fffbeb" transform="rotate(5 430 142)"/><g stroke="#94a3b8" stroke-width="2" transform="rotate(5 430 142)"><path d="M408 120h44M408 130h44M408 140h30"/></g><circle cx="440" cy="162" r="11" fill="#dc2626" opacity=".9" transform="rotate(5 430 142)"/>` +
     pin(0, 168, 60, p.has(0)) + pin(1, 339, 22, p.has(1)) + pin(2, 430, 96, p.has(2)),
 
-  'HS-05': (p) => `<defs><linearGradient id="gaSk5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52627a"/><stop offset="1" stop-color="#2b3548"/></linearGradient></defs><rect width="480" height="210" fill="url(#gaSk5)"/>` +
+  'HS-05': (p) => room('#52627a', '#2b3548') +
     `<g stroke="#9ec5f0" stroke-width="1.4" opacity=".6"><path d="M20 10l-8 22M70 24l-8 22M130 8l-8 22M190 28l-8 22M260 12l-8 22M330 26l-8 22M400 10l-8 22M450 30l-8 22"/></g>` +
     `<rect y="96" width="480" height="114" fill="#3b4558"/><rect y="96" width="480" height="3" fill="#66748b"/><g fill="#7c93b5" opacity=".35"><ellipse cx="90" cy="190" rx="60" ry="7"/><ellipse cx="400" cy="184" rx="52" ry="6"/></g>` +
     // car 1 (wet shadow)
     `<rect x="26" y="126" width="116" height="38" rx="9" fill="#7f1d1d"/><path d="M48 126l14-20h46l14 20z" fill="#991b1b"/><circle cx="56" cy="166" r="11" fill="#0f172a"/><circle cx="114" cy="166" r="11" fill="#0f172a"/><rect x="20" y="168" width="128" height="10" fill="#0f172a" opacity=".55"/>` +
     // car 2 with DRY rectangle beneath
-    `<rect x="180" y="130" width="124" height="38" rx="9" fill="#1e3a8a"/><path d="M202 130l14-20h50l14 20z" fill="#1d4ed8"/><rect x="176" y="168" width="132" height="16" fill="#d6c7a8"/><rect x="176" y="168" width="132" height="16" fill="url(#gaDry5)" opacity="0"/><circle cx="210" cy="170" r="11" fill="#0f172a"/><circle cx="272" cy="170" r="11" fill="#0f172a"/>` +
+    `<rect x="180" y="130" width="124" height="38" rx="9" fill="#1e3a8a"/><path d="M202 130l14-20h50l14 20z" fill="#1d4ed8"/><rect x="176" y="168" width="132" height="16" fill="#d6c7a8"/><circle cx="210" cy="170" r="11" fill="#0f172a"/><circle cx="272" cy="170" r="11" fill="#0f172a"/>` +
     // car 3
     `<rect x="342" y="126" width="116" height="38" rx="9" fill="#14532d"/><path d="M364 126l14-20h46l14 20z" fill="#166534"/><circle cx="372" cy="166" r="11" fill="#0f172a"/><circle cx="432" cy="166" r="11" fill="#0f172a"/><rect x="336" y="168" width="128" height="10" fill="#0f172a" opacity=".5"/>` +
     `<text x="242" y="200" font-size="11" font-weight="800" fill="#fde68a" text-anchor="middle">gầm xe khô ráo</text>` +
@@ -95,11 +102,11 @@ const SCENES = {
     // toppled chair
     `<g transform="rotate(78 330 150)"><rect x="300" y="100" width="56" height="10" rx="3" fill="#7c4a24"/><rect x="304" y="110" width="8" height="56" fill="#5b3a22"/><rect x="344" y="110" width="8" height="56" fill="#5b3a22"/><rect x="300" y="74" width="8" height="30" fill="#5b3a22"/><rect x="300" y="72" width="48" height="8" rx="3" fill="#7c4a24"/></g>` +
     // two coffee cups
-    `<path d="M392 120h30l-3 26h-24z" fill="#f8fafc"/><path d="M422 126c10 0 10 14 0 14" fill="none" stroke="#f8fafc" stroke-width="3"/><path d="M430 122h30l-3 26h-24z" fill="#f1f5f9" opacity="0"/><path d="M436 120h30l-3 26h-24z" fill="#f8fafc"/><path d="M466 126c10 0 10 14 0 14" fill="none" stroke="#f8fafc" stroke-width="3"/>` +
+    `<path d="M392 120h30l-3 26h-24z" fill="#f8fafc"/><path d="M422 126c10 0 10 14 0 14" fill="none" stroke="#f8fafc" stroke-width="3"/><path d="M436 120h30l-3 26h-24z" fill="#f8fafc"/><path d="M466 126c10 0 10 14 0 14" fill="none" stroke="#f8fafc" stroke-width="3"/>` +
     `<g stroke="#fde68a" stroke-width="2" fill="none" opacity=".75"><path d="M406 112c-5-8 5-10 0-18M451 112c-5-8 5-10 0-18"/></g>` +
     pin(0, 135, 70, p.has(0)) + pin(1, 330, 78, p.has(1)) + pin(2, 428, 84, p.has(2)),
 
-  'HS-07': (p) => `<defs><linearGradient id="gaSk7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8da8d6"/><stop offset="1" stop-color="#f2e8dc"/></linearGradient></defs><rect width="480" height="210" fill="url(#gaSk7)"/>` +
+  'HS-07': (p) => room('#8da8d6', '#f2e8dc') +
     `<circle cx="64" cy="40" r="18" fill="#fde68a" opacity=".85"/><rect y="124" width="480" height="86" fill="#f8fafc"/><path d="M0 124c80-14 160 6 240-4s160 10 240-2v10H0z" fill="#e6eef8"/>` +
     // mansion
     `<rect x="300" y="52" width="150" height="78" fill="#6b4a3a"/><path d="M290 56l85-34 85 34z" fill="#3f2a22"/><rect x="360" y="86" width="26" height="44" fill="#2a1a14"/><rect x="316" y="76" width="22" height="22" fill="#fde68a"/><rect x="408" y="76" width="22" height="22" fill="#fde68a"/><path d="M352 130h42l6 10h-54z" fill="#e2e8f0"/>` +
@@ -109,15 +116,18 @@ const SCENES = {
     `<g fill="#94a3b8">${Array.from({ length: 9 }, (_, i) => `<ellipse cx="${150 + i * 24}" cy="${178 - i * 5}" rx="6.5" ry="3.8" transform="rotate(-10 ${150 + i * 24} ${178 - i * 5})"/>`).join('')}</g>` +
     pin(0, 230, 160, p.has(0)) + pin(1, 400, 160, p.has(1)) + pin(2, 124, 56, p.has(2)),
 
-  'HS-08': (p) => room('#102a43', '#07131f') +
-    `<rect x="150" y="14" width="150" height="182" rx="16" fill="#0b1220" stroke="#94a3b8" stroke-width="4"/>` +
-    `<defs><linearGradient id="gaSun8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset=".6" stop-color="#f97316"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>` +
-    `<rect x="160" y="26" width="130" height="140" rx="8" fill="url(#gaSun8)"/><circle cx="225" cy="104" r="22" fill="#fef08a"/><rect x="160" y="110" width="130" height="56" fill="#1d4ed8" opacity=".85"/><g stroke="#93c5fd" stroke-width="2" fill="none"><path d="M168 122c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 24 0"/><path d="M172 140c10-6 20-6 30 0s20 6 30 0 20-6 30 0"/></g>` +
-    `<text x="225" y="186" font-size="12" font-weight="800" fill="#fde68a" text-anchor="middle">17:45</text>` +
-    // compass
-    `<circle cx="392" cy="106" r="48" fill="#1c1306" stroke="#d4af37" stroke-width="5"/><circle cx="392" cy="106" r="38" fill="#f5e9c4"/><g font-size="11" font-weight="800" fill="#7c2d12" text-anchor="middle"><text x="392" y="78">B</text><text x="392" y="142">N</text><text x="360" y="110">T</text><text x="424" y="110">Đ</text></g><path d="M392 106l26-6-26-6z" fill="#dc2626"/><path d="M392 106l-22 5 22 5z" fill="#334155"/><circle cx="392" cy="106" r="4" fill="#d4af37"/>` +
-    `<path d="M40 150l36-22 36 22M52 150l24-14 24 14" stroke="#38bdf8" stroke-width="3" fill="none" opacity=".6"/>` +
-    pin(0, 62, 100, p.has(0)) + pin(1, 392, 44, p.has(1)) + pin(2, 225, 44, p.has(2)),
+  'HS-08': (p) => {
+    const sid = uid('gaSun');
+    return room('#102a43', '#07131f') +
+      `<rect x="150" y="14" width="150" height="182" rx="16" fill="#0b1220" stroke="#94a3b8" stroke-width="4"/>` +
+      `<defs><linearGradient id="${sid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset=".6" stop-color="#f97316"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>` +
+      `<rect x="160" y="26" width="130" height="140" rx="8" fill="url(#${sid})"/><circle cx="225" cy="104" r="22" fill="#fef08a"/><rect x="160" y="110" width="130" height="56" fill="#1d4ed8" opacity=".85"/><g stroke="#93c5fd" stroke-width="2" fill="none"><path d="M168 122c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 24 0"/><path d="M172 140c10-6 20-6 30 0s20 6 30 0 20-6 30 0"/></g>` +
+      `<text x="225" y="186" font-size="12" font-weight="800" fill="#fde68a" text-anchor="middle">17:45</text>` +
+      // compass
+      `<circle cx="392" cy="106" r="48" fill="#1c1306" stroke="#d4af37" stroke-width="5"/><circle cx="392" cy="106" r="38" fill="#f5e9c4"/><g font-size="11" font-weight="800" fill="#7c2d12" text-anchor="middle"><text x="392" y="78">B</text><text x="392" y="142">N</text><text x="360" y="110">T</text><text x="424" y="110">Đ</text></g><path d="M392 106l26-6-26-6z" fill="#dc2626"/><path d="M392 106l-22 5 22 5z" fill="#334155"/><circle cx="392" cy="106" r="4" fill="#d4af37"/>` +
+      `<path d="M40 150l36-22 36 22M52 150l24-14 24 14" stroke="#38bdf8" stroke-width="3" fill="none" opacity=".6"/>` +
+      pin(0, 62, 100, p.has(0)) + pin(1, 392, 44, p.has(1)) + pin(2, 225, 44, p.has(2));
+  },
 
   FALLBACK: (p) => room('#241b33', '#0d0a14') +
     desk(0, 480, 150) +
@@ -192,7 +202,10 @@ export function renderSuspectPortraitSvg(seed = 0) {
 }
 
 // ---------- Visual contradiction scenes: tap the impossible detail (480×250) ----------
-const VBG = (c1, c2) => `<defs><linearGradient id="gaVb${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="480" height="250" fill="url(#gaVb${c1.slice(1)})"/>`;
+const VBG = (c1, c2) => {
+  const id = uid('gaVb');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="480" height="250" fill="url(#${id})"/>`;
+};
 const VFLOOR = (y = 190, c = '#2a170b') => `<rect y="${y}" width="480" height="${250 - y}" fill="${c}"/><rect y="${y}" width="480" height="4" fill="#a9703a" opacity=".55"/>`;
 
 export const VISUAL_DETECTIVE_SCENES = [
@@ -323,17 +336,21 @@ export function renderBauCuaMascotSvg(id, cls = 'bc-mascot') {
 }
 
 export function renderPorcelainBowlSvg(cls = 'bc-bowl-svg') {
+  const pid = uid('gaPor');
   return svg('0 0 200 130',
-    `<defs><radialGradient id="gaPor" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8f0ff"/><stop offset="1" stop-color="#a9bbdf"/></radialGradient></defs>` +
-    `<ellipse cx="100" cy="118" rx="70" ry="8" fill="#000" opacity=".4"/><path d="M20 70a80 62 0 0 1 160 0z" fill="url(#gaPor)" stroke="#1e3a8a" stroke-width="3"/>` +
+    `<defs><radialGradient id="${pid}" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8f0ff"/><stop offset="1" stop-color="#a9bbdf"/></radialGradient></defs>` +
+    `<ellipse cx="100" cy="118" rx="70" ry="8" fill="#000" opacity=".4"/><path d="M20 70a80 62 0 0 1 160 0z" fill="url(#${pid})" stroke="#1e3a8a" stroke-width="3"/>` +
     `<path d="M32 62c18-26 118-26 136 0" fill="none" stroke="#1d4ed8" stroke-width="3"/><path d="M40 52c20-18 100-18 120 0" fill="none" stroke="#1d4ed8" stroke-width="2" opacity=".5"/>` +
     `<g fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"><path d="M64 44c8-8 16 4 24-4M104 32c8-8 16 4 24-4M80 56c6-6 12 2 18-2M120 52c6-6 12 2 18-2"/></g>` +
-    `<circle cx="100" cy="12" r="10" fill="url(#gaPor)" stroke="#1e3a8a" stroke-width="2.5"/><path d="M14 70h172v8c0 6-10 10-24 10H38c-14 0-24-4-24-10z" fill="#d4af37" stroke="#92400e" stroke-width="2.5"/>`,
+    `<circle cx="100" cy="12" r="10" fill="url(#${pid})" stroke="#1e3a8a" stroke-width="2.5"/><path d="M14 70h172v8c0 6-10 10-24 10H38c-14 0-24-4-24-10z" fill="#d4af37" stroke="#92400e" stroke-width="2.5"/>`,
     cls, 'Bát sứ Thanh Hoa');
 }
 
 // ---------- Brain-trap editorial scenes (440×150) ----------
-const bg = (c1, c2, w, h, id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>`;
+const bg = (c1, c2, w, h, id) => {
+  const gid = uid(id || 'gaBg');
+  return `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${gid})"/>`;
+};
 const stars = (n, w, h) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97 + 31) % w}" cy="${(i * 53 + 17) % (h * 0.6)}" r="${i % 3 ? 1 : 1.7}" fill="#fff" opacity="${0.35 + (i % 4) * 0.15}"/>`).join('');
 
 const BT = {
@@ -468,25 +485,27 @@ const REBUS_BG = { sun: ['#fde68a', '#f59e0b'], rain: ['#64748b', '#1e293b'], fi
 export function renderRebusSceneSvg(key) {
   const icon = REBUS_ICONS[key] || REBUS_ICONS.sun;
   const [c1, c2] = REBUS_BG[key] || REBUS_BG.default;
+  const rid = uid('gaRb');
   return svg('0 0 92 92',
-    `<defs><radialGradient id="gaRb${key}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c2}" stop-opacity=".9"/></radialGradient></defs>` +
-    `<rect width="92" height="92" rx="14" fill="url(#gaRb${key})"/><ellipse cx="46" cy="80" rx="26" ry="5" fill="#000" opacity=".35"/><g transform="translate(6 4) scale(1.24)">${icon}</g>`,
+    `<defs><radialGradient id="${rid}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c2}" stop-opacity=".9"/></radialGradient></defs>` +
+    `<rect width="92" height="92" rx="14" fill="url(#${rid})"/><ellipse cx="46" cy="80" rx="26" ry="5" fill="#000" opacity=".35"/><g transform="translate(6 4) scale(1.24)">${icon}</g>`,
     'rebus-scene-svg', key);
 }
 export const REBUS_KEYS = Object.keys(REBUS_ICONS);
 
 // ---------- Spot-the-difference twin paintings (320×210) ----------
 export const SPOT_DIFF_PUZZLES = [
-  { title: 'Đêm Phố Cổ Hội An', diffs: [{ x: 255, y: 42, name: 'mặt trăng' }, { x: 78, y: 70, name: 'đèn lồng' }, { x: 222, y: 150, name: 'cờ thuyền' }] },
-  { title: 'Bàn Cà Phê Sáng Sài Gòn', diffs: [{ x: 108, y: 96, name: 'hơi nước' }, { x: 244, y: 48, name: 'kim đồng hồ' }, { x: 268, y: 150, name: 'bông hoa' }] },
-  { title: 'Góc Làm Việc Đêm Khuya', diffs: [{ x: 70, y: 92, name: 'ánh đèn' }, { x: 252, y: 160, name: 'đuôi mèo' }, { x: 160, y: 150, name: 'bìa sách' }] },
-  { title: 'Vịnh Hạ Long Hoàng Hôn', diffs: [{ x: 250, y: 58, name: 'mặt trời' }, { x: 112, y: 48, name: 'đàn chim' }, { x: 152, y: 142, name: 'cánh buồm' }] },
-  { title: 'Tiệm Sách Gác Mái', diffs: [{ x: 58, y: 58, name: 'ngôi sao' }, { x: 164, y: 112, name: 'gáy sách' }, { x: 262, y: 118, name: 'ngọn nến' }] }
+  { title: 'Đêm Phố Cổ Hội An', diffs: [{ x: 255, y: 42, name: 'Mặt trăng' }, { x: 78, y: 74, name: 'Đèn lồng giữa' }, { x: 229, y: 142, name: 'Lá cờ thuyền' }] },
+  { title: 'Bàn Cà Phê Sáng Sài Gòn', diffs: [{ x: 108, y: 88, name: 'Khói cà phê' }, { x: 244, y: 52, name: 'Kim đồng hồ' }, { x: 266, y: 104, name: 'Bông hoa' }] },
+  { title: 'Góc Làm Việc Đêm Khuya', diffs: [{ x: 70, y: 92, name: 'Ánh đèn bàn' }, { x: 274, y: 147, name: 'Đuôi mèo' }, { x: 163, y: 142, name: 'Bìa sách' }] },
+  { title: 'Vịnh Hạ Long Hoàng Hôn', diffs: [{ x: 250, y: 60, name: 'Mặt trời' }, { x: 124, y: 58, name: 'Đàn chim' }, { x: 170, y: 138, name: 'Cánh buồm' }] },
+  { title: 'Tiệm Sách Gác Mái', diffs: [{ x: 58, y: 58, name: 'Ngôi sao' }, { x: 173, y: 113, name: 'Gáy sách' }, { x: 261, y: 104, name: 'Ngọn nến' }] },
+  { title: 'Chợ Nổi Sáng Miền Tây', diffs: [{ x: 88, y: 66, name: 'Trái treo cây bẹo' }, { x: 162, y: 118, name: 'Nón lá chèo ghe' }, { x: 258, y: 174, name: 'Bông sen trên sông' }] }
 ];
 
 function spotScene(i, d) {
   const sw = (a, b) => (d ? b : a);
-  switch (i % 5) {
+  switch (i % SPOT_DIFF_PUZZLES.length) {
     case 0: return bg('#14123a', '#2a1b3f', 320, 210, 'spA') + stars(10, 320, 100) +
       (d ? '<path d="M262 24a18 18 0 1 0 6 32 14 14 0 0 1-6-32z" fill="#fde68a"/>' : '<circle cx="255" cy="42" r="17" fill="#fde68a"/>') +
       `<rect y="140" width="320" height="70" fill="#0e3a52"/><path d="M0 150c40-8 80 8 120 0s80-8 120 0 60 8 80 0" stroke="#38bdf8" stroke-width="2" fill="none" opacity=".6"/>` +
@@ -498,11 +517,11 @@ function spotScene(i, d) {
       `<rect x="0" y="130" width="320" height="80" fill="#7c4a24"/><rect y="130" width="320" height="6" fill="#a9703a"/>` +
       `<path d="M80 108h56l-6 30h-44z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><path d="M136 114c12 0 12 16 0 16" fill="none" stroke="#94a3b8" stroke-width="3"/><ellipse cx="108" cy="108" rx="28" ry="6" fill="#78350f"/>` +
       (d ? '' : '<g stroke="#9ca3af" stroke-width="3" fill="none" stroke-linecap="round"><path d="M98 98c-6-8 6-10 0-20M116 98c-6-8 6-10 0-20"/></g>') +
-      `<path d="M258 140l8-34 8 34z" fill="#166534"/><path d="M250 118l16-8M284 120l-16-10" stroke="#16a34a" stroke-width="4"/><circle cx="266" cy="104" r="${sw(8, 8)}" fill="${sw('#f472b6', '#facc15')}"/>`;
+      `<path d="M258 140l8-34 8 34z" fill="#166534"/><path d="M250 118l16-8M284 120l-16-10" stroke="#16a34a" stroke-width="4"/><circle cx="266" cy="104" r="9" fill="${sw('#f472b6', '#facc15')}"/>`;
     case 2: return bg('#0f172a', '#1e1b4b', 320, 210, 'spC') +
-      `<rect x="0" y="130" width="320" height="80" fill="#3b2616"/><circle cx="70" cy="92" r="${sw(34, 34)}" fill="${sw('#fbbf24', '#38bdf8')}" opacity=".22"/><path d="M52 130l18-44 18 44z" fill="#475569"/><path d="M60 86a14 14 0 0 1 20 0l-4 8h-12z" fill="${sw('#fde68a', '#bae6fd')}"/>` +
-      `<rect x="130" y="${sw(134, 134)}" width="66" height="16" rx="3" fill="${sw('#7f1d1d', '#1d4ed8')}"/><rect x="136" y="124" width="54" height="12" rx="3" fill="#166534"/>` +
-      `<ellipse cx="236" cy="150" rx="28" ry="18" fill="#f59e0b"/><circle cx="222" cy="136" r="12" fill="#f59e0b"/><path d="M214 128l-2-10 8 6zM230 126l4-10 4 10z" fill="#f59e0b"/><path d="M262 152c${sw('18 -4 20 -22', '12 8 22 16')}" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round"/>` +
+      `<rect x="0" y="130" width="320" height="80" fill="#3b2616"/><circle cx="70" cy="92" r="34" fill="${sw('#fbbf24', '#38bdf8')}" opacity=".22"/><path d="M52 130l18-44 18 44z" fill="#475569"/><path d="M60 86a14 14 0 0 1 20 0l-4 8h-12z" fill="${sw('#fde68a', '#bae6fd')}"/>` +
+      `<rect x="130" y="134" width="66" height="16" rx="3" fill="${sw('#7f1d1d', '#1d4ed8')}"/><rect x="136" y="124" width="54" height="12" rx="3" fill="#166534"/>` +
+      `<ellipse cx="236" cy="150" rx="28" ry="18" fill="#f59e0b"/><circle cx="222" cy="136" r="12" fill="#f59e0b"/><path d="M214 128l-2-10 8 6zM230 126l4-10 4 10z" fill="#f59e0b"/><path d="M262 148c${sw('16 -4 18 -16', '12 6 20 14')}" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round"/>` +
       `<g fill="#fff" opacity=".7"><circle cx="190" cy="40" r="2"/><circle cx="270" cy="30" r="2.5"/><circle cx="120" cy="24" r="1.8"/></g>`;
     case 3: return bg('#fb923c', '#7c2d12', 320, 210, 'spD') +
       `<circle cx="250" cy="60" r="${sw(22, 30)}" fill="#fde047" opacity=".95"/>` +
@@ -510,26 +529,36 @@ function spotScene(i, d) {
       `<path d="M40 130l30-58 30 58zM150 130l24-44 24 44zM230 130l20-30 24 30z" fill="#14532d" opacity=".9"/>` +
       `<g stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"><path d="M96 54q8-8 16 0q8-8 16 0"/>${d ? '' : '<path d="M120 62q6-6 12 0q6-6 12 0"/>'}</g>` +
       `<path d="M120 164h74l-10 14h-54z" fill="#78350f"/><path d="M156 164V112" stroke="#e5e7eb" stroke-width="3"/><path d="M156 114l${sw('32 40', '30 40')}h-${sw('32', '30')}z" fill="${sw('#fef3c7', '#f472b6')}" opacity=".95"/>`;
-    default: return bg('#2b1d12', '#0f0a06', 320, 210, 'spE') +
+    case 4: return bg('#2b1d12', '#0f0a06', 320, 210, 'spE') +
       `<g fill="#fde68a" opacity=".8"><circle cx="40" cy="30" r="1.8"/><circle cx="90" cy="46" r="1.4"/><circle cx="130" cy="24" r="1.8"/></g>` +
       (d ? '<path d="M58 44l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z" fill="#fde047"/>' : '<circle cx="58" cy="58" r="10" fill="#fde047"/>') +
       `<rect x="30" y="80" width="260" height="14" fill="#7c4a24"/><rect x="30" y="130" width="260" height="14" fill="#7c4a24"/>` +
       `<g>${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${40 + k * 22}" y="${96 + (k % 2) * 3}" width="18" height="${34 - (k % 2) * 3}" fill="${['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'][k]}"/>`).join('')}</g>` +
-      `<rect x="164" y="${sw(96, 96)}" width="18" height="34" fill="${sw('#16a34a', '#f472b6')}"/>` +
-      `<rect x="250" y="${sw(120, 120)}" width="22" height="26" fill="#f5e6c4"/><path d="M261 ${sw(92, 92)}${d ? 'c8 8 6 16 0 18c-6-2-8-10 0-18z' : 'c0 0-2 8 0 14c2-6 0-14 0-14z'}" fill="#fb923c"/>`;
+      `<rect x="164" y="96" width="18" height="34" fill="${sw('#16a34a', '#f472b6')}"/>` +
+      `<rect x="250" y="120" width="22" height="26" fill="#f5e6c4"/><path d="M261 92${d ? 'c8 8 6 16 0 18c-6-2-8-10 0-18z' : 'c0 0-2 8 0 14c2-6 0-14 0-14z'}" fill="#fb923c"/>`;
+    default: return bg('#fed7aa', '#7dd3fc', 320, 210, 'spF') +
+      `<circle cx="272" cy="42" r="18" fill="#fef08a"/><rect y="124" width="320" height="86" fill="#0e7490"/><path d="M0 142c44-8 88 8 132 0s88-8 188 0" stroke="#bae6fd" stroke-width="2.5" fill="none"/>` +
+      `<path d="M34 152h112l-16 18H50z" fill="#78350f"/><path d="M88 152V52" stroke="#92400e" stroke-width="3.5"/>` +
+      (d ? '<circle cx="88" cy="66" r="11" fill="#16a34a" stroke="#14532d" stroke-width="2"/>' : '<ellipse cx="88" cy="66" rx="9" ry="12" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>') +
+      `<circle cx="162" cy="126" r="8" fill="#f3c9a0"/><path d="M150 152c2-14 22-14 24 0z" fill="${sw('#dc2626', '#2563eb')}"/><path d="M144 122l18-14 18 14z" fill="${sw('#fde68a', '#fb923c')}" stroke="#92400e" stroke-width="1.6"/>` +
+      `<path d="M128 152h84l-14 16h-56z" fill="#92400e"/>` +
+      (d ? '' : '<g transform="translate(258 174)"><ellipse rx="14" ry="5" fill="#22c55e"/><circle cy="-3" r="6" fill="#fbcfe8"/><circle cy="-3" r="2.5" fill="#fde047"/></g>');
   }
 }
 
-export function renderSpotDiffPairSvg(puzzleIdx, isRight, found = new Set(), hint = -1) {
+export function renderSpotDiffPairSvg(puzzleIdx, isRight, found = new Set(), hint = -1, missAt = null) {
   const idx = puzzleIdx % SPOT_DIFF_PUZZLES.length;
   const pz = SPOT_DIFF_PUZZLES[idx];
   const rings = pz.diffs.map((df, i) => {
     const f = found.has(i);
     return (f ? `<circle cx="${df.x}" cy="${df.y}" r="24" fill="rgba(253,224,71,.16)" stroke="#fde047" stroke-width="3.5" class="spot-found-ring"/>` : '') +
       (!f && hint === i ? `<circle cx="${df.x}" cy="${df.y}" r="30" fill="none" stroke="#38bdf8" stroke-width="3" class="spot-hint-halo"/>` : '') +
-      `<circle data-spot-diff="${i}" cx="${df.x}" cy="${df.y}" r="26" fill="transparent" style="cursor:pointer"/>`;
+      `<circle data-spot-diff="${i}" cx="${df.x}" cy="${df.y}" r="28" fill="transparent" style="cursor:pointer"/>`;
   }).join('');
-  return svg('0 0 320 210', spotScene(idx, isRight) + rings, 'spot-svg', isRight ? 'Tranh dị bản' : 'Tranh gốc');
+  const miss = missAt && Boolean(missAt.right) === Boolean(isRight)
+    ? `<g class="spot-miss-mark"><circle cx="${missAt.x}" cy="${missAt.y}" r="13" fill="rgba(244,63,94,.16)" stroke="#fb7185" stroke-width="2.6"/><path d="M${missAt.x - 6} ${missAt.y - 6}l12 12M${missAt.x + 6} ${missAt.y - 6}l-12 12" stroke="#fda4af" stroke-width="2.6" stroke-linecap="round"/></g>`
+    : '';
+  return svg('0 0 320 210', spotScene(idx, isRight) + rings + miss, 'spot-svg', isRight ? 'Tranh dị bản' : 'Tranh gốc');
 }
 
 // ---------- Gemstones & talismans ----------
@@ -539,11 +568,13 @@ export const GEMSTONES = [
   { name: 'Tử Tinh', c1: '#e9d5ff', c2: '#9333ea', c3: '#3b0764' }, { name: 'Ngọc Trai', c1: '#ffffff', c2: '#cbd5e1', c3: '#64748b' }
 ];
 export function renderGemstoneSvg(idx = 0, cls = 'gem-svg') {
-  const g = GEMSTONES[((idx % 6) + 6) % 6];
+  const k = ((idx % 6) + 6) % 6;
+  const g = GEMSTONES[k];
+  const gid = uid('gaGm');
   return svg('0 0 48 48',
-    `<defs><linearGradient id="gaGm${idx % 6}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.c1}"/><stop offset=".55" stop-color="${g.c2}"/><stop offset="1" stop-color="${g.c3}"/></linearGradient></defs>` +
-    (idx % 6 === 5 ? `<circle cx="24" cy="24" r="15" fill="url(#gaGm5)" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="19" cy="18" rx="5" ry="3.4" fill="#fff" opacity=".85"/>`
-      : `<polygon points="24,5 40,16 34,40 14,40 8,16" fill="url(#gaGm${idx % 6})" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><path d="M8 16h32M24 5l-8 11 8 24 8-24-8-11M14 40l10-24 10 24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><polygon points="24,5 16,16 32,16" fill="#fff" opacity=".35"/>`),
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.c1}"/><stop offset=".55" stop-color="${g.c2}"/><stop offset="1" stop-color="${g.c3}"/></linearGradient></defs>` +
+    (k === 5 ? `<circle cx="24" cy="24" r="15" fill="url(#${gid})" stroke="#94a3b8" stroke-width="1.5"/><ellipse cx="19" cy="18" rx="5" ry="3.4" fill="#fff" opacity=".85"/>`
+      : `<polygon points="24,5 40,16 34,40 14,40 8,16" fill="url(#${gid})" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><path d="M8 16h32M24 5l-8 11 8 24 8-24-8-11M14 40l10-24 10 24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><polygon points="24,5 16,16 32,16" fill="#fff" opacity=".35"/>`),
     cls, g.name);
 }
 
@@ -642,6 +673,40 @@ export function renderWonderSvg(artKey) {
 // ---------- Painted stage banner (uses a real painting when the file exists, else a rich CSS/SVG gradient) ----------
 export const SCENE_IMAGES = { king: true, ace: true, mind: true, detective: true, riddle: true, legend: true };
 export function renderStageBanner(kind, caption = '') {
-  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d49" alt="" width="760" height="240" decoding="async">` : '';
+  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d50" alt="" width="760" height="240" decoding="async">` : '';
   return `<div class="rg-scene-backdrop scene-${kind}" aria-hidden="true">${img}<span class="rg-scene-vignette"></span>${caption ? `<b class="rg-scene-caption">${esc(caption)}</b>` : ''}</div>`;
+}
+
+// ---------- Royal Seals Trophy Medallions & Gold Vector Confetti Burst ----------
+export const ROYAL_SEAL_META = [
+  { id: 'king', roman: 'I', title: 'Ấn Chương Kỳ Vương', sub: 'Kỳ đài & Bàn chiến thuật', accent: '#f59e0b', glyph: '<path d="M12 34h24v4H12zm2-4l2-13 6 5 2-9 2 9 6-5 2 13z" fill="currentColor"/>' },
+  { id: 'ace', roman: 'II', title: 'Ấn Chương Hoàng Kim', sub: 'Sòng bài & Lễ hội Bầu Cua', accent: '#ef4444', glyph: '<path d="M24 9c6 8 11 12 11 17a6 6 0 0 1-9.5 4.8L28 38h-8l2.5-7.2A6 6 0 0 1 13 26c0-5 5-9 11-17z" fill="currentColor"/>' },
+  { id: 'mind', roman: 'III', title: 'Ấn Chương Thấu Thị', sub: 'Bẫy tư duy & Ảo giác', accent: '#a855f7', glyph: '<path d="M8 24c4-8 10-12 16-12s12 4 16 12c-4 8-10 12-16 12S12 32 8 24z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="currentColor"/>' },
+  { id: 'detective', roman: 'IV', title: 'Ấn Chương Thám Tử', sub: 'Hồ sơ & Hiện trường mật', accent: '#fb923c', glyph: '<circle cx="21" cy="21" r="9" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M28 28l9 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>' },
+  { id: 'riddle', roman: 'V', title: 'Ấn Chương Mật Mã', sub: 'Tranh mật ngữ & Khóa ngọc', accent: '#38bdf8', glyph: '<polygon points="24,9 37,19 32,37 16,37 11,19" fill="none" stroke="currentColor" stroke-width="2.8"/><circle cx="24" cy="24" r="4.5" fill="currentColor"/>' },
+  { id: 'legend', roman: 'VI', title: 'Ấn Chương Đỉnh Tháp', sub: 'Đấu trường tri thức & Kỳ quan', accent: '#eab308', glyph: '<path d="M24 9l4 8.5 9.3 1.2-6.8 6.4 1.7 9.2L24 29.8l-8.2 4.5 1.7-9.2-6.8-6.4 9.3-1.2z" fill="currentColor"/>' }
+];
+
+export function renderRoyalSealSvg(cardId, unlocked = false) {
+  const m = ROYAL_SEAL_META.find(x => x.id === cardId) || ROYAL_SEAL_META[0];
+  const sid = uid('gaSl');
+  const c1 = unlocked ? '#fef08a' : '#475569';
+  const c2 = unlocked ? m.accent : '#1e293b';
+  return svg('0 0 48 48',
+    `<defs><radialGradient id="${sid}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>` +
+    `<circle cx="24" cy="24" r="21" fill="url(#${sid})" opacity="${unlocked ? '.26' : '.16'}" stroke="${unlocked ? '#fde68a' : '#475569'}" stroke-width="2"/>` +
+    `<circle cx="24" cy="24" r="16.5" fill="none" stroke="${unlocked ? m.accent : '#334155'}" stroke-width="1.4" stroke-dasharray="3 2"/>` +
+    `<g style="color:${unlocked ? '#fef08a' : '#64748b'}">${m.glyph}</g>`,
+    'royal-seal-svg', m.title);
+}
+
+export function renderVictoryBurstSvg() {
+  const rays = Array.from({ length: 16 }, (_, i) => {
+    const a = (i * Math.PI) / 8;
+    const x1 = (120 + Math.cos(a) * 26).toFixed(1), y1 = (70 + Math.sin(a) * 26).toFixed(1);
+    const x2 = (120 + Math.cos(a) * (i % 2 ? 78 : 104)).toFixed(1), y2 = (70 + Math.sin(a) * (i % 2 ? 52 : 66)).toFixed(1);
+    const col = ['#fde047', '#38bdf8', '#f472b6', '#34d399'][i % 4];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${i % 2 ? 2.2 : 3.2}" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="${i % 2 ? 2.6 : 3.8}" fill="${col}"/>`;
+  }).join('');
+  return `<svg class="rg-win-burst-svg" viewBox="0 0 240 140" aria-hidden="true">${rays}<circle cx="120" cy="70" r="16" fill="none" stroke="#fef08a" stroke-width="2.5"/></svg>`;
 }

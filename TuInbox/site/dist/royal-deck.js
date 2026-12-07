@@ -7,13 +7,17 @@ import {
   renderArcadeTabs,
   renderCardMini,
   renderSpeakerSvg,
+  renderTrophyIconSvg,
   renderRealPlayingCard,
   playArcadeTone,
   isArcadeMuted,
-  toggleArcadeMute
-} from './royal-games.js?v=3d49';
-import { renderStageBanner } from './royal-game-art.js?v=3d49';
-import { copyChallengeLink } from './royal-mind-games.js?v=3d49';
+  toggleArcadeMute,
+  recordRoyalSeal,
+  getRoyalSealsSummary,
+  triggerVictoryBurst
+} from './royal-games.js?v=3d50';
+import { renderStageBanner } from './royal-game-art.js?v=3d50';
+import { copyChallengeLink } from './royal-mind-games.js?v=3d50';
 
 const CROUPIER_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#14532d"/><path d="M6 48c0-10 8-14 18-14s18 4 18 14z" fill="#111827"/><path d="M19 35l5 8 5-8z" fill="#f8fafc"/><path d="M20 38l4 3 4-3-4-2z" fill="#dc2626"/><rect x="20" y="29" width="8" height="7" rx="2" fill="#f3c9a0"/><ellipse cx="24" cy="23" rx="10" ry="11.5" fill="#f3c9a0"/><path d="M13 20c0-8 5-12 11-12s11 4 11 12c-3-3-7-4-11-4s-8 1-11 4z" fill="#1f2937"/><rect x="14" y="8" width="20" height="5" rx="2" fill="#dc2626"/><circle cx="20" cy="24" r="1.4" fill="#1c1306"/><circle cx="28" cy="24" r="1.4" fill="#1c1306"/><path d="M17 29c2 3 5 4 7 4s5-1 7-4c-3 1-5 1-7 1s-4 0-7-1z" fill="#1f2937"/></svg>';
 
@@ -74,12 +78,53 @@ export function initRoyalDeck() {
     });
   }
 
+  let rollCount = 0;
+  let rollTimer = 0;
+  const cancelPendingRoll = () => { if (rollTimer) { clearTimeout(rollTimer); rollTimer = 0; } };
+
+  // Mount Royal Seals Trophy Launcher Pill beside the 3D Destiny Die (no <p> tags, no game-name spoilers)
+  const soloWrap = stage.querySelector('.destiny-solo');
+  let trophyPill = stage.querySelector('[data-open-royal-trophies]');
+  if (soloWrap && !trophyPill) {
+    trophyPill = document.createElement('button');
+    trophyPill.type = 'button';
+    trophyPill.className = 'rdeck-trophy-pill';
+    trophyPill.dataset.openRoyalTrophies = '1';
+    trophyPill.setAttribute('aria-label', 'Mở bảng Ấn Chương Hoàng Gia');
+    soloWrap.append(trophyPill);
+  }
+  const syncDeckSeals = () => {
+    const sum = getRoyalSealsSummary();
+    if (trophyPill) {
+      trophyPill.innerHTML = `${renderTrophyIconSvg()}<span>Ấn Chương · <b data-royal-seal-count>${sum.count}/${sum.total}</b></span>`;
+    }
+    const unlockedSet = new Set(sum.items.filter(i => i.unlocked).map(i => i.id));
+    cards.forEach((c, idx) => {
+      const gid = DESTINY_GAMES[idx];
+      c.classList.toggle('is-conquered', unlockedSet.has(gid));
+    });
+  };
+  syncDeckSeals();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('tuspace:seals-updated', syncDeckSeals);
+  }
+
   // 2) Card Flip & Game Launchers
   stage.addEventListener('click', e => {
+    const trophyBtn = e.target.closest('[data-open-royal-trophies]');
+    if (trophyBtn) {
+      e.preventDefault();
+      cancelPendingRoll();
+      playArcadeTone('sparkle');
+      openRoyalGameModal('trophies', openJokerDuelModal);
+      return;
+    }
+
     const deckGameBtn = e.target.closest('[data-open-deck-game]');
     if (deckGameBtn) {
       e.preventDefault();
       e.stopPropagation();
+      cancelPendingRoll();
       playArcadeTone('card');
       openRoyalGameModal(deckGameBtn.dataset.openDeckGame, openJokerDuelModal);
       return;
@@ -89,6 +134,7 @@ export function initRoyalDeck() {
     if (gameBtn) {
       e.preventDefault();
       e.stopPropagation();
+      cancelPendingRoll();
       playArcadeTone('card');
       closeRoyalArcade();
       openJokerDuelModal();
@@ -126,6 +172,7 @@ export function initRoyalDeck() {
       if (card.classList.contains('is-flipped') && !e.target.closest('[data-flip-back-only]')) {
         const gameTarget = card.querySelector('[data-open-deck-game]')?.dataset.openDeckGame;
         if (gameTarget) {
+          cancelPendingRoll();
           openRoyalGameModal(gameTarget, openJokerDuelModal);
           return;
         }
@@ -148,8 +195,6 @@ export function initRoyalDeck() {
   });
 
   // 3) Pure 3D Parabolic Toss + Multi-Axis Tumble Destiny Dice with Synchronized Bounce Audio
-  let rollCount = 0;
-  let rollTimer = 0;
   function rollDestinyDie() {
     const cube = document.querySelector('#destiny-cube');
     const rig = document.querySelector('#destiny-toss-rig');
@@ -325,9 +370,13 @@ export function openJokerDuelModal(duelTarget = 0) {
       const bonus = activeBet * 2;
       chips += bonus;
       highlightWin = true;
+      recordRoyalSeal('ace');
       statusMsg = `XÌ BÀNG ĐÔI ÁT (A+A)! Thắng tuyệt đối ×2 (+${bonus} Phỉnh)!`;
       setTimeout(() => playArcadeTone('win'), 90);
       saveScore();
+      paint();
+      triggerVictoryBurst(modal);
+      return;
     } else if (handScore(player) === 21) {
       holeRevealed = true;
       finished = true;
@@ -340,8 +389,13 @@ export function openJokerDuelModal(duelTarget = 0) {
         const bonus = Math.round(activeBet * 1.5);
         chips += bonus;
         highlightWin = true;
+        recordRoyalSeal('ace');
         statusMsg = `XÌ DÁCH 21 TỰ NHIÊN! Thưởng 3:2 (+${bonus} Phỉnh)!`;
         setTimeout(() => playArcadeTone('win'), 90);
+        saveScore();
+        paint();
+        triggerVictoryBurst(modal);
+        return;
       }
       saveScore();
     } else if (duelTarget > 0 && rounds === 0) {
@@ -374,10 +428,12 @@ export function openJokerDuelModal(duelTarget = 0) {
       const bonus = activeBet * 2;
       chips += bonus;
       highlightWin = true;
+      recordRoyalSeal('ace');
       saveScore();
       statusMsg = `NGŨ LINH 5 LÁ (${pScore} điểm ≤ 21)! Thưởng ×2 (+${bonus} Phỉnh)!`;
       setTimeout(() => playArcadeTone('win'), 80);
       paint();
+      triggerVictoryBurst(modal);
     } else if (pScore === 21) {
       stand();
     } else {
@@ -414,18 +470,25 @@ export function openJokerDuelModal(duelTarget = 0) {
     finished = true;
     rounds++;
     const p = handScore(player), d = handScore(dealer);
+    const dealerNatural21 = d === 21 && dealer.length === 2;
     if (d > 21) {
       wins++;
       chips += activeBet;
       highlightWin = true;
+      recordRoyalSeal('ace');
       statusMsg = `Nhà cái quắc (${d} điểm) — Bạn thắng +${activeBet} Phỉnh!`;
       playArcadeTone('win');
     } else if (p > d) {
       wins++;
       chips += activeBet;
       highlightWin = true;
+      recordRoyalSeal('ace');
       statusMsg = `Bạn thắng áp đảo (${p} – ${d}) · Nhận +${activeBet} Phỉnh!`;
       playArcadeTone('win');
+    } else if (p === d && dealerNatural21 && player.length > 2) {
+      chips = Math.max(0, chips - activeBet);
+      statusMsg = `Nhà cái có Xì Dách 21 tự nhiên (2 lá) thắng 21 nhiều lá · Trừ ${activeBet} Phỉnh`;
+      playArcadeTone('lose');
     } else if (p === d) {
       statusMsg = `Hòa điểm (${p} – ${d}) · Hoàn lại phỉnh cược!`;
       playArcadeTone('chip');
@@ -436,6 +499,7 @@ export function openJokerDuelModal(duelTarget = 0) {
     }
     saveScore();
     paint();
+    if (highlightWin) triggerVictoryBurst(modal);
   }
 
   function stepDealerDraw() {
@@ -505,6 +569,7 @@ export function openJokerDuelModal(duelTarget = 0) {
           </div>
           <div class="rgame-head-right">
             <span class="jduel-streak">Phỉnh: <b>${chips}</b> · Thắng <b>${wins}</b>/${rounds}</span>
+            <button type="button" class="jduel-close rgame-trophy-btn" data-jduel-trophies title="Ấn Chương Hoàng Gia" aria-label="Ấn Chương Hoàng Gia">${renderTrophyIconSvg()}</button>
             <button type="button" class="jduel-close" data-jduel-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(isArcadeMuted())}</button>
             <button type="button" class="jduel-close" data-jduel-close aria-label="Đóng">×</button>
           </div>
@@ -543,7 +608,7 @@ export function openJokerDuelModal(duelTarget = 0) {
         ${(finished || (!acted && !dealerDrawing)) ? `
           <div class="hilo-bets" role="group" aria-label="Chọn phỉnh cược">
             ${[[10, 'blue'], [25, 'green'], [50, 'red'], [100, 'gold']].filter(([v]) => chips <= 0 || v <= chips || v === 10).map(([v, col]) =>
-              `<button type="button" class="casino-chip ${col} ${bet === v ? 'active' : ''}" data-jduel-bet="${v}"><span>${chips > 0 ? Math.min(chips, v) : v}</span></button>`
+              `<button type="button" class="casino-chip ${col} ${(bet === v || (chips > 0 && chips < 10 && v === 10)) ? 'active' : ''}" data-jduel-bet="${v}"><span>${chips > 0 ? Math.min(chips, v) : v}</span></button>`
             ).join('')}
           </div>
         ` : ''}
@@ -566,6 +631,13 @@ export function openJokerDuelModal(duelTarget = 0) {
   }
 
   modal.onclick = async e => {
+    if (e.target.closest('[data-jduel-trophies]')) {
+      if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }
+      modal.classList.remove('open');
+      playArcadeTone('sparkle');
+      openRoyalGameModal('trophies', openJokerDuelModal);
+      return;
+    }
     const sw = e.target.closest('[data-rgame-switch]');
     if (sw && sw.dataset.rgameSwitch !== 'ace') {
       if (dealerTimer) { clearTimeout(dealerTimer); dealerTimer = 0; }

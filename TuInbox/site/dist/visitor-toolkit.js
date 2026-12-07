@@ -7,7 +7,7 @@
 // 6) Password & Focus Timer: WebCrypto Password / Memorable Passphrase, Visual Strength Bar & SVG Ring Pomodoro
 
 import { renderQrCanvas, renderQrImgHtml } from './qr-svg.js';
-import { playArcadeTone } from './royal-games.js?v=3d49';
+import { playArcadeTone } from './royal-games.js?v=3d50';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtNum = (n, maxFrac = 2) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxFrac }).format(Number(n) || 0);

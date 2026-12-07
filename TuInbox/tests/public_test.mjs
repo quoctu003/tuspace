@@ -2,9 +2,14 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Window} from './.qa/dom/node_modules/happy-dom/lib/index.js';
-import {WONDER_QUIZ,OPTICAL_ILLUSIONS} from '../site/dist/royal-game-art.js';
+import {WONDER_QUIZ,OPTICAL_ILLUSIONS,SPOT_DIFF_PUZZLES,renderSpotDiffPairSvg} from '../site/dist/royal-game-art.js';
+import {TRIVIA_BANK} from '../site/dist/royal-mind-games.js';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
 check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
+const twinSpotHtml=renderSpotDiffPairSvg(0,false)+renderSpotDiffPairSvg(0,true);
+const svgIds=[...twinSpotHtml.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+check(SPOT_DIFF_PUZZLES.length>=6&&SPOT_DIFF_PUZZLES[1].diffs[2].y===104&&svgIds.length>0&&new Set(svgIds).size===svgIds.length,'6 Spot-Diff twin paintings align flower hotspot and generate unique SVG gradient IDs');
+check(TRIVIA_BANK.length>=36&&['tech','science','history','culture','logic'].every(cat=>TRIVIA_BANK.filter(q=>q.cat===cat).length>=6)&&TRIVIA_BANK.filter(q=>q.cat==='boss').length>=3,'Trivia bank provides >=36 questions with >=6 per topic and >=3 Boss questions');
 const profile={name:'Tú <script>test</script>',headline:'Hồ sơ QA',bio:'Nội dung <img src=x>',location:'Việt Nam',languages:'Tiếng Việt',email:'owner@example.test',github:'https://github.com/example',linkedIn:'',facebook:'https://www.facebook.com/example',instagram:'https://www.instagram.com/example',tikTok:'https://www.tiktok.com/@example',photo:'',education:'',experience:'Kinh nghiệm QA',skills:'C#; JavaScript\nHTML',projects:'Tú Space',defaultSeason:'dong',motionEnabled:false,contactEnabled:true,featuredProjects:[{title:'Project <img>',category:'Web',description:'Safe <script>',tags:'C#, JS',url:'/app.html',sourceUrl:''}],milestones:[{period:'2026',title:'My work',description:'Real information'}],skillGroups:[]};
 for(const page of ['index.html','cv.html']){
  const win=new Window({url:'https://tuspace.test/'+page,settings:{disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true}});
@@ -40,10 +45,16 @@ for(const page of ['index.html','cv.html']){
   check(firstCard.classList.contains('is-flipped'),'clicking a 3D Royal Deck card flips it in 3D space');
   document.querySelector('[data-roll-destiny]').click();
   check(document.querySelector('#destiny-toss-rig')?.classList.contains('is-tossing')&&document.querySelector('#destiny-cube')?.style.transform.includes('rotateZ'),'clicking 3D Destiny Die triggers parabolic toss arc and 3-axis spin');
+   document.querySelector('[data-open-royal-trophies]').click();
+   check(document.querySelector('#royal-arcade-modal')?.classList.contains('open')&&document.querySelectorAll('.royal-seal-card').length===6,'homepage Royal Seals pill opens 6-card Trophy Hall without spoiler paragraphs');
    document.querySelector('[data-open-deck-game="king"]').click();
    check(document.querySelector('#royal-arcade-modal')?.classList.contains('open')&&document.querySelectorAll('.caro-cell').length===121&&Boolean(document.querySelector('.caro-bowls-bar')),'King card launches 11x11 Caro with stone bowls');
    document.querySelector('[data-caro-idx="60"]').click();
    check(document.querySelector('[data-caro-idx="60"]')?.classList.contains('x'),'Caro board places player stone immediately');
+   document.querySelector('[data-king-daily]').click();
+   check(document.querySelectorAll('[data-caro-puzzle]').length===5,'Caro daily puzzles expose 5 tactical Song Tu endgames');
+   document.querySelector('[data-caro-reset]').click();
+   check(document.querySelectorAll('[data-caro-puzzle]').length===5,'Caro reload button stays inside daily puzzle mode');
    document.querySelector('[data-rgame-switch="mines"]').click();document.querySelector('[data-mine-idx="0"]').click();
    check(document.querySelectorAll('.mines-cell.open').length>=1&&!document.querySelector('.mines-cell.boom'),'Minesweeper has guaranteed safe first click');
    document.querySelector('[data-rgame-switch="memory"]').click();
@@ -58,7 +69,7 @@ for(const page of ['index.html','cv.html']){
    check(!document.querySelector('[data-bc-roll]')?.disabled,'Bau Cua enables roll button after placing bet');
    document.querySelector('[data-bc-roll]').click();
    await new Promise(r=>setTimeout(r,680));
-   check(Boolean(document.querySelector('[data-bc-roll]')?.disabled)&&!document.querySelector('[data-bc-rebet]')?.disabled,'Bau Cua settles stakes after roll and prevents free re-rolling');
+   check(Boolean(document.querySelector('[data-bc-roll]')?.disabled)&&!document.querySelector('[data-bc-rebet]')?.disabled&&Boolean(document.querySelector('.bc-history-strip'))&&Boolean(document.querySelector('[data-bc-quick-reroll]')),'Bau Cua settles stakes after roll, records roll history and exposes 1-click quick reroll');
    document.querySelector('[data-rgame-switch="hilo"]').click();
    check(Boolean(document.querySelector('[data-hilo-dir="hi"]'))&&Boolean(document.querySelector('[data-hilo-dir="lo"]')),'Hi-Lo streak game opens');
    document.querySelector('[data-rgame-close]').click();
@@ -68,6 +79,14 @@ for(const page of ['index.html','cv.html']){
    document.querySelector('#royal-arcade-modal .jduel-box').scrollTop=140;
    document.querySelector('button[data-det-clue="0"]').click();
    check(document.querySelector('#royal-arcade-modal .jduel-box')?.scrollTop===140,'in-game re-renders preserve modal scrollTop');
+   document.querySelector('[data-det-hint]').click();
+   check(Boolean(document.querySelector('[data-det-lead]')),'Detective exposes non-spoiler forensic notebook lead once all 3 clues are inspected');
+   document.querySelector('[data-det-lead]').click();
+   check(Boolean(document.querySelector('.det-lead-note')),'Detective opens forensic deduction notebook note');
+   document.querySelector('[data-rgame-switch="riddle"]').click();
+   document.querySelector('[data-rd-sub="spot"]').click();
+   document.querySelector('.spot-svg').dispatchEvent(new win.Event('click',{bubbles:true}));
+   check(Boolean(document.querySelector('.jduel-status.is-bad'))&&!document.querySelector('.jduel-status.is-highlight')&&document.querySelectorAll('.spot-chip').length===3,'Spot-Diff miss displays crimson is-bad warning banner and 3 checklist chips');
    document.querySelector('[data-rgame-close]').click();
   check(document.querySelector('[data-profile-tiktok]')?.href===profile.tikTok&&document.querySelector('[data-profile-instagram]')?.href===profile.instagram&&document.querySelector('[data-profile-facebook]')?.href===profile.facebook,'homepage binds TikTok, Instagram and Facebook profile buttons');
   check(!document.querySelector('.cv-banner')&&document.querySelector('#back-top'),'homepage removes verbose CV text banner and provides compact scroll-top orb');
