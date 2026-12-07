@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs';
 export function mockApi(){
  const data=JSON.parse(readFileSync(new URL('./fixtures/inbox.json',import.meta.url),'utf8'));
- let profile={name:'Owner',bio:'Safe',defaultSeason:'dong',autoSeason:true,motionEnabled:true,contactEnabled:true,featuredProjects:[],skillGroups:[],milestones:[]};
+ let profile={name:'Owner',bio:'Safe',defaultSeason:'dong',autoSeason:true,eventTheme:'default',motionEnabled:true,contactEnabled:true,featuredProjects:[],skillGroups:[],milestones:[]};
  const session={csrf:'qa-csrf',user:{id:'demo-owner',name:'Owner',email:'owner@example.test'},shopId:'demo-shop',shops:[{id:'demo-shop',name:'QA workspace',role:'owner'}],isSiteOwner:false,aiEnabled:false,geminiConfigured:false};
  const loungePosts=[{id:'lp-1',room:'general',senderId:'peer-1',senderName:'Minh Anh',recipientId:null,content:'Chào mọi người trên Tú Space!',kind:'text',pinned:false,reactions:{},createdAt:new Date().toISOString()}];
  const drops=[];
@@ -77,7 +77,7 @@ export function mockApi(){
    return Response.json({booking:bk,ics:bk.ics});
   }
   if(path==='/api/admin/settings'&&method==='PUT'){session.settings={...body};return Response.json(session.settings);}
-  if(path==='/api/admin/season'&&method==='PUT'){profile={...profile,defaultSeason:body.defaultSeason,autoSeason:!!body.autoSeason,motionEnabled:true};return Response.json(profile);}
+  if(path==='/api/admin/season'&&method==='PUT'){profile={...profile,defaultSeason:body.defaultSeason,autoSeason:!!body.autoSeason,eventTheme:body.eventTheme||profile.eventTheme||'default',motionEnabled:true};return Response.json(profile);}
   if(path==='/api/session')return Response.json(session);
   if(path==='/api/ai/models')return Response.json({currentModel:session.aiModel||'gemini-2.5-flash',defaultModel:'gemini-2.5-flash',live:true,models:['gemini-3.5-flash-lite','gemini-2.5-pro','gemini-2.5-flash']});
   if(path==='/api/ai/model'&&method==='PUT'){session.aiModel=body.model;return Response.json({ok:true,model:body.model});}

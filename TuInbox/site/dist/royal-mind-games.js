@@ -9,7 +9,7 @@ import {
   renderCrimeSceneSvg, renderClueThumbSvg, renderSuspectPortraitSvg, VISUAL_DETECTIVE_SCENES, renderVisualSceneCheckSvg,
   renderRebusSceneSvg, SPOT_DIFF_PUZZLES, renderSpotDiffPairSvg, GEMSTONES, renderGemstoneSvg,
   renderTriviaBannerSvg, WONDER_QUIZ, renderWonderSvg
-} from './royal-game-art.js?v=3d50';
+} from './royal-game-art.js?v=3d52';
 
 const noticeCls = msg => /Chưa khớp|Chưa phải|đánh lừa|Hết 7 lượt|sai|không đúng/i.test(String(msg || '')) ? 'is-bad' : 'is-highlight';
 

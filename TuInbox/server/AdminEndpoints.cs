@@ -20,11 +20,20 @@ public static class AdminEndpoints
             var season = input.TryGetProperty("defaultSeason", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() ?? "" : "";
             if (!new[] { "xuan", "ha", "thu", "dong" }.Contains(season)) throw new InboxFault("Mùa không hợp lệ.");
             if (!input.TryGetProperty("autoSeason", out var auto) || auto.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw new InboxFault("Tùy chọn tự đổi mùa không hợp lệ.");
+            string? eventTheme = null;
+            if (input.TryGetProperty("eventTheme", out var et) && et.ValueKind == JsonValueKind.String)
+            {
+                eventTheme = string.IsNullOrWhiteSpace(et.GetString()) ? "default" : et.GetString()!.Trim();
+                if (!new[] { "default", "noel", "tet", "trungthu", "halloween", "auto" }.Contains(eventTheme))
+                    throw new InboxFault("Giao diện sự kiện không hợp lệ.");
+            }
             PublicProfile? updated = null;
             await site.Update(data =>
             {
                 data.Profile.DefaultSeason = season;
                 data.Profile.AutoSeason = auto.GetBoolean();
+                if (eventTheme != null) data.Profile.EventTheme = eventTheme;
+                else if (string.IsNullOrWhiteSpace(data.Profile.EventTheme)) data.Profile.EventTheme = "default";
                 data.Profile.MotionEnabled = true;
                 updated = data.Profile;
                 return Task.CompletedTask;

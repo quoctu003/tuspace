@@ -157,26 +157,34 @@ body.neon.cv-page:not(.light){
  .https-banner{flex-direction:column;align-items:flex-start}
 }
 
-/* ===== Admin Four-Season 3D Control Cards ===== */
+/* ===== Admin Event, Festival & Four-Season 3D Control Cards ===== */
 .season-admin-panel{margin-block:24px}
-.season-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.season-admin-card{
+.admin-subhead{margin:16px 0 8px;font-size:.93rem;font-weight:700;color:var(--text)}
+.event-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.season-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+.season-admin-card,.event-admin-card{
  display:flex;align-items:flex-start;gap:11px;padding:15px 14px;border-radius:14px;
  background:var(--bg);border:1.5px solid var(--line);cursor:pointer;
  transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s,background .22s;
  position:relative;
 }
-.season-admin-card input{width:17px;height:17px;margin-top:3px;accent-color:var(--green);flex-shrink:0}
-.season-admin-card .season-emoji{font-size:24px;line-height:1;flex-shrink:0}
-.season-admin-card b{display:block;font-size:.9rem;margin-bottom:3px}
-.season-admin-card small{display:block;font-size:.73rem;color:var(--muted);line-height:1.45}
-.season-admin-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.season-admin-card input,.event-admin-card input{width:17px;height:17px;margin-top:3px;accent-color:var(--green);flex-shrink:0}
+.season-admin-card .season-emoji,.event-admin-card .season-emoji{font-size:24px;line-height:1;flex-shrink:0}
+.season-admin-card b,.event-admin-card b{display:block;font-size:.9rem;margin-bottom:3px}
+.season-admin-card small,.event-admin-card small{display:block;font-size:.73rem;color:var(--muted);line-height:1.45}
+.season-admin-card:hover,.event-admin-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.event-admin-card.active.ev-default{border-color:#6ee7ff;background:color-mix(in srgb,#6ee7ff 11%,var(--bg));box-shadow:0 12px 28px -16px #6ee7ff99}
+.event-admin-card.active.ev-noel{border-color:#38bdf8;background:linear-gradient(135deg,color-mix(in srgb,#38bdf8 14%,var(--bg)),color-mix(in srgb,#ef4444 10%,var(--bg)));box-shadow:0 12px 28px -16px #38bdf8aa}
+.event-admin-card.active.ev-tet{border-color:#fbbf24;background:linear-gradient(135deg,color-mix(in srgb,#ef4444 16%,var(--bg)),color-mix(in srgb,#fbbf24 14%,var(--bg)));box-shadow:0 12px 28px -16px #fbbf24aa}
+.event-admin-card.active.ev-trungthu{border-color:#fde047;background:color-mix(in srgb,#f59e0b 14%,var(--bg));box-shadow:0 12px 28px -16px #f59e0baa}
+.event-admin-card.active.ev-halloween{border-color:#fb923c;background:linear-gradient(135deg,color-mix(in srgb,#f97316 14%,var(--bg)),color-mix(in srgb,#a855f7 14%,var(--bg)));box-shadow:0 12px 28px -16px #f97316aa}
+.event-admin-card.active.ev-auto{border-color:#34d399;background:color-mix(in srgb,#34d399 12%,var(--bg));box-shadow:0 12px 28px -16px #34d399aa}
 .season-admin-card.active.xuan{border-color:#ff9ecb;background:color-mix(in srgb,#ff9ecb 11%,var(--bg));box-shadow:0 12px 28px -16px #ff9ecb99}
 .season-admin-card.active.ha{border-color:#ffd84d;background:color-mix(in srgb,#ffd84d 11%,var(--bg));box-shadow:0 12px 28px -16px #ffd84d99}
 .season-admin-card.active.thu{border-color:#ff9a3c;background:color-mix(in srgb,#ff9a3c 11%,var(--bg));box-shadow:0 12px 28px -16px #ff9a3c99}
 .season-admin-card.active.dong{border-color:#7ce8ff;background:color-mix(in srgb,#7ce8ff 12%,var(--bg));box-shadow:0 12px 28px -16px #7ce8ff99}
-@media(max-width:1100px){.season-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.season-admin-grid{grid-template-columns:1fr}}
+@media(max-width:1100px){.season-admin-grid,.event-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.season-admin-grid,.event-admin-grid{grid-template-columns:1fr}}
 
 /* ===== Executive CV Bento & Timeline Layout + Crisp Print ===== */
 .cv-nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

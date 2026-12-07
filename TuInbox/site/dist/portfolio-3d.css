@@ -3293,3 +3293,244 @@ body.scene-idle .rdeck-float,body.scene-idle .rdeck-sheen,body.scene-idle .desti
   border-color:#fb7185!important;background:linear-gradient(160deg,#ffe4e6,#fecdd3)!important;
   color:#881337!important;animation:rgame-boom-shake .34s ease;
 }
+
+/* =========================================================================
+   v=3d51 · MULTI-PLANE 3D FESTIVAL & EVENT STAGE (NOEL · TẾT · TRUNG THU · HALLOWEEN)
+   ========================================================================= */
+#event-stage-3d{
+  position:fixed;top:0;left:0;right:0;height:240px;z-index:57;pointer-events:none;overflow:hidden;
+  contain:layout style;
+}
+#event-stage-3d[hidden],.ev-deck-diorama[hidden]{display:none!important}
+#event-stage-3d svg,.ev-deck-diorama svg{display:block;width:100%;height:auto;overflow:visible}
+
+.ev-corner-garland{
+  position:absolute;top:0;width:clamp(112px,18vw,236px);pointer-events:none;opacity:.96;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));
+}
+.ev-corner-garland.left{left:0}
+.ev-corner-garland.right{right:0}
+
+/* #bo-bai 3D Amphitheater Diorama — frames the 6 cards & centered 3D Destiny Die without cluttering Bio/Projects below */
+#bo-bai{position:relative;isolation:isolate}
+#royal-deck-stage{position:relative;z-index:2}
+.ev-deck-diorama{
+  position:absolute;inset:-46px -5vw -18px;z-index:0;pointer-events:none;overflow:hidden;
+}
+.ev-diorama-sky{
+  position:absolute;top:0;right:0;width:min(350px,56vw);pointer-events:none;opacity:.94;
+}
+.ev-diorama-side{
+  position:absolute;bottom:6px;width:clamp(124px,19vw,236px);pointer-events:none;opacity:.92;
+  filter:drop-shadow(0 14px 24px rgba(0,0,0,.68));
+}
+.ev-diorama-side.left{left:-12px}
+.ev-diorama-side.right{right:-12px}
+.ev-diorama-floor{
+  position:absolute;left:-8%;right:-8%;bottom:-14px;height:132px;border-radius:50% 50% 0 0;pointer-events:none;
+}
+.ev-diorama-floor.noel{
+  background:
+    radial-gradient(ellipse 46% 62% at 50% 62%,rgba(253,224,71,.24),rgba(56,189,248,.16) 46%,transparent 75%),
+    linear-gradient(180deg,transparent 0%,rgba(186,230,253,.14) 54%,rgba(219,234,254,.24) 100%);
+}
+.ev-diorama-floor.tet{
+  background:
+    radial-gradient(ellipse 48% 65% at 50% 64%,rgba(253,224,71,.3),rgba(239,68,68,.18) 50%,transparent 78%),
+    linear-gradient(180deg,transparent 0%,rgba(127,29,29,.22) 62%,rgba(245,158,11,.16) 100%);
+}
+.ev-diorama-floor.trungthu{
+  background:radial-gradient(ellipse 48% 62% at 50% 64%,rgba(253,224,71,.24),transparent 76%);
+}
+
+.ev-sleigh-flight{animation:ev-sleigh-glide 8.5s ease-in-out infinite alternate;will-change:transform}
+@keyframes ev-sleigh-glide{
+  0%{transform:translate3d(-14px,6px,0) rotate(-1.5deg)}
+  100%{transform:translate3d(16px,-7px,0) rotate(2deg)}
+}
+
+.ev-bulb{animation:ev-bulb-twinkle 2.3s ease-in-out infinite alternate}
+.ev-bulb.b2{animation-delay:-.8s;animation-duration:2.7s}
+.ev-bulb.b3{animation-delay:-1.5s;animation-duration:2.1s}
+@keyframes ev-bulb-twinkle{
+  0%{opacity:.48;filter:brightness(.92)}
+  100%{opacity:1;filter:brightness(1.28) drop-shadow(0 0 8px #fde047)}
+}
+
+.ev-lantern-swing{animation:ev-pendulum 4.4s ease-in-out infinite alternate;will-change:transform}
+.ev-lantern-swing.s2{animation-duration:5.1s;animation-delay:-1.7s}
+@keyframes ev-pendulum{
+  0%{transform:rotate(-4.5deg)}
+  100%{transform:rotate(4.5deg)}
+}
+
+.ev-lion-bob{animation:ev-char-bob 3.6s ease-in-out infinite alternate;will-change:transform}
+@keyframes ev-char-bob{
+  0%{transform:translate(8px,274px) rotate(-1.4deg)}
+  100%{transform:translate(8px,266px) rotate(1.6deg)}
+}
+.ev-snowman-bob{animation:ev-snowman-move 3.8s ease-in-out infinite alternate;will-change:transform}
+@keyframes ev-snowman-move{
+  0%{transform:translate(174px,380px) rotate(-1.5deg)}
+  100%{transform:translate(174px,373px) rotate(1.5deg)}
+}
+
+/* 3D Perched Navbar Santa Hats / Đào-Mai Blossoms & Back-to-Top Santa Hat */
+nav{overflow:visible}
+.ev-nav-ornament{
+  position:absolute;top:-22px;width:54px;height:40px;pointer-events:none;z-index:5;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.65));
+}
+.ev-nav-ornament[hidden],.ev-backtop-hat[hidden],.rdeck-snow-cap[hidden],.ev-destiny-rings[hidden]{display:none!important}
+.ev-nav-ornament.left{left:-10px;transform:rotate(-16deg)}
+.ev-nav-ornament.right{right:-10px;transform:scaleX(-1) rotate(-14deg)}
+.ev-nav-ornament svg,.ev-backtop-hat svg,.rdeck-snow-cap svg{display:block;width:100%;height:100%}
+
+#back-top{overflow:visible}
+.ev-backtop-hat{
+  position:absolute;top:-17px;right:-8px;width:36px;height:27px;pointer-events:none;
+  transform:rotate(14deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.7));
+}
+
+/* 3D Sculpted Snowdrift Caps on Royal Deck Cards & Festive Seal Dedup */
+.rdeck-snow-cap{
+  position:absolute;top:-8px;left:-2px;right:-2px;height:21px;z-index:6;pointer-events:none;
+  transform:translateZ(4px);transition:opacity .25s;
+  filter:drop-shadow(0 4px 6px rgba(3,10,28,.55));
+}
+.rdeck-card.is-flipped .rdeck-snow-cap{opacity:0}
+html[data-event-theme="noel"] .rdeck-card:not(.is-conquered) .rdeck-roman-seal,
+html[data-event-theme="tet"] .rdeck-card:not(.is-conquered) .rdeck-roman-seal,
+html[data-event-theme="trungthu"] .rdeck-card:not(.is-conquered) .rdeck-roman-seal,
+html[data-event-theme="halloween"] .rdeck-card:not(.is-conquered) .rdeck-roman-seal{
+  opacity:0;
+}
+
+/* Concentric 3D Golden Magic Aura Rings beneath #destiny-cube */
+.ev-destiny-rings{
+  position:absolute;bottom:0;left:50%;width:154px;height:40px;translate:-50% 2px;
+  border-radius:50%;pointer-events:none;
+  border:1.8px solid rgba(253,224,71,.78);
+  background:radial-gradient(ellipse,rgba(253,224,71,.24) 0%,rgba(251,146,60,.12) 52%,transparent 76%);
+  box-shadow:0 0 22px rgba(251,191,36,.52),inset 0 0 16px rgba(253,224,71,.36);
+  animation:ev-rings-pulse 3.2s ease-in-out infinite alternate;
+}
+.ev-destiny-rings::after{
+  content:"";position:absolute;inset:5px 14px;border-radius:50%;
+  border:1.2px dashed rgba(254,240,138,.85);
+}
+@keyframes ev-rings-pulse{
+  0%{transform:scale(.94);opacity:.82}
+  100%{transform:scale(1.06);opacity:1}
+}
+
+/* NOEL (Giáng Sinh An Lành 3D) Material Shaders */
+html[data-event-theme="noel"] body{
+  background-image:
+    radial-gradient(ellipse 95% 58% at 50% -8%,rgba(56,189,248,.22),transparent 64%),
+    radial-gradient(ellipse 75% 45% at 50% 105%,rgba(186,230,253,.14),transparent 62%);
+}
+html[data-event-theme="noel"] nav{
+  background:linear-gradient(135deg,rgba(12,26,56,.94),rgba(7,15,34,.96));
+  border-color:rgba(186,230,253,.46);
+  box-shadow:inset 0 2px 0 rgba(241,245,249,.62),0 20px 48px -16px rgba(0,0,0,.92),0 0 30px -10px rgba(56,189,248,.38);
+}
+html[data-event-theme="noel"] .btn.main{
+  background:linear-gradient(120deg,#e0f2fe 0%,#7dd3fc 48%,#38bdf8 100%);
+  color:#041527;
+  box-shadow:0 14px 34px -8px rgba(56,189,248,.8),inset 0 1.5px 0 #ffffff;
+}
+html[data-event-theme="noel"] .pai-fab{
+  background:linear-gradient(135deg,rgba(12,26,56,.96),rgba(7,15,34,.98));
+  border-color:rgba(186,230,253,.55);
+  box-shadow:inset 0 2.5px 0 rgba(248,250,252,.82),0 18px 42px -12px rgba(0,0,0,.92),0 0 26px -6px rgba(56,189,248,.58);
+}
+html[data-event-theme="noel"] .pai-fab-orb{
+  background:linear-gradient(135deg,#38bdf8,#0284c7);color:#ffffff;
+}
+html[data-event-theme="noel"] .dc-face{
+  border-color:#fde68a;
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.78),inset 0 -6px 14px rgba(0,0,0,.78),inset 0 0 16px rgba(56,189,248,.45),0 0 22px rgba(56,189,248,.34);
+}
+
+/* TẾT NGUYÊN ĐÁN (Xuân Phú Quý 3D) Material Shaders */
+html[data-event-theme="tet"] body{
+  background-image:
+    radial-gradient(ellipse 95% 60% at 50% -8%,rgba(239,68,68,.28),transparent 65%),
+    radial-gradient(ellipse 80% 48% at 50% 102%,rgba(251,191,36,.18),transparent 64%);
+}
+html[data-event-theme="tet"] nav{
+  background:linear-gradient(135deg,rgba(62,13,20,.94),rgba(30,7,12,.96));
+  border-color:rgba(251,191,36,.58);
+  box-shadow:inset 0 1.5px 0 rgba(254,240,138,.45),0 20px 48px -16px rgba(0,0,0,.94),0 0 32px -10px rgba(245,158,11,.42);
+}
+html[data-event-theme="tet"] nav ul a.on{
+  background:linear-gradient(135deg,rgba(185,28,28,.62),rgba(120,53,15,.72));
+  border-color:rgba(253,224,71,.75);color:#fef9c3;
+}
+html[data-event-theme="tet"] .btn.main{
+  background:linear-gradient(115deg,#fef08a 0%,#fbbf24 52%,#f59e0b 100%);
+  color:#2b0908;
+  box-shadow:0 14px 34px -8px rgba(251,191,36,.82),inset 0 1.5px 0 #ffffff;
+}
+html[data-event-theme="tet"] .glass{
+  background:linear-gradient(155deg,rgba(48,12,18,.9) 0%,rgba(22,6,11,.95) 100%);
+  border-color:rgba(251,191,36,.32);
+}
+html[data-event-theme="tet"] .marq{
+  background:linear-gradient(90deg,rgba(32,7,11,.94),rgba(68,14,20,.94),rgba(32,7,11,.94));
+  border-color:rgba(251,191,36,.38);
+}
+html[data-event-theme="tet"] .dc-face{
+  background:linear-gradient(135deg,rgba(254,240,138,.25) 0%,transparent 40%),radial-gradient(circle at 30% 25%,#5c141b,#1f060a 72%,#0f0306 100%);
+  border-color:#fde047;
+  box-shadow:inset 0 1.5px 1px rgba(254,249,195,.75),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(251,191,36,.36),0 0 22px rgba(245,158,11,.36);
+}
+html[data-event-theme="tet"] .dc-pip{
+  background:radial-gradient(circle at 36% 34%,#ffffff 0%,#fef08a 48%,#d97706 100%);
+  box-shadow:inset 0 1.5px 2px rgba(0,0,0,.45),0 0 11px #fbbf24;
+}
+html[data-event-theme="tet"] .pai-fab{
+  background:linear-gradient(135deg,rgba(64,14,20,.96),rgba(28,7,11,.98));
+  border-color:rgba(251,191,36,.62);
+}
+html[data-event-theme="tet"] .pai-fab-orb{
+  background:linear-gradient(135deg,#fde047,#f59e0b);color:#7f1d1d;
+}
+
+/* TRUNG THU & HALLOWEEN Shaders */
+html[data-event-theme="trungthu"] nav{
+  background:linear-gradient(135deg,rgba(18,28,68,.94),rgba(9,14,38,.96));
+  border-color:rgba(253,224,71,.52);
+}
+html[data-event-theme="trungthu"] .btn.main{
+  background:linear-gradient(115deg,#fef08a 0%,#fbbf24 52%,#fb923c 100%);color:#1e1305;
+}
+html[data-event-theme="halloween"] nav{
+  background:linear-gradient(135deg,rgba(36,14,58,.94),rgba(16,7,28,.96));
+  border-color:rgba(251,146,60,.52);
+}
+html[data-event-theme="halloween"] .glass{
+  background:linear-gradient(155deg,rgba(34,14,54,.9) 0%,rgba(15,6,26,.95) 100%);
+  border-color:rgba(192,132,252,.3);
+}
+html[data-event-theme="halloween"] .btn.main{
+  background:linear-gradient(115deg,#fed7aa 0%,#fb923c 50%,#c084fc 100%);color:#180726;
+}
+
+@media(max-width:760px){
+  .ev-diorama-side{width:clamp(98px,26vw,146px);bottom:2px;opacity:.82}
+  .ev-diorama-side.left{left:-18px}
+  .ev-diorama-side.right{right:-18px}
+  .ev-corner-garland{width:clamp(88px,23vw,138px);opacity:.9}
+  .ev-diorama-sky{top:-8px;width:min(230px,58vw);opacity:.9}
+  .ev-nav-ornament{width:40px;height:30px;top:-15px}
+  .ev-nav-ornament.left{left:-5px}
+  .ev-nav-ornament.right{right:-5px}
+}
+@media(max-width:560px){
+  .destiny-solo{flex-direction:column;gap:4px}
+}
+body.scene-idle #event-stage-3d *,body.motion-paused #event-stage-3d *,body.scene-idle .ev-deck-diorama *,body.motion-paused .ev-deck-diorama *,body.motion-paused .ev-destiny-rings{
+  animation-play-state:paused!important;
+}

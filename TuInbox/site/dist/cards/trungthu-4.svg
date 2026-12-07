@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 600" width="390" height="600">
+  <defs>
+    <linearGradient id="bg_tt4" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#132046"/>
+      <stop offset="55%" stop-color="#091029"/>
+      <stop offset="100%" stop-color="#06050d"/>
+    </linearGradient>
+    <radialGradient id="gl_tt4" cx="50%" cy="42%" r="56%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.48"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gd_tt4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="28%" stop-color="#f5c451"/>
+      <stop offset="55%" stop-color="#b7791f"/>
+      <stop offset="80%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#925812"/>
+    </linearGradient>
+    <radialGradient id="mn_tt4" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#fffef0"/>
+      <stop offset="55%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="390" height="600" rx="22" fill="url(#bg_tt4)"/>
+  <rect width="390" height="600" rx="22" fill="url(#gl_tt4)"/>
+  <g fill="#fef08a" opacity="0.65">
+    <circle cx="48" cy="76" r="1.8"/><circle cx="338" cy="84" r="2.1"/><circle cx="82" cy="148" r="1.4"/>
+    <circle cx="312" cy="162" r="1.7"/><circle cx="56" cy="264" r="1.5"/><circle cx="334" cy="288" r="1.6"/>
+    <circle cx="64" cy="436" r="1.6"/><circle cx="326" cy="428" r="1.9"/><circle cx="195" cy="64" r="2"/>
+  </g>
+  <circle cx="250" cy="166" r="68" fill="url(#mn_tt4)"/>
+    <g transform="translate(106,144)">
+      <line x1="0" y1="-40" x2="0" y2="10" stroke="#fde047" stroke-width="2.5"/>
+      <ellipse cx="0" cy="40" rx="30" ry="36" fill="#ef4444" stroke="#fde047" stroke-width="3"/>
+      <ellipse cx="0" cy="40" rx="16" ry="34" fill="none" stroke="#fde68a" stroke-width="1.5"/>
+      <line x1="0" y1="76" x2="0" y2="108" stroke="#fde047" stroke-width="3"/>
+    </g>
+    <g transform="translate(198,358)">
+      <ellipse cx="0" cy="36" rx="58" ry="66" fill="#f8fafc"/>
+      <circle cx="-10" cy="-34" r="38" fill="#ffffff"/>
+      <ellipse cx="-26" cy="-96" rx="12" ry="42" transform="rotate(-10 -26 -96)" fill="#ffffff" stroke="#fbcfe8" stroke-width="3"/>
+      <ellipse cx="6" cy="-98" rx="12" ry="42" transform="rotate(8 6 -98)" fill="#ffffff" stroke="#fbcfe8" stroke-width="3"/>
+      <circle cx="-22" cy="-38" r="5" fill="#e11d48"/>
+      <circle cx="46" cy="64" r="18" fill="#ffffff"/>
+    </g>
+  <rect x="8" y="8" width="374" height="584" rx="18" fill="none" stroke="url(#gd_tt4)" stroke-width="5.5"/>
+  <rect x="18" y="18" width="354" height="564" rx="13" fill="none" stroke="url(#gd_tt4)" stroke-width="1.8" opacity="0.78"/>
+  <g stroke="url(#gd_tt4)" stroke-width="2.2" fill="none" opacity="0.9">
+    <path d="M22 52 C22 28 28 22 52 22 M338 22 C362 22 368 28 368 52 M22 548 C22 572 28 578 52 578 M338 578 C362 578 368 572 368 548"/>
+    <circle cx="32" cy="32" r="4" fill="#fde68a"/><circle cx="358" cy="32" r="4" fill="#fde68a"/>
+    <circle cx="32" cy="568" r="4" fill="#fde68a"/><circle cx="358" cy="568" r="4" fill="#fde68a"/>
+  </g>
+  <g transform="translate(195,556)">
+    <rect x="-44" y="-21" width="88" height="42" rx="21" fill="#120c08" stroke="url(#gd_tt4)" stroke-width="3.2"/>
+    <text x="0" y="8" text-anchor="middle" fill="#fef3c7" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="24" letter-spacing="2">IV</text>
+  </g>
+</svg>

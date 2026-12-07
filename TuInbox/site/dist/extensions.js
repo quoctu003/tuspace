@@ -1,5 +1,6 @@
 import {applySiteSettings,normalizeSettings} from './site-appearance.js';
 import { advancedProfile, collectAdvancedProfile } from './profile-editor.js';
+import { EVENT_THEME_CATALOG } from './event-themes.js';
 import { state, api, mutate, esc, renderRichText, icon, toast, uid, date } from './core.js';
 import { heading, empty } from './views.js';
 let ui,
@@ -416,14 +417,15 @@ function socialLinksAdminPanel() {
 function seasonAdminPanel() {
   const p = state.publicProfile || {};
   const current = p.defaultSeason || 'dong';
+  const curEvent = p.eventTheme || 'default';
   const auto = p.autoSeason !== false;
   const seasons = [
     ['xuan', 'Mùa Xuân', '🌸', 'Hoa đào rơi 3D · Hồng phấn & ngọc bích'],
-    ['ha', 'Mùa Hạ', '☀️', ' Đom đóm nắng vàng · Xanh đại dương'],
+    ['ha', 'Mùa Hạ', '☀️', 'Đom đóm nắng vàng · Xanh đại dương'],
     ['thu', 'Mùa Thu', '🍂', 'Lá phong bay 3D · Cam hổ phách & đỏ thẫm'],
     ['dong', 'Mùa Đông', '❄️', 'Bông tuyết pha lê · Xanh băng & tím ngân hà']
   ];
-  return `<section class="panel season-admin-panel"><h3>Bốn mùa & không gian 3D trang chủ</h3><p class="small-text muted">Chọn mùa hiển thị cho toàn bộ khách truy cập trang chủ 3D. Cảnh 3D tự động đổi bảng màu, hiệu ứng hạt theo mùa và tự giảm chi tiết thông minh trên máy yếu để luôn mượt mà.</p><form id="ext-admin-season"><div class="season-admin-grid">${seasons.map(([key, label, emoji, desc]) => `<label class="season-admin-card ${key} ${current === key ? 'active' : ''}" for="admin-season-${key}"><input id="admin-season-${key}" type="radio" name="defaultSeason" value="${key}" ${current === key ? 'checked' : ''}><span class="season-emoji" aria-hidden="true">${emoji}</span><div><b>${label}</b><small>${desc}</small></div></label>`).join('')}</div><label class="site-checkbox" for="admin-auto-season"><input type="checkbox" id="admin-auto-season" name="autoSeason" ${auto ? 'checked' : ''}>Tự động luân chuyển mượt qua cả bốn mùa trên trang chủ (mỗi 30 giây)</label><p class="error-text" data-form-error role="alert"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Áp dụng mùa cho trang chủ</button><a class="btn outline" href="/" target="_blank" rel="noopener noreferrer">Mở xem trang chủ 3D ↗</a></div></form></section>`;
+  return `<section class="panel season-admin-panel"><h3>Giao diện Sự kiện, Lễ hội &amp; Bốn mùa 3D Trang chủ</h3><p class="small-text muted">Linh hoạt chuyển đổi toàn bộ không gian 3D, hiệu ứng hạt động, khung cảnh lễ hội và bộ 6 lá bài trên trang chủ chỉ với 1 chạm (vẫn giữ trọn vẹn chuyển động 3D 60 FPS mượt mà).</p><form id="ext-admin-season"><h4 class="admin-subhead">1. Chủ đề Sự kiện &amp; Lễ hội 3D</h4><div class="event-admin-grid">${EVENT_THEME_CATALOG.map(([key, label, emoji, desc]) => `<label class="event-admin-card ev-${key} ${curEvent === key ? 'active' : ''}" for="admin-event-${key}"><input id="admin-event-${key}" type="radio" name="eventTheme" value="${key}" ${curEvent === key ? 'checked' : ''}><span class="season-emoji" aria-hidden="true">${emoji}</span><div><b>${label}</b><small>${desc}</small></div></label>`).join('')}</div><h4 class="admin-subhead">2. Bốn mùa Vũ trụ Hoàng Gia (áp dụng khi ở chế độ Mặc định hoặc ngoài ngày lễ)</h4><div class="season-admin-grid">${seasons.map(([key, label, emoji, desc]) => `<label class="season-admin-card ${key} ${current === key ? 'active' : ''}" for="admin-season-${key}"><input id="admin-season-${key}" type="radio" name="defaultSeason" value="${key}" ${current === key ? 'checked' : ''}><span class="season-emoji" aria-hidden="true">${emoji}</span><div><b>${label}</b><small>${desc}</small></div></label>`).join('')}</div><label class="site-checkbox" for="admin-auto-season"><input type="checkbox" id="admin-auto-season" name="autoSeason" ${auto ? 'checked' : ''}>Tự động luân chuyển mượt qua cả bốn mùa trên trang chủ (mỗi 30 giây khi ở giao diện Mặc định)</label><p class="error-text" data-form-error role="alert"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">Áp dụng giao diện cho trang chủ</button><a class="btn outline" data-admin-preview-theme href="/?previewTheme=${encodeURIComponent(curEvent)}" target="_blank" rel="noopener noreferrer">Xem thử giao diện đang chọn ↗</a><a class="btn outline" href="/" target="_blank" rel="noopener noreferrer">Mở trang chủ hiện tại ↗</a></div></form></section>`;
 }
 function websiteSettingsPanel(value) {
  const s=normalizeSettings(value);
@@ -721,6 +723,12 @@ document.addEventListener('change', async e => {
   if (e.target.name === 'defaultSeason' && e.target.closest('#ext-admin-season')) {
     e.target.closest('#ext-admin-season').querySelectorAll('.season-admin-card').forEach(el => el.classList.toggle('active', el.contains(e.target)));
   }
+  if (e.target.name === 'eventTheme' && e.target.closest('#ext-admin-season')) {
+    const formEl = e.target.closest('#ext-admin-season');
+    formEl.querySelectorAll('.event-admin-card').forEach(el => el.classList.toggle('active', el.contains(e.target)));
+    const prevLink = formEl.querySelector('[data-admin-preview-theme]');
+    if (prevLink) prevLink.href = '/?previewTheme=' + encodeURIComponent(e.target.value || 'default');
+  }
   if (e.target.id === 'ext-chat-mode') {
     state.chatMode = e.target.value;
     state.aiChatId = null;
@@ -741,11 +749,12 @@ document.addEventListener('submit', async e => {
     if (f.id === 'ext-admin-season') {
       const savedProfile = await api('admin/season', 'PUT', {
         defaultSeason: data.defaultSeason || 'dong',
-        autoSeason: f.elements.autoSeason.checked
+        autoSeason: f.elements.autoSeason.checked,
+        eventTheme: data.eventTheme || 'default'
       });
       state.publicProfile = savedProfile;
       ui.render();
-      toast('Đã lưu cài đặt bốn mùa cho trang chủ 3D!');
+      toast('Đã cập nhật giao diện sự kiện & bốn mùa cho trang chủ 3D!');
     }
     if (f.id === 'ext-site-settings') {
       data.registrationOpen=f.elements.registrationOpen.checked;

@@ -6,6 +6,8 @@ public static class ProfileValidation
   profile.MotionEnabled=true; // Background motion is automatic; the owner only chooses the palette.
   static void Text(string? text,int max){if(text==null||text.Length>max)throw new InboxFault("Nội dung hồ sơ thiếu hoặc quá dài.");}
   Text(profile.Roles,1000);Text(profile.Languages,300);
+  if(string.IsNullOrWhiteSpace(profile.EventTheme))profile.EventTheme="default";
+  if(!new[]{"default","noel","tet","trungthu","halloween","auto"}.Contains(profile.EventTheme))throw new InboxFault("Giao diện sự kiện không hợp lệ.");
   if(!new[]{"xuan","ha","thu","dong"}.Contains(profile.DefaultSeason))throw new InboxFault("Mùa mặc định không hợp lệ.");
   if(profile.FeaturedProjects==null||profile.SkillGroups==null||profile.Milestones==null||profile.FeaturedProjects.Count>30||profile.SkillGroups.Count>12||profile.Milestones.Count>40)throw new InboxFault("Số mục hồ sơ vượt giới hạn.");
   foreach(var p in profile.FeaturedProjects){if(p==null)throw new InboxFault("Dự án không hợp lệ.");Text(p.Title,150);Text(p.Category,60);Text(p.Description,4000);Text(p.Tags,500);if(string.IsNullOrWhiteSpace(p.Title))throw new InboxFault("Dự án cần tiêu đề.");Link(p.Url,true);Link(p.SourceUrl,false);}

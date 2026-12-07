@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d50';
+} from './royal-mind-games.js?v=3d52';
 import {
   BAU_CUA_MASCOTS,
   ROYAL_SEAL_META,
@@ -21,7 +21,8 @@ import {
   renderStageBanner,
   renderVictoryBurstSvg,
   esc
-} from './royal-game-art.js?v=3d50';
+} from './royal-game-art.js?v=3d52';
+import { getEventCardArtUrl } from './event-themes.js?v=3d52';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -127,7 +128,7 @@ function linkOrphanLabels(root) {
 
 export function renderCardMini(id) {
   const n = CARD_ART_MAP[id] || 1;
-  return `<span class="rgame-card-crest" aria-hidden="true"><img src="cards/card-${n}.webp?v=3d50" alt="" width="39" height="60" decoding="async"></span>`;
+  return `<span class="rgame-card-crest" aria-hidden="true"><img src="${getEventCardArtUrl(n)}" alt="" width="39" height="60" decoding="async"></span>`;
 }
 
 export function renderTrophyIconSvg() {
@@ -383,7 +384,7 @@ export function renderArcadeTabs(currentId) {
   const seals = getRoyalSealsSummary();
   const unlockedSet = new Set(seals.items.filter(i => i.unlocked).map(i => i.id));
   return `<div class="rgame-tabs" role="tablist" aria-label="Chọn lá bài">${GAME_TABS.map(([id, label, cardN]) =>
-    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''} ${unlockedSet.has(id) ? 'is-sealed' : ''}" data-rgame-switch="${id}"><img src="cards/card-${cardN}.webp?v=3d50" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
+    `<button type="button" class="rgame-tab ${id === mappedId ? 'active' : ''} ${unlockedSet.has(id) ? 'is-sealed' : ''}" data-rgame-switch="${id}"><img src="${getEventCardArtUrl(cardN)}" alt="" class="rgame-tab-thumb"><span>${label}</span></button>`
   ).join('')}</div>`;
 }
 

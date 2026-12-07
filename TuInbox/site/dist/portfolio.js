@@ -1,9 +1,10 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d50';
-import {startFx} from './portfolio-fx.js?v=3d50';
-import {initRoyalDeck} from './royal-deck.js?v=3d50';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d50';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d50';
+import {startMotion} from './portfolio-motion.js?v=3d52';
+import {applyEventTheme} from './event-themes.js?v=3d52';
+import {startFx} from './portfolio-fx.js?v=3d52';
+import {initRoyalDeck} from './royal-deck.js?v=3d52';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d52';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d52';
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -314,5 +315,5 @@ function closeProject(){$('#modal').classList.remove('open');lastFocus?.focus();
 $('#mc').addEventListener('click',closeProject);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeProject();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProject();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const list=[...$('#modal').querySelectorAll('button,a[href]')].filter(x=>!x.hidden);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 applyLang(currentLang);
-try{const [publicProfile,settings]=await Promise.all([request('/api/public/profile'),request('/api/public/settings').catch(()=>({}))]);cachedSettings=applySiteSettings(settings);const profile=renderProfile(publicProfile);try{if(!startMotion({...profile,motionQuality:settings.motionQuality}))throw new Error('Motion unavailable');}catch{document.body.classList.remove('motion-ready');document.body.classList.add('motion-paused');}try{const session=await request('/api/session');syncAuthNav(session);}catch{}}
+try{const [publicProfile,settings]=await Promise.all([request('/api/public/profile'),request('/api/public/settings').catch(()=>({}))]);cachedSettings=applySiteSettings(settings);const profile=renderProfile(publicProfile);const previewParam=new URLSearchParams(location.search).get('previewTheme');const effectiveEvent=['default','noel','tet','trungthu','halloween','auto'].includes(previewParam)?previewParam:(profile.eventTheme||'default');try{applyEventTheme(effectiveEvent);}catch{}try{if(!startMotion({...profile,eventTheme:effectiveEvent,motionQuality:settings.motionQuality}))throw new Error('Motion unavailable');}catch{document.body.classList.remove('motion-ready');document.body.classList.add('motion-paused');}try{const session=await request('/api/session');syncAuthNav(session);}catch{}}
 catch(error){const status=$('#profile-status');if(status){status.hidden=false;status.textContent=error.message;}}

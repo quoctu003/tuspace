@@ -127,9 +127,11 @@ try{
  state.admin={counts:{accounts:2,shops:2,conversations:0,channels:0,loungePosts:2,guestbookEntries:2,pendingBookings:1},deployment:{environment:'Development',geminiConfigured:false},accounts:[{id:'demo-owner',name:'Owner',userName:'qa-owner',isSiteOwner:true,createdAt:new Date().toISOString()},{id:'other',name:'Member',email:'member@example.test',createdAt:new Date().toISOString(),disabled:false}]};await navigate('admin');check(document.querySelector('.admin-table')&&document.querySelectorAll('[data-action="admin-toggle"]').length===1,'admin interface protects sole owner and manages other accounts');
  check(!document.querySelector('[data-social-app]'),'admin page removes retired Meta OAuth app setup');
  check(document.querySelector('#ext-site-settings')&&document.querySelector('#site-registration').checked,'owner receives global appearance and registration editor');
- check(document.querySelector('#ext-admin-season')&&document.querySelectorAll('#ext-admin-season [name="defaultSeason"]').length===4,'admin page exposes four-season homepage picker');
- document.querySelector('#admin-season-xuan').click();document.querySelector('#admin-auto-season').checked=false;submit('#ext-admin-season');await tick();
- check(state.publicProfile.defaultSeason==='xuan'&&state.publicProfile.autoSeason===false,'admin saves four-season homepage choice directly from admin page');
+ check(document.querySelector('#ext-admin-season')&&document.querySelectorAll('#ext-admin-season [name="defaultSeason"]').length===4&&document.querySelectorAll('#ext-admin-season [name="eventTheme"]').length===6,'admin page exposes four-season and 6-mode event theme homepage picker');
+ document.querySelector('#admin-event-noel').click();document.querySelector('#admin-season-xuan').click();document.querySelector('#admin-auto-season').checked=false;submit('#ext-admin-season');await tick();
+ check(state.publicProfile.defaultSeason==='xuan'&&state.publicProfile.autoSeason===false&&state.publicProfile.eventTheme==='noel','admin saves event theme and four-season homepage choice directly from admin page');
+ document.querySelector('#admin-event-tet').click();submit('#ext-admin-season');await tick();
+ check(state.publicProfile.eventTheme==='tet','admin can flexibly switch homepage 3D theme to Tet Nguyen Dan');
  input('#admin-social-tiktok','@quoctu003');input('#admin-social-instagram','quoctu.ig');submit('#ext-admin-socials');await tick();
  check(state.publicProfile.tikTok==='https://www.tiktok.com/@quoctu003'&&state.publicProfile.instagram==='https://www.instagram.com/quoctu.ig','admin updates homepage social logo links directly from admin hub');
  check(document.querySelector('#ext-admin-avatar')&&document.querySelector('#ext-admin-quick-profile'),'admin hub exposes 1-click avatar studio and quick homepage editor');
