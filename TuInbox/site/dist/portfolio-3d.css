@@ -4469,12 +4469,13 @@ html[data-event-theme="default"][data-season="dong"] .marq span::after{content:"
 @media(min-width:1100px){
   nav{width:min(1220px,calc(100% - 40px))!important;max-width:1220px!important}
 }
+[data-open-cmdk][hidden],.nav-cmdk-btn[hidden]{display:none!important}
 .nav-cmdk-btn{
   padding:5.5px 9px!important;min-width:0;border-radius:999px;
-  background:rgba(15,23,42,.62);border:1px solid color-mix(in srgb,var(--a) 36%,rgba(255,255,255,.16));
+  background:rgba(15,23,42,.72);border:1px solid color-mix(in srgb,var(--c,#fef08a) 46%,rgba(255,255,255,.2));
 }
 .nav-cmdk-btn kbd{
-  font:700 11px/1 var(--head,system-ui);letter-spacing:.03em;color:var(--c,#fff);
+  font:700 11px/1 var(--head,system-ui);letter-spacing:.03em;color:var(--c,#fef08a);
 }
 @media(max-width:920px){
   .nav-cmdk-btn{display:none!important}
@@ -4514,6 +4515,16 @@ html[data-event-theme="default"][data-season="dong"] .marq span::after{content:"
   color:#f8fafc;font:500 14.5px/1.35 var(--body,system-ui);
 }
 .cmdk-input::placeholder{color:rgba(148,163,184,.78)}
+.cmdk-save-pill{
+  flex-shrink:0;padding:5px 10px;border-radius:999px;cursor:pointer;
+  font:700 11.5px/1.2 var(--head,system-ui);color:#041524;
+  background:linear-gradient(120deg,#fef08a,#38bdf8);border:1px solid #ffffff;
+  transition:transform .18s,opacity .2s;
+}
+.cmdk-save-pill:hover{transform:translateY(-1px)}
+.cmdk-save-pill.is-saved{
+  background:linear-gradient(120deg,#86efac,#34d399);color:#031c10;
+}
 .cmdk-audio-pill{
   flex-shrink:0;padding:5px 10px;border-radius:999px;cursor:pointer;
   font:700 11.5px/1.2 var(--head,system-ui);color:#e2e8f0;

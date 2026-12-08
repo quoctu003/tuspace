@@ -431,13 +431,102 @@ function websiteSettingsPanel(value) {
  const s=normalizeSettings(value);
  return `<section class="panel site-settings-panel"><h3>Giao diện & quyền truy cập</h3><p class="small-text muted">Cài đặt chung do chủ website quản lý. Chỉnh CV, ảnh, dự án và bốn mùa tại Trang cá nhân & CV.</p><form id="ext-site-settings"><div class="two-fields">${ui.field('Tên ứng dụng','productName',s.productName,'text','required maxlength="60"')}<div class="field"><label for="site-accent">Màu không gian làm việc</label><select id="site-accent" name="accentTheme">${[['cyan','Neon xanh ngọc'],['violet','Neon tím'],['emerald','Neon lục']].map(([id,label])=>`<option value="${id}" ${s.accentTheme===id?'selected':''}>${label}</option>`).join('')}</select></div></div><div class="field"><label for="site-quality">Hiệu ứng trang chủ</label><select id="site-quality" name="motionQuality"><option value="auto" ${s.motionQuality==='auto'?'selected':''}>Tự điều chỉnh theo thiết bị</option><option value="light" ${s.motionQuality==='light'?'selected':''}>Nhẹ — ít vật thể hơn, giữ nền động</option></select></div>${ui.field('Thông báo công khai (tối đa 300 ký tự)','announcement',s.announcement,'text','maxlength="300"')}<label class="site-checkbox" for="site-registration"><input type="checkbox" id="site-registration" name="registrationOpen" ${s.registrationOpen?'checked':''}>Cho phép người khác đăng ký tài khoản</label><p class="small-text muted">Tắt đăng ký vẫn cho phép các tài khoản hiện có đăng nhập. Tài khoản mới không có quyền quản trị website.</p><p class="error-text" data-form-error role="alert"></p><button class="btn primary" type="submit">Lưu cài đặt website</button></form></section>`;
 }
+function stripAdminFold(s) {
+  return String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+}
+
+const ADMIN_QUICK_WORLDS = [
+  ['default', '', '✨ Vũ Trụ', 'Vũ Trụ Hoàng Gia · Hành Tinh Pha Lê Saturn 3D', 'Giao diện gốc với vành đai pha lê 3D & lõi đa diện'],
+  ['noel', '', '🎄 Noel 3D', 'Giáng Sinh An Lành 3D · Cây Thông Tuyết & Tuần Lộc', 'Bão tuyết pha lê 3 lớp, nệm tuyết 3D, hộp quà & bộ bài Noel'],
+  ['tet', '', '🧧 Tết 3D', 'Tết Nguyên Đán · Xuân Phú Quý & Pháo Hoa 3D', 'Đèn kéo quân lụa đỏ nút Cát Tường, Múa Lân, đào mai & bộ bài Tết'],
+  ['trungthu', '', '🏮 Trung Thu', 'Tết Trung Thu · Đêm Trăng Rằm & Đèn Ông Sao 3D', 'Trăng rằm hố thiên thạch, sóng nước vàng, Cây Đa, Thỏ Ngọc & bộ bài Cung Trăng'],
+  ['halloween', '', '🎃 Halloween', 'Halloween · Đêm Hội Huyền Bí & Lâu Đài 3D', 'Bí ngô khắc nổi ánh nến, lửa Ma Trơi 3D, sương tím & bộ bài Gothic'],
+  ['default', 'xuan', '🌸 Xuân', 'Bốn Mùa Vũ Trụ · Mùa Xuân Đào Ngọc', 'Cánh hoa anh đào bay 3D & sắc hồng ngọc lục bảo'],
+  ['default', 'ha', '☀️ Hạ', 'Bốn Mùa Vũ Trụ · Mùa Hạ Nắng Vàng Đại Dương', 'Đom đóm ánh dương bay lên 3D & sắc xanh ngọc lam'],
+  ['default', 'thu', '🍂 Thu', 'Bốn Mùa Vũ Trụ · Mùa Thu Lá Phong Hổ Phách', 'Lá phong đỏ xoay 3D & ánh cam chiều thu'],
+  ['default', 'dong', '❄️ Đông', 'Bốn Mùa Vũ Trụ · Mùa Đông Tinh Thể Băng', 'Hoa tuyết 6 cạnh xoay 3D & sắc lam ngân hà'],
+  ['auto', '', '🗓️ Tự động lễ', 'Tự Động Theo Ngày Lễ Trong Năm', 'Tự nhận diện Giáng Sinh, Tết, Trung Thu, Halloween theo lịch thực']
+];
+
+function buildAdminControlCommands() {
+  const p = state.publicProfile || {};
+  const curEv = p.eventTheme || 'default';
+  const curSea = p.defaultSeason || 'dong';
+  const autoSea = p.autoSeason !== false;
+  const worldCmds = ADMIN_QUICK_WORLDS.map(([ev, sea, chip, title, sub]) => {
+    const active = sea ? (curEv === 'default' && !autoSea && curSea === sea) : (curEv === ev && (!sea && (ev !== 'default' || autoSea)));
+    return {
+      group: 'Đổi & xuất bản trực tiếp 9 Thế giới 3D & Bốn mùa',
+      icon: chip.split(' ')[0],
+      title,
+      sub,
+      badge: active ? 'Đang áp dụng' : 'Áp dụng 1 chạm',
+      action: 'admin-cmdk-world',
+      ev,
+      sea
+    };
+  });
+  const navCmds = [
+    ['Quản trị hệ thống (Quyền Admin)', '⚙️', 'Trang Quản Trị Hệ Thống', 'Quản lý tài khoản, giao diện 3D, mạng xã hội & bảo mật', 'Admin', '#admin'],
+    ['Quản trị hệ thống (Quyền Admin)', '📝', 'Chỉnh Sửa Hồ Sơ, Dự Án, Kỹ Năng & CV', 'Cập nhật ảnh đại diện 3D, dự án nổi bật và lộ trình sự nghiệp', 'Owner', '#profile'],
+    ['Quản trị hệ thống (Quyền Admin)', '🤖', 'Cài Đặt Model Gemini AI & Khóa API', 'Chuyển model AI trực tiếp & quản lý kết nối Gemini', 'AI', '#settings'],
+    ['Quản trị hệ thống (Quyền Admin)', '📅', 'Duyệt Lịch Hẹn & Tường Lưu Bút Số', 'Kiểm tra lịch hẹn chờ xác nhận và lời chúc từ khách ghé thăm', 'Connect', '#connect'],
+    ['Quản trị hệ thống (Quyền Admin)', '💬', 'Phòng Chat & Tin Nhắn Từ Trang Chủ', 'Trả lời trực tiếp tin nhắn khách gửi từ widget trang chủ', 'Live', '#lounge'],
+    ['Quản trị hệ thống (Quyền Admin)', '🌌', 'Mở Xem Trực Tiếp Trang Chủ 3D', 'Kiểm tra ngay không gian 3D & Sảnh 6 Lá Bài ngoài trang chủ', 'Trang chủ ↗', '/'],
+    ['Quản trị hệ thống (Quyền Admin)', '📄', 'Mở Xem Hồ Sơ CV Chuyên Nghiệp & Mã QR', 'Xem bản CV công khai đồng bộ chủ đề & danh thiếp .VCF', 'CV ↗', 'cv.html']
+  ].map(([group, ic, title, sub, badge, href]) => ({ group, icon: ic, title, sub, badge, action: 'admin-cmdk-goto', href }));
+  return [...worldCmds, ...navCmds];
+}
+
+function renderAdminControlListHtml(query = '') {
+  const q = stripAdminFold(query).trim();
+  const cmds = buildAdminControlCommands().filter(c => !q || stripAdminFold(`${c.title} ${c.sub} ${c.group} ${c.badge}`).includes(q));
+  if (!cmds.length) return `<p class="muted small-text" style="padding:18px;text-align:center">Không tìm thấy lệnh khớp với “${esc(query)}”.</p>`;
+  let lastGroup = '';
+  const out = [];
+  for (const c of cmds) {
+    if (c.group !== lastGroup) {
+      lastGroup = c.group;
+      out.push(`<div class="admin-cmdk-group">${esc(c.group)}</div>`);
+    }
+    if (c.action === 'admin-cmdk-world') {
+      out.push(`<button type="button" class="admin-cmdk-row ${c.badge === 'Đang áp dụng' ? 'active' : ''}" data-action="admin-cmdk-world" data-ev="${esc(c.ev)}" data-sea="${esc(c.sea)}"><span class="admin-cmdk-ico">${c.icon}</span><span class="admin-cmdk-copy"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></span><span class="admin-cmdk-badge">${esc(c.badge)}</span></button>`);
+    } else {
+      const isExt = !c.href.startsWith('#');
+      out.push(`<a class="admin-cmdk-row" href="${esc(c.href)}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : 'data-action="close-modal"'}><span class="admin-cmdk-ico">${c.icon}</span><span class="admin-cmdk-copy"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></span><span class="admin-cmdk-badge">${esc(c.badge)}</span></a>`);
+    }
+  }
+  return out.join('');
+}
+
+function renderAdminControlModalBody(query = '') {
+  const p = state.publicProfile || {};
+  const curEv = p.eventTheme || 'default';
+  const curSea = p.defaultSeason || 'dong';
+  const autoSea = p.autoSeason !== false;
+  const chips = ADMIN_QUICK_WORLDS.map(([ev, sea, label]) => {
+    const active = sea ? (curEv === 'default' && !autoSea && curSea === sea) : (curEv === ev && (!sea && (ev !== 'default' || autoSea)));
+    return `<button type="button" class="admin-cmdk-chip ${active ? 'active' : ''}" data-action="admin-cmdk-world" data-ev="${esc(ev)}" data-sea="${esc(sea)}">${label}</button>`;
+  }).join('');
+  return `<div class="admin-cmdk-wrap" id="admin-cmdk-root"><div class="search-input">${icon('search')}<input id="admin-cmdk-input" value="${esc(query)}" placeholder="Tìm nhanh thế giới 3D (Noel, Tết, Trung Thu, Xuân...), cài đặt quản trị..." autocomplete="off"></div><div class="admin-cmdk-strip" id="admin-cmdk-strip">${chips}</div><div class="admin-cmdk-list" id="admin-cmdk-list">${renderAdminControlListHtml(query)}</div><div class="admin-cmdk-foot"><span>🔒 Khu vực dành riêng cho Admin chủ website · Bấm vào chủ đề bất kỳ để xuất bản ngay ra Trang chủ 3D</span><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Xem Trang chủ 3D ↗</a></div></div>`;
+}
+
+async function openAdminControlPanel() {
+  if (!state.session?.isSiteOwner) return;
+  if (!state.publicProfile) {
+    try { await loadProfile(); } catch {}
+  }
+  ui.modal('🔒 Bảng điều khiển Quản trị · Spotlight 3D', renderAdminControlModalBody(''), true);
+  setTimeout(() => document.querySelector('#admin-cmdk-input')?.focus(), 35);
+}
+
 export function adminView() {
   if (!state.session.isSiteOwner) return empty('Khu vực quản trị', 'Chỉ chủ website được mở trang này.', 'lock');
   const data = state.admin;
   if (!data) return '<div class="page-content">' + heading('Quản trị Tú Space', 'Tải thông tin hệ thống để bắt đầu.') + '<button class="btn primary" data-action="admin-refresh">Tải thông tin</button></div>';
   const c = data.counts,
     d = data.deployment;
-  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lịch chờ duyệt', c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${seasonAdminPanel()}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="admin-control-panel">✦ Bảng điều khiển 3D</button><button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button></div>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lịch chờ duyệt', c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline small" type="button" data-action="admin-control-panel">✦ Mở Spotlight 3D</button><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${seasonAdminPanel()}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
 }
 export const extraViews = {
   music: musicView,
@@ -449,6 +538,31 @@ document.addEventListener('click', async e => {
   const button = e.target.closest('[data-action]');
   if (!button) return;
   try {
+    if (button.dataset.action === 'admin-control-panel') {
+      if (!state.session?.isSiteOwner) return;
+      await openAdminControlPanel();
+    }
+    if (button.dataset.action === 'admin-cmdk-world') {
+      if (!state.session?.isSiteOwner) return;
+      const ev = button.dataset.ev || 'default';
+      const sea = button.dataset.sea || '';
+      const curSea = sea || state.publicProfile?.defaultSeason || 'dong';
+      const autoSeason = sea ? false : (state.publicProfile?.autoSeason !== false);
+      const savedProfile = await api('admin/season', 'PUT', {
+        eventTheme: ev,
+        defaultSeason: curSea,
+        autoSeason
+      });
+      state.publicProfile = savedProfile;
+      const curQuery = document.querySelector('#admin-cmdk-input')?.value || '';
+      const rootEl = document.querySelector('#admin-cmdk-root');
+      if (rootEl) {
+        rootEl.outerHTML = renderAdminControlModalBody(curQuery);
+        document.querySelector('#admin-cmdk-input')?.focus();
+      }
+      if (state.route === 'admin') ui.render();
+      toast('Đã áp dụng giao diện 3D mới cho toàn bộ Trang chủ & CV!');
+    }
     if (button.dataset.action === 'admin-refresh') {
       await loadAdmin();
       ui.render();
@@ -636,6 +750,10 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'ext-chat-input') state.chatDraft = e.target.value;
+  if (e.target.id === 'admin-cmdk-input' && state.session?.isSiteOwner) {
+    const listBox = document.querySelector('#admin-cmdk-list');
+    if (listBox) listBox.innerHTML = renderAdminControlListHtml(e.target.value || '');
+  }
   if (e.target.matches?.('[data-avatar-zoom]')) {
     avatarDraft.zoom = Number(e.target.value) || 1.12;
     renderAvatarCanvas();

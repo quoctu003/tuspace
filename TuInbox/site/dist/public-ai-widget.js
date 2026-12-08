@@ -122,7 +122,7 @@ export function initPublicAiWidget() {
           </div>
         </div>
         <div class="pai-head-actions">
-          <button type="button" class="pai-icon-btn" data-open-cmdk title="Bảng lệnh nhanh &amp; Đổi 9 Thế giới 3D (Ctrl+K)" aria-label="Bảng lệnh nhanh">⌘</button>
+          <button type="button" class="pai-icon-btn" data-open-cmdk hidden title="Bảng điều khiển Admin &amp; Đổi 9 Thế giới 3D (Ctrl+K)" aria-label="Bảng điều khiển Admin">⌘</button>
           <button type="button" class="pai-icon-btn" data-pai-export title="Tải nội dung trò chuyện (.md)" aria-label="Tải trò chuyện">⬇</button>
           <button type="button" class="pai-icon-btn" data-pai-clear title="Làm mới cuộc trò chuyện" aria-label="Làm mới cuộc trò chuyện">↺</button>
           <button type="button" class="pai-icon-btn" data-pai-close title="Thu gọn" aria-label="Đóng cửa sổ">×</button>

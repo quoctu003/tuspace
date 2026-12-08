@@ -1,9 +1,9 @@
 // Tú Space Command Palette (Ctrl+K / ⌘K) + Live 3D World Switcher + Procedural WebAudio 3D Soundscape + Instant vCard (.VCF)
 // Zero external dependencies, zero page-load network calls, zero extra <canvas> elements.
 
-import { applyEventTheme } from './event-themes.js?v=3d64';
-import { startMotion } from './portfolio-motion.js?v=3d64';
-import { openVisitorToolkit, stripViAccents } from './visitor-toolkit.js?v=3d64';
+import { applyEventTheme } from './event-themes.js?v=3d65';
+import { startMotion } from './portfolio-motion.js?v=3d65';
+import { openVisitorToolkit, stripViAccents } from './visitor-toolkit.js?v=3d65';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -192,21 +192,56 @@ export function downloadCreatorVCard(profile = {}) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+let adminAuthorized = false;
+let adminCsrf = '';
 let openCmdkFn = null;
+let closeCmdkFn = null;
+
+export function isCommandPaletteAdmin() {
+  return adminAuthorized;
+}
+
+export function setCommandPaletteAdmin(isAdmin, csrf = '') {
+  adminAuthorized = Boolean(isAdmin);
+  adminCsrf = String(csrf || '');
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('[data-open-cmdk]').forEach(el => {
+      el.hidden = !adminAuthorized;
+    });
+  }
+  if (!adminAuthorized) {
+    closeCmdkFn?.();
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent('tuspace:admin-access', { detail: { isAdmin: adminAuthorized } }));
+    } catch {}
+  }
+}
+
 export function openCommandPalette() {
+  if (!adminAuthorized) return;
   openCmdkFn?.();
 }
 
 export function initCommandPalette(getProfileFn) {
   if (typeof document === 'undefined' || !document.body) return;
+  document.querySelectorAll('[data-open-cmdk]').forEach(el => {
+    el.hidden = !adminAuthorized;
+  });
   if (document.getElementById('tuspace-cmdk')) return;
 
   let selectedIdx = 0;
   let query = '';
   let filtered = [];
+  let previewSeason = '';
+  let saveStateLabel = '';
 
   const switchWorldLive = (eventTheme, season) => {
+    if (!adminAuthorized) return;
     const prof = (typeof getProfileFn === 'function' ? getProfileFn() : null) || {};
+    previewSeason = season || '';
+    saveStateLabel = '';
     applyEventTheme(eventTheme);
     startMotion({
       ...prof,
@@ -214,6 +249,41 @@ export function initCommandPalette(getProfileFn) {
       ...(season ? { defaultSeason: season, autoSeason: false } : {})
     });
     if (ambientAudio.playing) ambientAudio.retune(eventTheme);
+  };
+
+  const saveThemeGlobally = async () => {
+    if (!adminAuthorized) return;
+    const prof = (typeof getProfileFn === 'function' ? getProfileFn() : null) || {};
+    const curTheme = document.documentElement.dataset.eventTheme || 'default';
+    const curSeason = previewSeason || document.documentElement.dataset.season || prof.defaultSeason || 'dong';
+    const autoSeason = previewSeason ? false : (prof.autoSeason !== false);
+    saveStateLabel = 'saving';
+    renderWorldStrip();
+    try {
+      const res = await fetch('/api/admin/season', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(adminCsrf ? { 'X-CSRF-TOKEN': adminCsrf } : {})
+        },
+        body: JSON.stringify({
+          eventTheme: curTheme,
+          defaultSeason: curSeason,
+          autoSeason
+        })
+      });
+      saveStateLabel = res.ok ? 'saved' : 'error';
+    } catch {
+      saveStateLabel = 'error';
+    }
+    renderWorldStrip();
+    setTimeout(() => {
+      if (saveStateLabel === 'saved' || saveStateLabel === 'error') {
+        saveStateLabel = '';
+        if (!modal.hidden) renderWorldStrip();
+      }
+    }, 2200);
   };
 
   const launchDeckGame = gameId => {
@@ -425,6 +495,22 @@ export function initCommandPalette(getProfileFn) {
         run: () => launchDeckGame('riddle')
       },
       {
+        group: 'Quản trị hệ thống (Quyền Admin)',
+        icon: '⚙️',
+        title: 'Mở Trang Quản Trị Hệ Thống (Admin Studio)',
+        sub: 'Quản lý tài khoản, lịch hẹn, giao diện 3D mặc định & cài đặt toàn trang',
+        badge: 'Admin',
+        run: () => { location.href = 'app.html#admin'; }
+      },
+      {
+        group: 'Quản trị hệ thống (Quyền Admin)',
+        icon: '📝',
+        title: 'Chỉnh Sửa Hồ Sơ, Dự Án, Kỹ Năng & CV',
+        sub: 'Cập nhật ảnh đại diện 3D, nội dung trang chủ & hồ sơ công khai',
+        badge: 'Owner',
+        run: () => { location.href = 'app.html#profile'; }
+      },
+      {
         group: 'Sảnh 6 Lá Bài Hoàng Gia 3D',
         icon: '👑',
         title: 'Lá Bài VI · Đấu Trường Tri Thức 15 Tầng Tháp',
@@ -441,20 +527,21 @@ export function initCommandPalette(getProfileFn) {
   modal.hidden = true;
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', 'Bảng lệnh nhanh Tú Space Spotlight');
+  modal.setAttribute('aria-label', 'Bảng điều khiển Quản trị Admin · Tú Space Spotlight 3D');
   modal.innerHTML = `
     <div class="cmdk-box glass">
       <header class="cmdk-head">
         <svg class="cmdk-search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
-        <input type="text" id="cmdk-input" class="cmdk-input" autocomplete="off" spellcheck="false" placeholder="Tìm nhanh giao diện 3D (Noel, Tết, Trung Thu...), tiện ích, trò chơi, âm thanh...">
+        <input type="text" id="cmdk-input" class="cmdk-input" autocomplete="off" spellcheck="false" placeholder="Bảng điều khiển Admin: Đổi & lưu 9 thế giới 3D, âm thanh, quản trị...">
+        <button type="button" class="cmdk-save-pill" id="cmdk-save-global" title="Lưu giao diện 3D đang xem áp dụng cho toàn bộ khách truy cập">💾 Lưu toàn trang</button>
         <button type="button" class="cmdk-audio-pill" id="cmdk-audio-toggle" title="Bật/tắt âm thanh không gian 3D">🎵 Âm thanh 3D</button>
         <kbd class="cmdk-esc" data-cmdk-close title="Đóng (Esc)">ESC</kbd>
       </header>
-      <div class="cmdk-quick-worlds" id="cmdk-world-strip" aria-label="Đổi nhanh thế giới 3D"></div>
+      <div class="cmdk-quick-worlds" id="cmdk-world-strip" aria-label="Đổi nhanh thế giới 3D (Quyền Admin)"></div>
       <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
       <footer class="cmdk-foot">
         <span><kbd>↑</kbd><kbd>↓</kbd> Di chuyển · <kbd>Enter</kbd> Mở ngay · <kbd>Ctrl</kbd>+<kbd>K</kbd> Bật/Tắt</span>
-        <span class="cmdk-foot-brand">✦ Tú Space Spotlight 3D</span>
+        <span class="cmdk-foot-brand">🔒 Quyền Admin · Tú Space Spotlight 3D</span>
       </footer>
     </div>
   `;
@@ -464,6 +551,7 @@ export function initCommandPalette(getProfileFn) {
   const listEl = modal.querySelector('#cmdk-list');
   const worldStripEl = modal.querySelector('#cmdk-world-strip');
   const audioBtn = modal.querySelector('#cmdk-audio-toggle');
+  const saveBtn = modal.querySelector('#cmdk-save-global');
 
   const QUICK_WORLDS = [
     ['default', '', '✨ Vũ Trụ'],
@@ -488,6 +576,17 @@ export function initCommandPalette(getProfileFn) {
       audioBtn.classList.toggle('active', ambientAudio.playing);
       audioBtn.textContent = ambientAudio.playing ? '🔊 Đang phát 3D' : '🎵 Âm thanh 3D';
     }
+    if (saveBtn) {
+      saveBtn.disabled = saveStateLabel === 'saving';
+      saveBtn.classList.toggle('is-saved', saveStateLabel === 'saved');
+      saveBtn.textContent = saveStateLabel === 'saving'
+        ? '⏳ Đang lưu...'
+        : saveStateLabel === 'saved'
+        ? '✓ Đã lưu toàn trang'
+        : saveStateLabel === 'error'
+        ? '⚠ Chưa lưu được'
+        : '💾 Lưu toàn trang';
+    }
   }
 
   function renderList() {
@@ -499,7 +598,7 @@ export function initCommandPalette(getProfileFn) {
     if (selectedIdx >= filtered.length) selectedIdx = 0;
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div class="cmdk-empty">Không tìm thấy lệnh khớp với “${esc(query)}” — hãy thử gõ <b>Noel</b>, <b>Tết</b>, <b>VietQR</b>, <b>JSON</b> hoặc <b>Caro</b>.</div>`;
+      listEl.innerHTML = `<div class="cmdk-empty">Không tìm thấy lệnh khớp với “${esc(query)}” — hãy thử gõ <b>Noel</b>, <b>Tết</b>, <b>Quản trị</b>, <b>JSON</b> hoặc <b>Caro</b>.</div>`;
       return;
     }
 
@@ -527,6 +626,7 @@ export function initCommandPalette(getProfileFn) {
   }
 
   function open() {
+    if (!adminAuthorized) return;
     modal.hidden = false;
     modal.classList.add('open');
     query = '';
@@ -544,6 +644,7 @@ export function initCommandPalette(getProfileFn) {
   }
 
   function executeIndex(idx) {
+    if (!adminAuthorized) return;
     const cmd = filtered[idx];
     if (!cmd) return;
     close();
@@ -551,6 +652,7 @@ export function initCommandPalette(getProfileFn) {
   }
 
   openCmdkFn = open;
+  closeCmdkFn = close;
 
   inputEl?.addEventListener('input', e => {
     query = e.target.value || '';
@@ -563,11 +665,19 @@ export function initCommandPalette(getProfileFn) {
       close();
       return;
     }
+    if (!adminAuthorized) {
+      close();
+      return;
+    }
     const worldChip = e.target.closest('[data-cmdk-ev]');
     if (worldChip) {
       switchWorldLive(worldChip.dataset.cmdkEv, worldChip.dataset.cmdkSea || undefined);
       renderWorldStrip();
       renderList();
+      return;
+    }
+    if (e.target.closest('#cmdk-save-global')) {
+      saveThemeGlobally();
       return;
     }
     if (e.target.closest('#cmdk-audio-toggle')) {
@@ -587,12 +697,14 @@ export function initCommandPalette(getProfileFn) {
     const trigger = e.target.closest('[data-open-cmdk]');
     if (trigger) {
       e.preventDefault();
+      if (!adminAuthorized) return;
       open();
     }
   });
 
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (!adminAuthorized) return;
       e.preventDefault();
       if (modal.hidden) open();
       else close();

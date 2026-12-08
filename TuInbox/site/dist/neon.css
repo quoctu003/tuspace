@@ -511,3 +511,57 @@ html[data-event-theme="halloween"] body.neon.cv-page:not(.light){
  font-size:.62rem;font-weight:800;letter-spacing:.04em;
  color:#041522;background:var(--green,#65eadb);
 }
+
+/* Admin-Only Spotlight 3D Control Panel Modal inside Workspace */
+.admin-cmdk-topbtn{
+ border-color:color-mix(in srgb,var(--green,#65eadb) 48%,var(--line));
+ color:var(--green,#65eadb);font-weight:700;
+}
+.admin-cmdk-wrap{display:flex;flex-direction:column;gap:12px}
+.admin-cmdk-strip{
+ display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:14px;
+ background:var(--bg);border:1px solid var(--line);
+}
+.admin-cmdk-chip{
+ padding:5.5px 11px;border-radius:999px;cursor:pointer;font-size:.78rem;font-weight:600;
+ color:var(--text);background:var(--paper);border:1px solid var(--line);
+ transition:border-color .18s,background .18s,color .18s;
+}
+.admin-cmdk-chip:hover{border-color:var(--green,#65eadb)}
+.admin-cmdk-chip.active{
+ color:#041522;font-weight:800;background:var(--green,#65eadb);border-color:var(--green,#65eadb);
+}
+.admin-cmdk-list{
+ max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:4px;
+}
+.admin-cmdk-group{
+ padding:8px 6px 2px;font-size:.7rem;font-weight:800;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--green,#65eadb);
+}
+.admin-cmdk-row{
+ display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border-radius:12px;
+ border:1px solid var(--line);background:var(--paper);color:var(--text);
+ text-align:left;text-decoration:none;cursor:pointer;transition:border-color .16s,background .16s;
+}
+.admin-cmdk-row:hover,.admin-cmdk-row.active{
+ border-color:var(--green,#65eadb);
+ background:color-mix(in srgb,var(--green,#65eadb) 10%,var(--paper));
+}
+.admin-cmdk-ico{
+ width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+ font-size:17px;background:var(--bg);border:1px solid var(--line);
+}
+.admin-cmdk-copy{flex:1;min-width:0}
+.admin-cmdk-copy b{display:block;font-size:.86rem;line-height:1.3}
+.admin-cmdk-copy small{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+.admin-cmdk-badge{
+ flex-shrink:0;padding:3px 9px;border-radius:999px;font-size:.69rem;font-weight:700;
+ color:var(--green,#65eadb);background:var(--bg);border:1px solid var(--line);
+}
+.admin-cmdk-row.active .admin-cmdk-badge{
+ color:#041522;background:var(--green,#65eadb);border-color:var(--green,#65eadb);
+}
+.admin-cmdk-foot{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding-top:8px;border-top:1px solid var(--line);font-size:.76rem;color:var(--muted);
+}

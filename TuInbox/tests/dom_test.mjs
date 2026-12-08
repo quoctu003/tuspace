@@ -21,7 +21,7 @@ try{
  const stream=EventSource.instances.at(-1);stream.readyState=1;stream.onopen();await tick();
  check(document.querySelector('#inbox-live').dataset.status==='live','SSE reconnect refreshes data and displays live status');
  check(document.querySelector('[href="#music"]')&&document.querySelector('[href="#chatbot"]'),'music and assistant appear in navigation');
- check(!document.querySelector('[href="#profile"]'),'ordinary account does not receive public CV edit menu');
+ check(!document.querySelector('[href="#profile"]')&&!document.querySelector('[data-action="admin-control-panel"]'),'ordinary account does not receive public CV edit menu or 3D Admin Control Panel');
 
  // 1. Lounge real-time room chat, reactions & 1-1 DM draft isolation
  await navigate('lounge');await tick();
@@ -132,6 +132,11 @@ try{
  check(state.publicProfile.defaultSeason==='xuan'&&state.publicProfile.autoSeason===false&&state.publicProfile.eventTheme==='noel','admin saves event theme and four-season homepage choice directly from admin page');
  document.querySelector('#admin-event-tet').click();submit('#ext-admin-season');await tick();
  check(state.publicProfile.eventTheme==='tet','admin can flexibly switch homepage 3D theme to Tet Nguyen Dan');
+ click('[data-action="admin-control-panel"]');await tick();
+ check(Boolean(document.querySelector('#admin-cmdk-root'))&&document.querySelectorAll('#admin-cmdk-strip [data-action="admin-cmdk-world"]').length===10,'admin workspace exposes 3D Spotlight Control Panel exclusively to site owner');
+ click('#admin-cmdk-strip [data-action="admin-cmdk-world"][data-ev="trungthu"]');await tick();
+ check(state.publicProfile.eventTheme==='trungthu','admin 3D Spotlight Control Panel publishes selected 3D world directly');
+ click('[data-action="close-modal"]');await tick();
  input('#admin-social-tiktok','@quoctu003');input('#admin-social-instagram','quoctu.ig');submit('#ext-admin-socials');await tick();
  check(state.publicProfile.tikTok==='https://www.tiktok.com/@quoctu003'&&state.publicProfile.instagram==='https://www.instagram.com/quoctu.ig','admin updates homepage social logo links directly from admin hub');
  check(document.querySelector('#ext-admin-avatar')&&document.querySelector('#ext-admin-quick-profile'),'admin hub exposes 1-click avatar studio and quick homepage editor');

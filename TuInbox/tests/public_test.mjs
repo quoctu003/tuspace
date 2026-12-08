@@ -6,6 +6,7 @@ import {WONDER_QUIZ,OPTICAL_ILLUSIONS,SPOT_DIFF_PUZZLES,renderSpotDiffPairSvg} f
 import {TRIVIA_BANK} from '../site/dist/royal-mind-games.js';
 import {resolveEventTheme} from '../site/dist/portfolio-motion.js';
 import {applyEventTheme} from '../site/dist/event-themes.js';
+import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d65';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
 check(resolveEventTheme('auto',new Date(2026,11,24))==='noel'&&resolveEventTheme('auto',new Date(2026,0,28))==='tet'&&resolveEventTheme('default')==='default','event theme resolver maps calendar holidays and preserves default Royal Cosmic theme');
 check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
@@ -101,10 +102,16 @@ for(const page of ['index.html','cv.html']){
   applyEventTheme('default');
   check(document.documentElement.dataset.eventTheme==='default'&&document.querySelector('.rdeck-art-img')?.getAttribute('src')?.includes('cards/card-1.webp')&&Boolean(document.querySelector('#event-stage-3d')?.hidden)&&Boolean(document.querySelector('.ev-deck-diorama')?.hidden),'Default Royal Cosmic theme restores original cards and hides festival overlays completely');
   check(Boolean(document.querySelector('.proj .proj-holo-svg'))&&Boolean(document.querySelector('[data-download-vcard]')),'featured project cards mount 3D architectural hologram SVGs and ID card exposes 1-click vCard button');
+  setCommandPaletteAdmin(false);
   document.querySelector('[data-open-cmdk]').click();
-  check(!document.querySelector('#tuspace-cmdk')?.hidden&&document.querySelectorAll('#tuspace-cmdk .cmdk-world-chip').length===9,'Ctrl+K Spotlight Command Palette opens with 9 live 3D world & four-season chips');
+  document.dispatchEvent(Object.assign(new win.Event('keydown',{bubbles:true}),{key:'k',ctrlKey:true}));
+  check([...document.querySelectorAll('[data-open-cmdk]')].every(el=>el.hidden)&&Boolean(document.querySelector('#tuspace-cmdk')?.hidden),'Spotlight 3D Control Panel stays strictly hidden and locked for public visitors and non-admin accounts');
+  setCommandPaletteAdmin(true,'qa');
+  check(!document.querySelector('.nav-cmdk-btn')?.hidden,'Admin session unlocks Spotlight 3D Control Panel trigger on homepage');
+  document.querySelector('[data-open-cmdk]').click();
+  check(!document.querySelector('#tuspace-cmdk')?.hidden&&document.querySelectorAll('#tuspace-cmdk .cmdk-world-chip').length===9&&Boolean(document.querySelector('#cmdk-save-global')),'Admin Spotlight Control Panel opens with 9 live 3D world & four-season chips and global save button');
   document.querySelector('#tuspace-cmdk [data-cmdk-ev="trungthu"]').click();
-  check(document.documentElement.dataset.eventTheme==='trungthu','Spotlight Command Palette switches live 3D world immediately');
+  check(document.documentElement.dataset.eventTheme==='trungthu','Admin Spotlight Control Panel switches live 3D world immediately');
   document.querySelector('#tuspace-cmdk [data-cmdk-ev="default"][data-cmdk-sea=""]').click();
   document.querySelector('#tuspace-cmdk [data-cmdk-close]').click();
   document.querySelector('#visitor-toolkit-btn').click();
