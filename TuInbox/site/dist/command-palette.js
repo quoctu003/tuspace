@@ -1,9 +1,9 @@
 // Tú Space Command Palette (Ctrl+K / ⌘K) + Live 3D World Switcher + Procedural WebAudio 3D Soundscape + Instant vCard (.VCF)
 // Zero external dependencies, zero page-load network calls, zero extra <canvas> elements.
 
-import { applyEventTheme } from './event-themes.js?v=3d65';
-import { startMotion } from './portfolio-motion.js?v=3d65';
-import { openVisitorToolkit, stripViAccents } from './visitor-toolkit.js?v=3d65';
+import { applyEventTheme } from './event-themes.js?v=3d66';
+import { startMotion } from './portfolio-motion.js?v=3d66';
+import { openVisitorToolkit, stripViAccents } from './visitor-toolkit.js?v=3d66';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

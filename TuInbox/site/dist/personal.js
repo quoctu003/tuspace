@@ -1,6 +1,6 @@
 import {applySiteSettings} from './site-appearance.js';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d64';
-import {resolveEventTheme} from './portfolio-motion.js?v=3d64';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d66';
+import {resolveEventTheme} from './portfolio-motion.js?v=3d66';
 import {renderQrSvg} from './qr-svg.js';
 try{initPublicAiWidget();}catch{}
 fetch('/api/public/settings').then(r=>r.ok?r.json():{}).then(applySiteSettings).catch(()=>{});

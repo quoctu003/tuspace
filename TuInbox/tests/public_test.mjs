@@ -6,7 +6,7 @@ import {WONDER_QUIZ,OPTICAL_ILLUSIONS,SPOT_DIFF_PUZZLES,renderSpotDiffPairSvg} f
 import {TRIVIA_BANK} from '../site/dist/royal-mind-games.js';
 import {resolveEventTheme} from '../site/dist/portfolio-motion.js';
 import {applyEventTheme} from '../site/dist/event-themes.js';
-import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d65';
+import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d66';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
 check(resolveEventTheme('auto',new Date(2026,11,24))==='noel'&&resolveEventTheme('auto',new Date(2026,0,28))==='tet'&&resolveEventTheme('default')==='default','event theme resolver maps calendar holidays and preserves default Royal Cosmic theme');
 check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
