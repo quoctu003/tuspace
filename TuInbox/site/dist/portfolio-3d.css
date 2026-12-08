@@ -4323,3 +4323,63 @@ body.motion-low .card-face,body.motion-low .die-face,body.motion-low .ev-cube-fa
   .vtk-sheet textarea,.vtk-ai-outbox{min-height:80px;max-height:108px}
   .vqr-card-sheet{width:170px}
 }
+
+/* =========================================================================
+   v=3d63 · PHOTOREALISTIC LUXURY FINISH ACROSS ALL 5 WORLDS & 4 SEASONS
+   1) ZERO-CLIPPING MOBILE & DESKTOP FESTIVE NAVBAR CORNERS
+   2) 4-SEASON ANODIZED CRYSTAL DESTINY DIE & STAGE FLOOR SHADERS (DEFAULT MODE)
+   3) 24K GILDED COLLECTOR CARD DEPTH & TACTILE HOVER LUSTER
+   ========================================================================= */
+
+/* 1. Unclipped Perched 3D Festive Ornaments on Mobile Capsule Navbar (14px - 12px = +2px Top Clearance!) */
+@media(max-width:760px){
+  nav{top:calc(14px + env(safe-area-inset-top,0px))}
+  .ev-nav-ornament{
+    display:block!important;
+    width:31px;height:23px;top:-12px;
+  }
+  .ev-nav-ornament[hidden]{display:none!important}
+  .ev-nav-ornament.left{left:-3px}
+  .ev-nav-ornament.right{right:-3px}
+  .ev-corner-garland{width:clamp(84px,22vw,124px);opacity:.78}
+}
+
+/* 2. Deeper 24K Gold-Leaf & Crystal Bevel Realism on the 6 Fanned Collector Cards */
+#bo-bai .rdeck-front{
+  box-shadow:
+    0 24px 48px -12px rgba(0,0,0,.92),
+    0 0 26px -8px color-mix(in srgb,var(--a) 45%,rgba(250,204,21,.45)),
+    inset 0 1.5px 0 rgba(255,253,235,.82),
+    inset 0 -1.5px 0 rgba(0,0,0,.65);
+}
+@media(hover:hover){
+  #bo-bai .rdeck-card:hover .rdeck-front{
+    box-shadow:
+      0 34px 64px -10px rgba(0,0,0,.96),
+      0 0 42px -4px color-mix(in srgb,var(--a) 62%,rgba(253,224,71,.72)),
+      inset 0 2px 0 #ffffff;
+  }
+}
+
+/* 3. Default Mode (Vũ Trụ Hoàng Gia + Xuân · Hạ · Thu · Đông) 3D Crystal Die & Stage Reflections */
+html[data-event-theme="default"] #bo-bai .destiny-arena::before{
+  border-color:color-mix(in srgb,var(--a) 68%,rgba(253,224,71,.58));
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--a) 30%,transparent) 0%,color-mix(in srgb,var(--b) 18%,transparent) 52%,transparent 76%);
+  box-shadow:0 0 24px -4px color-mix(in srgb,var(--a) 52%,transparent);
+}
+html[data-event-theme="default"][data-season="xuan"] .dc-face{
+  border-color:rgba(255,182,217,.75);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.78),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(255,158,203,.38),0 0 22px rgba(139,227,168,.28);
+}
+html[data-event-theme="default"][data-season="ha"] .dc-face{
+  border-color:rgba(255,224,115,.78);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.8),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(58,208,255,.4),0 0 22px rgba(255,216,77,.32);
+}
+html[data-event-theme="default"][data-season="thu"] .dc-face{
+  border-color:rgba(255,186,108,.78);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.78),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(255,154,60,.42),0 0 22px rgba(255,93,122,.3);
+}
+html[data-event-theme="default"][data-season="dong"] .dc-face{
+  border-color:rgba(165,243,252,.78);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.82),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(124,232,255,.42),0 0 22px rgba(142,168,255,.32);
+}

@@ -1,6 +1,6 @@
 // Multi-Plane 3D Festival & Seasonal Event Stage Engine (Noel · Tết Nguyên Đán · Trung Thu · Halloween · Default Royal Cosmic).
 // Pure GPU-composited SVG + 3D CSS parallax planes (zero extra <canvas>, zero <p> inside #bo-bai, zero external requests).
-import { resolveEventTheme } from './portfolio-motion.js?v=3d62';
+import { resolveEventTheme } from './portfolio-motion.js?v=3d63';
 
 export const EVENT_THEME_CATALOG = [
   ['default', 'Vũ Trụ Hoàng Gia (Mặc định)', '✨', 'Giữ nguyên giao diện gốc · Hành tinh pha lê & Bốn mùa 3D'],
@@ -19,11 +19,11 @@ export function getActiveEventTheme() {
 export function getEventCardArtUrl(cardNum, themeOverride) {
   const n = Math.max(1, Math.min(6, Number(cardNum) || 1));
   const theme = themeOverride ? resolveEventTheme(themeOverride) : getActiveEventTheme();
-  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d62`;
-  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d62`;
-  if (theme === 'trungthu') return `cards/trungthu-${n}.svg?v=3d62`;
-  if (theme === 'halloween') return `cards/halloween-${n}.svg?v=3d62`;
-  return `cards/card-${n}.webp?v=3d62`;
+  if (theme === 'noel') return `cards/noel-${n}.webp?v=3d63`;
+  if (theme === 'tet') return `cards/tet-${n}.webp?v=3d63`;
+  if (theme === 'trungthu') return `cards/trungthu-${n}.webp?v=3d63`;
+  if (theme === 'halloween') return `cards/halloween-${n}.webp?v=3d63`;
+  return `cards/card-${n}.webp?v=3d63`;
 }
 
 const SANTA_HAT_SVG = `<svg viewBox="0 0 88 66" aria-hidden="true">
@@ -81,37 +81,57 @@ const FAB_ICONS = {
   halloween: `<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 5c-5 0-9 3.6-9 8.5S7 21 12 21s9-2.6 9-7.5S17 5 12 5zm-3.5 5.5 2 2.5h-3.5l1.5-2.5zm7 0 1.5 2.5h-3.5l2-2.5zm-7.5 5.5c1.5 1.4 6.5 1.4 8 0l.8 1.5c-2.2 1.8-7.4 1.8-9.6 0l.8-1.5z"/><path d="M11 2h2v3h-2z"/></svg>`
 };
 
-// Top-corner viewport canopy garlands (positioned above top fade at z-index 57, pointer-events:none)
+// Top-corner viewport canopy garlands (positioned above top fade at z-index 57, pointer-events:none, multi-stop 3D shaded)
 function renderTopCanopy(theme) {
   if (theme === 'noel') {
     return `
       <div class="ev-corner-garland left">
-        <svg viewBox="0 0 250 150">
-          <path d="M-12 -8 C46 18 98 52 162 28 C116 68 56 88 -10 116 Z" fill="#0f3d26"/>
-          <path d="M-8 -4 C38 20 88 42 138 22 C96 54 46 72 -8 92 Z" fill="#166534"/>
-          <g transform="translate(46,44)">
-            <path d="M0 0 C-18 -14 -26 6 -6 10 Z M0 0 C18 -14 26 6 6 10 Z" fill="#dc2626"/>
-            <path d="M-4 6 L-14 28 L-3 23 L0 8 Z M4 6 L14 28 L3 23 L0 8 Z" fill="#b91c1c"/>
-            <circle r="5.5" fill="#fbbf24"/>
+        <svg viewBox="0 0 250 155">
+          <defs>
+            <linearGradient id="evCanPineL" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399"/><stop offset="48%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+            <radialGradient id="evCanBulbL"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#fde047" stop-opacity=".85"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+            <linearGradient id="evCanBowL" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fb7185"/><stop offset="48%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          <path d="M-12 -8 C46 18 98 52 166 28 C118 70 58 90 -10 118 Z" fill="#052e16"/>
+          <path d="M-8 -4 C38 20 88 42 142 22 C98 56 48 74 -8 94 Z" fill="url(#evCanPineL)"/>
+          <path d="M-4 6 C32 22 76 34 126 20 C94 34 52 44 -4 52 Z" fill="#f8fafc" opacity=".82"/>
+          <g transform="translate(48,46)">
+            <path d="M0 0 C-20 -15 -28 7 -6 11 Z M0 0 C20 -15 28 7 6 11 Z" fill="url(#evCanBowL)" stroke="#fecdd3" stroke-width=".8"/>
+            <path d="M-4 6 L-15 30 L-3 24 L0 8 Z M4 6 L15 30 L3 24 L0 8 Z" fill="#991b1b"/>
+            <circle r="6" fill="#fde047" stroke="#b45309" stroke-width="1"/>
           </g>
-          <circle class="ev-bulb b1" cx="22" cy="76" r="4.8" fill="#fde047"/>
-          <circle class="ev-bulb b2" cx="82" cy="48" r="4.5" fill="#fef08a"/>
-          <circle class="ev-bulb b3" cx="124" cy="28" r="4.2" fill="#fb7185"/>
+          <circle cx="24" cy="78" r="13" fill="url(#evCanBulbL)"/><circle class="ev-bulb b1" cx="24" cy="78" r="4.8" fill="#fef08a"/>
+          <circle cx="84" cy="48" r="12" fill="url(#evCanBulbL)"/><circle class="ev-bulb b2" cx="84" cy="48" r="4.5" fill="#fffbeb"/>
+          <circle cx="126" cy="28" r="11" fill="url(#evCanBulbL)"/><circle class="ev-bulb b3" cx="126" cy="28" r="4.2" fill="#fb7185"/>
         </svg>
       </div>
       <div class="ev-corner-garland right">
-        <svg viewBox="0 0 250 150">
+        <svg viewBox="0 0 250 155">
+          <defs>
+            <linearGradient id="evCanPineR" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399"/><stop offset="48%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/>
+            </linearGradient>
+            <radialGradient id="evCanBulbR"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#fde047" stop-opacity=".85"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+            <linearGradient id="evCanBowR" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fb7185"/><stop offset="48%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
           <g transform="scale(-1,1) translate(-250,0)">
-            <path d="M-12 -8 C46 18 98 52 162 28 C116 68 56 88 -10 116 Z" fill="#0f3d26"/>
-            <path d="M-8 -4 C38 20 88 42 138 22 C96 54 46 72 -8 92 Z" fill="#166534"/>
-            <g transform="translate(46,44)">
-              <path d="M0 0 C-18 -14 -26 6 -6 10 Z M0 0 C18 -14 26 6 6 10 Z" fill="#dc2626"/>
-              <path d="M-4 6 L-14 28 L-3 23 L0 8 Z M4 6 L14 28 L3 23 L0 8 Z" fill="#b91c1c"/>
-              <circle r="5.5" fill="#fbbf24"/>
+            <path d="M-12 -8 C46 18 98 52 166 28 C118 70 58 90 -10 118 Z" fill="#052e16"/>
+            <path d="M-8 -4 C38 20 88 42 142 22 C98 56 48 74 -8 94 Z" fill="url(#evCanPineR)"/>
+            <path d="M-4 6 C32 22 76 34 126 20 C94 34 52 44 -4 52 Z" fill="#f8fafc" opacity=".82"/>
+            <g transform="translate(48,46)">
+              <path d="M0 0 C-20 -15 -28 7 -6 11 Z M0 0 C20 -15 28 7 6 11 Z" fill="url(#evCanBowR)" stroke="#fecdd3" stroke-width=".8"/>
+              <path d="M-4 6 L-15 30 L-3 24 L0 8 Z M4 6 L15 30 L3 24 L0 8 Z" fill="#991b1b"/>
+              <circle r="6" fill="#fde047" stroke="#b45309" stroke-width="1"/>
             </g>
-            <circle class="ev-bulb b2" cx="22" cy="76" r="4.8" fill="#fde047"/>
-            <circle class="ev-bulb b3" cx="82" cy="48" r="4.5" fill="#fef08a"/>
-            <circle class="ev-bulb b1" cx="124" cy="28" r="4.2" fill="#38bdf8"/>
+            <circle cx="24" cy="78" r="13" fill="url(#evCanBulbR)"/><circle class="ev-bulb b2" cx="24" cy="78" r="4.8" fill="#fef08a"/>
+            <circle cx="84" cy="48" r="12" fill="url(#evCanBulbR)"/><circle class="ev-bulb b3" cx="84" cy="48" r="4.5" fill="#fffbeb"/>
+            <circle cx="126" cy="28" r="11" fill="url(#evCanBulbR)"/><circle class="ev-bulb b1" cx="126" cy="28" r="4.2" fill="#38bdf8"/>
           </g>
         </svg>
       </div>`;
@@ -120,42 +140,52 @@ function renderTopCanopy(theme) {
     return `
       <div class="ev-corner-garland left ev-tet-corner">
         <svg viewBox="0 0 250 220">
-          <path d="M-10 18 Q74 34 156 10 M18 26 Q62 62 110 58" stroke="#5c2814" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <defs>
+            <radialGradient id="evCanTetSilkL" cx="46%" cy="42%" r="58%">
+              <stop offset="0%" stop-color="#fffbeb"/><stop offset="34%" stop-color="#fbbf24"/><stop offset="72%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+          <path d="M-10 18 Q74 34 156 10 M18 26 Q62 62 110 58" stroke="#451a03" stroke-width="6" fill="none" stroke-linecap="round"/>
           <g class="ev-lantern-swing s1" style="transform-origin:42px 26px">
             <line x1="42" y1="26" x2="42" y2="62" stroke="#fde047" stroke-width="2.5"/>
-            <rect x="27" y="60" width="30" height="7" rx="3" fill="#f59e0b"/>
-            <ellipse cx="42" cy="92" rx="32" ry="28" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
-            <ellipse cx="42" cy="92" rx="17" ry="27" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
-            <circle cx="42" cy="92" r="11" fill="#fde047" opacity=".48"/>
-            <rect x="29" y="118" width="26" height="6" rx="3" fill="#f59e0b"/>
-            <path d="M36 124 L34 154 M42 124 L42 160 M48 124 L50 154" stroke="#ef4444" stroke-width="2.4"/>
+            <rect x="27" y="59" width="30" height="8" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.2"/>
+            <ellipse cx="42" cy="92" rx="33" ry="28" fill="url(#evCanTetSilkL)" stroke="#fde047" stroke-width="2.4"/>
+            <ellipse cx="42" cy="92" rx="17" ry="27" fill="none" stroke="#fef08a" stroke-width="1.4" opacity=".82"/>
+            <rect x="29" y="118" width="26" height="7" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.2"/>
+            <path d="M36 125 L34 156 M42 125 L42 162 M48 125 L50 156" stroke="#ef4444" stroke-width="2.5"/>
           </g>
           <g fill="#ff8fab">
-            <circle cx="92" cy="22" r="8.5"/><circle cx="104" cy="26" r="7.5"/><circle cx="98" cy="24" r="3.2" fill="#fde047"/>
+            <circle cx="92" cy="22" r="8.5"/><circle cx="104" cy="26" r="7.5"/><circle cx="98" cy="15" r="7.5"/><circle cx="98" cy="22" r="3.4" fill="#fde047"/>
             <circle cx="136" cy="14" r="7.5"/><circle cx="146" cy="18" r="6.5"/><circle cx="141" cy="16" r="2.8" fill="#fde047"/>
           </g>
           <g fill="#fde047">
-            <circle cx="104" cy="58" r="7.5"/><circle cx="114" cy="54" r="6.5"/><circle cx="109" cy="56" r="2.8" fill="#dc2626"/>
+            <circle cx="104" cy="58" r="7.5"/><circle cx="114" cy="54" r="6.5"/><circle cx="109" cy="49" r="6.5"/><circle cx="109" cy="55" r="2.8" fill="#dc2626"/>
           </g>
         </svg>
       </div>
       <div class="ev-corner-garland right ev-tet-corner">
         <svg viewBox="0 0 250 240">
-          <path d="M260 16 Q182 32 104 12" stroke="#5c2814" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+          <defs>
+            <radialGradient id="evCanTetSilkR" cx="46%" cy="42%" r="58%">
+              <stop offset="0%" stop-color="#fffbeb"/><stop offset="34%" stop-color="#fbbf24"/><stop offset="72%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+          <path d="M260 16 Q182 32 104 12" stroke="#451a03" stroke-width="6" fill="none" stroke-linecap="round"/>
           <g class="ev-lantern-swing s2" style="transform-origin:206px 24px">
             <line x1="206" y1="24" x2="206" y2="52" stroke="#fde047" stroke-width="2.5"/>
-            <ellipse cx="206" cy="80" rx="30" ry="25" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
-            <ellipse cx="206" cy="80" rx="15" ry="24" fill="none" stroke="#fbbf24" stroke-width="1.5"/>
+            <rect x="192" y="50" width="28" height="7" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.2"/>
+            <ellipse cx="206" cy="80" rx="31" ry="25" fill="url(#evCanTetSilkR)" stroke="#fde047" stroke-width="2.4"/>
+            <ellipse cx="206" cy="80" rx="15" ry="24" fill="none" stroke="#fef08a" stroke-width="1.4" opacity=".82"/>
             <line x1="206" y1="106" x2="206" y2="124" stroke="#fde047" stroke-width="2.5"/>
             <g transform="translate(206,158)">
-              <polygon points="0,-34 34,0 0,34 -34,0" fill="#b91c1c" stroke="#fde047" stroke-width="2.8"/>
+              <polygon points="0,-34 34,0 0,34 -34,0" fill="#991b1b" stroke="#fde047" stroke-width="2.8"/>
               <polygon points="0,-26 26,0 0,26 -26,0" fill="none" stroke="#fde68a" stroke-width="1.1"/>
-              <text x="0" y="7" text-anchor="middle" fill="#fde047" font-family="Georgia,serif" font-weight="700" font-size="20">Tết</text>
+              <text x="0" y="7" text-anchor="middle" fill="#fef08a" font-family="Georgia,serif" font-weight="700" font-size="20">Tết</text>
             </g>
             <path d="M202 192 L200 218 M206 192 L206 222 M210 192 L212 218" stroke="#fde047" stroke-width="2"/>
           </g>
           <g fill="#ffd54f">
-            <circle cx="142" cy="18" r="8"/><circle cx="154" cy="22" r="7"/><circle cx="148" cy="20" r="3" fill="#dc2626"/>
+            <circle cx="142" cy="18" r="8"/><circle cx="154" cy="22" r="7"/><circle cx="148" cy="12" r="7"/><circle cx="148" cy="19" r="3" fill="#dc2626"/>
           </g>
         </svg>
       </div>`;
@@ -163,44 +193,70 @@ function renderTopCanopy(theme) {
   if (theme === 'trungthu') {
     return `
       <div class="ev-corner-garland left">
-        <svg viewBox="0 0 240 200">
-          <path d="M-8 16 Q72 32 146 10" stroke="#78350f" stroke-width="4.5" fill="none"/>
+        <svg viewBox="0 0 240 205">
+          <defs>
+            <radialGradient id="evCanTtStar" cx="50%" cy="48%" r="55%">
+              <stop offset="0%" stop-color="#fffef0"/><stop offset="32%" stop-color="#fde047"/><stop offset="70%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+          <path d="M-8 16 Q72 32 148 10" stroke="#5c341f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g fill="#fde047">
+            <circle cx="106" cy="20" r="4.5"/><circle cx="114" cy="17" r="4"/><circle cx="122" cy="21" r="3.5"/>
+          </g>
           <g class="ev-lantern-swing s1" style="transform-origin:54px 22px">
-            <line x1="54" y1="22" x2="54" y2="54" stroke="#fde047" stroke-width="2.2"/>
-            <polygon points="54,50 64,78 94,78 70,96 79,125 54,107 29,125 38,96 14,78 44,78" fill="#dc2626" stroke="#fde047" stroke-width="2.8"/>
-            <circle cx="54" cy="89" r="12" fill="#fef08a"/>
+            <line x1="54" y1="22" x2="54" y2="52" stroke="#fde047" stroke-width="2.2"/>
+            <circle cx="54" cy="89" r="44" fill="#fbbf24" opacity=".18"/>
+            <polygon points="54,48 64,78 96,78 70,96 80,127 54,108 28,127 38,96 12,78 44,78" fill="url(#evCanTtStar)" stroke="#fde047" stroke-width="2.6"/>
+            <circle cx="54" cy="90" r="15" fill="none" stroke="#fef08a" stroke-width="1.4"/>
+            <path d="M51 112 v26 M57 112 v26" stroke="#ef4444" stroke-width="2.2"/>
           </g>
         </svg>
       </div>
       <div class="ev-corner-garland right">
-        <svg viewBox="0 0 240 200">
-          <path d="M248 16 Q168 32 94 10" stroke="#78350f" stroke-width="4.5" fill="none"/>
+        <svg viewBox="0 0 240 205">
+          <defs>
+            <radialGradient id="evCanTtSilk" cx="48%" cy="44%" r="56%">
+              <stop offset="0%" stop-color="#fffef0"/><stop offset="38%" stop-color="#fde047"/><stop offset="76%" stop-color="#f97316"/><stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+          </defs>
+          <path d="M248 16 Q168 32 92 10" stroke="#5c341f" stroke-width="5" fill="none" stroke-linecap="round"/>
           <g class="ev-lantern-swing s2" style="transform-origin:188px 22px">
             <line x1="188" y1="22" x2="188" y2="56" stroke="#fde047" stroke-width="2.2"/>
-            <ellipse cx="188" cy="84" rx="28" ry="24" fill="#f97316" stroke="#fde047" stroke-width="2.5"/>
-            <circle cx="188" cy="84" r="10" fill="#fef9c3" opacity=".7"/>
+            <rect x="175" y="54" width="26" height="6" rx="2.5" fill="#b45309" stroke="#fde047" stroke-width="1.1"/>
+            <ellipse cx="188" cy="84" rx="29" ry="24" fill="url(#evCanTtSilk)" stroke="#fde047" stroke-width="2.4"/>
+            <ellipse cx="188" cy="84" rx="14" ry="23" fill="none" stroke="#fef9c3" stroke-width="1.3" opacity=".8"/>
+            <rect x="176" y="106" width="24" height="6" rx="2.5" fill="#b45309" stroke="#fde047" stroke-width="1.1"/>
+            <path d="M184 112 v24 M188 112 v28 M192 112 v24" stroke="#f97316" stroke-width="2.2"/>
           </g>
         </svg>
       </div>`;
   }
   return `
     <div class="ev-corner-garland left">
-      <svg viewBox="0 0 220 170">
-        <path d="M-10 14 Q62 34 134 10" stroke="#2e1065" stroke-width="4.5" fill="none"/>
+      <svg viewBox="0 0 220 175">
+        <defs>
+          <radialGradient id="evCanHwGlowL"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#fde047"/><stop offset="78%" stop-color="#f97316" stop-opacity=".4"/><stop offset="100%" stop-color="#9333ea" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M-10 14 Q62 34 138 10 M30 22 Q68 46 102 38" stroke="#3b0764" stroke-width="5" fill="none" stroke-linecap="round"/>
         <g class="ev-lantern-swing s1" style="transform-origin:48px 22px">
-          <line x1="48" y1="22" x2="48" y2="52" stroke="#c084fc" stroke-width="2"/>
-          <polygon points="34,52 62,52 56,92 40,92" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
-          <circle class="ev-bulb b1" cx="48" cy="72" r="7" fill="#fde047"/>
+          <line x1="48" y1="22" x2="48" y2="50" stroke="#c084fc" stroke-width="2.2"/>
+          <polygon points="40,44 56,44 64,54 32,54" fill="#312e81" stroke="#fb923c" stroke-width="1.8"/>
+          <polygon points="34,54 62,54 56,94 40,94" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
+          <circle class="ev-bulb b1" cx="48" cy="73" r="16" fill="url(#evCanHwGlowL)"/>
         </g>
       </svg>
     </div>
     <div class="ev-corner-garland right">
-      <svg viewBox="0 0 220 170">
-        <path d="M230 14 Q158 34 86 10" stroke="#2e1065" stroke-width="4.5" fill="none"/>
+      <svg viewBox="0 0 220 175">
+        <defs>
+          <radialGradient id="evCanHwGlowR"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#fb923c"/><stop offset="78%" stop-color="#c084fc" stop-opacity=".42"/><stop offset="100%" stop-color="#581c87" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M230 14 Q158 34 82 10 M190 22 Q152 46 118 38" stroke="#3b0764" stroke-width="5" fill="none" stroke-linecap="round"/>
         <g class="ev-lantern-swing s2" style="transform-origin:172px 22px">
-          <line x1="172" y1="22" x2="172" y2="54" stroke="#c084fc" stroke-width="2"/>
-          <polygon points="158,54 186,54 180,94 164,94" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
-          <circle class="ev-bulb b2" cx="172" cy="74" r="7" fill="#fb923c"/>
+          <line x1="172" y1="22" x2="172" y2="52" stroke="#c084fc" stroke-width="2.2"/>
+          <polygon points="164,46 180,46 188,56 156,56" fill="#312e81" stroke="#fb923c" stroke-width="1.8"/>
+          <polygon points="158,56 186,56 180,96 164,96" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.4"/>
+          <circle class="ev-bulb b2" cx="172" cy="75" r="16" fill="url(#evCanHwGlowR)"/>
         </g>
       </svg>
     </div>`;
@@ -213,7 +269,7 @@ function renderDeckDiorama(theme) {
       <div class="ev-diorama-sky">
         <svg viewBox="0 0 360 170">
           <defs>
-            <radialGradient id="evNoelMoonGlow" cx="72%" cy="48%" r="48%">
+            <radialGradient id="evNoelMoonGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#fffef5" stop-opacity=".98"/>
               <stop offset="36%" stop-color="#fef3c7" stop-opacity=".82"/>
               <stop offset="68%" stop-color="#7dd3fc" stop-opacity=".22"/>
@@ -433,7 +489,7 @@ function renderDeckDiorama(theme) {
       <div class="ev-diorama-sky">
         <svg viewBox="0 0 360 180">
           <defs>
-            <radialGradient id="evTtMoon" cx="72%" cy="48%" r="48%">
+            <radialGradient id="evTtMoon" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#fffef5"/><stop offset="44%" stop-color="#fde047" stop-opacity=".9"/>
               <stop offset="72%" stop-color="#f59e0b" stop-opacity=".26"/><stop offset="100%" stop-color="#080e26" stop-opacity="0"/>
             </radialGradient>
@@ -530,7 +586,7 @@ function renderDeckDiorama(theme) {
     <div class="ev-diorama-sky">
       <svg viewBox="0 0 360 180">
         <defs>
-          <radialGradient id="evHwMoon" cx="72%" cy="48%" r="48%">
+          <radialGradient id="evHwMoon" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#fef3c7"/><stop offset="46%" stop-color="#f97316" stop-opacity=".75"/>
             <stop offset="76%" stop-color="#9333ea" stop-opacity=".28"/><stop offset="100%" stop-color="#0d0618" stop-opacity="0"/>
           </radialGradient>
