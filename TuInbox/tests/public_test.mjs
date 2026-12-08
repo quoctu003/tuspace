@@ -88,7 +88,7 @@ for(const page of ['index.html','cv.html']){
    document.querySelector('[data-rgame-switch="riddle"]').click();
    document.querySelector('[data-rd-sub="spot"]').click();
    document.querySelector('.spot-svg').dispatchEvent(new win.Event('click',{bubbles:true}));
-   check(Boolean(document.querySelector('.jduel-status.is-bad'))&&!document.querySelector('.jduel-status.is-highlight')&&document.querySelectorAll('.spot-chip').length===3,'Spot-Diff miss displays crimson is-bad warning banner and 3 checklist chips');
+   check(Boolean(document.querySelector('#royal-arcade-modal .jduel-status.is-bad'))&&!document.querySelector('#royal-arcade-modal .jduel-status.is-highlight')&&document.querySelectorAll('#royal-arcade-modal .spot-chip').length===3,'Spot-Diff miss displays crimson is-bad warning banner and 3 checklist chips');
    document.querySelector('[data-rgame-close]').click();
   applyEventTheme('noel');
   check(document.documentElement.dataset.eventTheme==='noel'&&document.querySelector('.rdeck-art-img')?.getAttribute('src')?.includes('cards/noel-1.webp')&&!document.querySelector('#event-stage-3d')?.hidden&&document.querySelectorAll('.rdeck-snow-cap').length===6&&document.querySelectorAll('#bo-bai p').length===0&&document.querySelectorAll('canvas').length===1,'Noel 3D theme swaps 6 Christmas cards, snow caps & sleigh stage without extra canvas or spoiler paragraphs');
