@@ -4383,3 +4383,205 @@ html[data-event-theme="default"][data-season="dong"] .dc-face{
   border-color:rgba(165,243,252,.78);
   box-shadow:inset 0 2px 1px rgba(255,255,255,.82),inset 0 -6px 14px rgba(0,0,0,.8),inset 0 0 16px rgba(124,232,255,.42),0 0 22px rgba(142,168,255,.32);
 }
+
+/* =========================================================================
+   v=3d64 · FLAGSHIP NEXT-GEN VISUAL & INTERACTIVE ARCHITECTURE
+   1) FULL-PAGE 4-SEASON LUXURY SHADERS (XUÂN · HẠ · THU · ĐÔNG)
+   2) 3D ANISOTROPIC HOLOGRAPHIC FOIL CARD GLARE & 3D PROJECT HOLOGRAMS
+   3) SPOTLIGHT COMMAND PALETTE (CTRL+K / ⌘K) & AMBIENT 3D AUDIO STUDIO
+   ========================================================================= */
+
+/* 1. Bespoke Full-Page 4-Season Shaders in Default Cosmic Mode */
+html[data-event-theme="default"][data-season="xuan"] h1,
+html[data-event-theme="default"][data-season="xuan"] h2{
+  background:linear-gradient(108deg,#ffffff 16%,#ffd6eb 54%,#8be3a8 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-event-theme="default"][data-season="xuan"] .marq span::after{content:"🌸";color:#ff9ecb;-webkit-text-fill-color:#ff9ecb}
+html[data-event-theme="default"][data-season="xuan"] .btn.main{
+  background:linear-gradient(118deg,#ffe4f1 0%,#ff9ecb 52%,#8be3a8 100%);color:#1b0917;
+  box-shadow:0 14px 34px -8px rgba(255,158,203,.72),inset 0 1.5px 0 #ffffff;
+}
+
+html[data-event-theme="default"][data-season="ha"] h1,
+html[data-event-theme="default"][data-season="ha"] h2{
+  background:linear-gradient(108deg,#ffffff 16%,#ffe580 52%,#3ad0ff 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-event-theme="default"][data-season="ha"] .marq span::after{content:"☀";color:#ffd84d;-webkit-text-fill-color:#ffd84d}
+html[data-event-theme="default"][data-season="ha"] .btn.main{
+  background:linear-gradient(118deg,#fff6c4 0%,#ffd84d 48%,#3ad0ff 100%);color:#071826;
+  box-shadow:0 14px 34px -8px rgba(58,208,255,.72),inset 0 1.5px 0 #ffffff;
+}
+
+html[data-event-theme="default"][data-season="thu"] h1,
+html[data-event-theme="default"][data-season="thu"] h2{
+  background:linear-gradient(108deg,#fff8e7 16%,#ffb86c 52%,#ff5d7a 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-event-theme="default"][data-season="thu"] .marq span::after{content:"🍁";color:#ff9a3c;-webkit-text-fill-color:#ff9a3c}
+html[data-event-theme="default"][data-season="thu"] .btn.main{
+  background:linear-gradient(118deg,#ffe8b3 0%,#ff9a3c 52%,#ff5d7a 100%);color:#240a06;
+  box-shadow:0 14px 34px -8px rgba(255,154,60,.74),inset 0 1.5px 0 #ffffff;
+}
+
+html[data-event-theme="default"][data-season="dong"] h1,
+html[data-event-theme="default"][data-season="dong"] h2{
+  background:linear-gradient(108deg,#ffffff 18%,#9beeff 54%,#a5b4fc 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+html[data-event-theme="default"][data-season="dong"] .marq span::after{content:"✦";color:#7ce8ff;-webkit-text-fill-color:#7ce8ff}
+
+/* 2. Dynamic 3D Anisotropic Gold-Prism Foil Glare Tracking Pointer Tilt on Collector Cards */
+@media(hover:hover){
+  #bo-bai .rdeck-front::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;
+    opacity:0;transition:opacity .28s ease;
+    background:
+      radial-gradient(circle 140px at var(--gx,50%) var(--gy,40%),rgba(255,253,230,.38) 0%,rgba(253,224,71,.16) 38%,transparent 72%),
+      linear-gradient(125deg,transparent 28%,rgba(255,255,255,.16) 48%,rgba(125,211,252,.14) 54%,transparent 74%);
+    mix-blend-mode:screen;
+  }
+  #bo-bai .rdeck-card:hover .rdeck-front::after{opacity:1}
+}
+
+/* 3. 3D Isometric Architectural Holograms inside Featured Projects & Dual ID Card CTA */
+.proj .thumb{position:relative;overflow:hidden}
+.proj-holo-wrap{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  width:clamp(84px,11vw,136px);height:clamp(64px,8.5vw,102px);
+  color:var(--c1,#7ce8ff);opacity:.34;pointer-events:none;
+  transition:transform .45s cubic-bezier(.2,1,.32,1),opacity .35s ease;
+}
+.proj.active .proj-holo-wrap,.proj:hover .proj-holo-wrap{
+  opacity:.74;transform:translateY(-52%) scale(1.07);
+}
+.proj.is-accordion:not(.active) .proj-holo-wrap{opacity:0}
+.proj-holo-svg{display:block;width:100%;height:100%}
+
+.facts-cta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.id-vcf-pill{
+  border-radius:999px;
+  border-color:color-mix(in srgb,var(--a) 44%,rgba(255,255,255,.18));
+}
+
+/* Desktop Command Palette Shortcut Pill & Single-Row Capsule Nav Breathing Room */
+@media(min-width:1100px){
+  nav{width:min(1220px,calc(100% - 40px))!important;max-width:1220px!important}
+}
+.nav-cmdk-btn{
+  padding:5.5px 9px!important;min-width:0;border-radius:999px;
+  background:rgba(15,23,42,.62);border:1px solid color-mix(in srgb,var(--a) 36%,rgba(255,255,255,.16));
+}
+.nav-cmdk-btn kbd{
+  font:700 11px/1 var(--head,system-ui);letter-spacing:.03em;color:var(--c,#fff);
+}
+@media(max-width:920px){
+  .nav-cmdk-btn{display:none!important}
+}
+
+/* 7-in-1 Visitor Toolkit Horizontal Scroll Safety on Compact Screens */
+@media(max-width:680px){
+  .vtk-tabs{
+    display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .vtk-tabs::-webkit-scrollbar{display:none}
+  .vtk-tab{flex:0 0 auto!important;white-space:nowrap;padding:6px 9px!important}
+}
+
+/* 4. Tú Space Spotlight Command Palette (Ctrl+K / ⌘K) */
+.cmdk-overlay{
+  position:fixed;inset:0;z-index:130;display:grid;place-items:start center;
+  padding:clamp(16px,7vh,68px) 12px 16px;
+  background:rgba(3,6,18,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.cmdk-overlay[hidden]{display:none!important}
+.cmdk-box{
+  width:min(650px,100%);max-height:min(560px,calc(100dvh - 32px));
+  display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
+  background:linear-gradient(160deg,rgba(13,20,44,.97),rgba(6,10,26,.98));
+  border:1.5px solid color-mix(in srgb,var(--a) 48%,rgba(255,255,255,.18));
+  box-shadow:0 34px 84px -16px rgba(0,0,0,.95),0 0 48px -14px color-mix(in srgb,var(--a) 45%,transparent),inset 0 1.5px 0 rgba(255,255,255,.26);
+}
+.cmdk-head{
+  flex-shrink:0;display:flex;align-items:center;gap:10px;padding:12px 15px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.cmdk-search-ico{color:var(--a);flex-shrink:0}
+.cmdk-input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  color:#f8fafc;font:500 14.5px/1.35 var(--body,system-ui);
+}
+.cmdk-input::placeholder{color:rgba(148,163,184,.78)}
+.cmdk-audio-pill{
+  flex-shrink:0;padding:5px 10px;border-radius:999px;cursor:pointer;
+  font:700 11.5px/1.2 var(--head,system-ui);color:#e2e8f0;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  transition:background .2s,border-color .2s,color .2s;
+}
+.cmdk-audio-pill.active{
+  color:#041524;background:linear-gradient(120deg,var(--c,#fef08a),var(--a,#38bdf8));
+  border-color:#ffffff;
+}
+.cmdk-esc{
+  flex-shrink:0;padding:4px 7px;border-radius:7px;cursor:pointer;
+  font:700 10.5px/1 var(--head,system-ui);color:#94a3b8;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+}
+.cmdk-quick-worlds{
+  flex-shrink:0;display:flex;flex-wrap:wrap;gap:5.5px;padding:9px 14px;
+  border-bottom:1px solid rgba(255,255,255,.08);background:rgba(2,6,20,.38);
+}
+.cmdk-world-chip{
+  flex-shrink:0;padding:4.5px 9.5px;border-radius:999px;cursor:pointer;
+  font:600 11.2px/1.25 var(--head,system-ui);color:#cbd5e1;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  transition:transform .18s,border-color .18s,background .18s,color .18s;
+}
+.cmdk-world-chip:hover{border-color:var(--a);color:#ffffff}
+.cmdk-world-chip.active{
+  color:#071122;font-weight:700;
+  background:linear-gradient(120deg,#ffffff,var(--a));
+  border-color:#ffffff;box-shadow:0 6px 18px -6px var(--a);
+}
+.cmdk-list{
+  flex:1;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;
+}
+.cmdk-group-title{
+  padding:7px 8px 3px;font:700 10.5px/1.2 var(--head,system-ui);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--a);opacity:.88;
+}
+.cmdk-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;
+  border-radius:12px;border:1px solid transparent;background:transparent;
+  color:#f1f5f9;text-align:left;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.cmdk-item:hover,.cmdk-item.is-selected{
+  background:color-mix(in srgb,var(--a) 15%,rgba(255,255,255,.05));
+  border-color:color-mix(in srgb,var(--a) 45%,rgba(255,255,255,.14));
+}
+.cmdk-item-ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  font-size:17px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+}
+.cmdk-item-body{flex:1;min-width:0}
+.cmdk-item-body strong{display:block;font-size:13.2px;line-height:1.3;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-item-body small{display:block;font-size:11.5px;line-height:1.35;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-item-badge{
+  flex-shrink:0;padding:3.5px 8px;border-radius:999px;
+  font:700 10.2px/1.2 var(--head,system-ui);color:var(--c,#fef08a);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+}
+.cmdk-empty{padding:26px 16px;text-align:center;font-size:13px;color:#94a3b8;line-height:1.6}
+.cmdk-foot{
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 14px;font-size:11px;color:#94a3b8;
+  border-top:1px solid rgba(255,255,255,.08);background:rgba(2,5,16,.55);
+}
+.cmdk-foot kbd{
+  padding:1.5px 5px;border-radius:5px;font:700 10px/1 var(--head,system-ui);
+  color:#e2e8f0;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+}
+.cmdk-foot-brand{color:var(--a);font-weight:700}

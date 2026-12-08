@@ -100,10 +100,26 @@ for(const page of ['index.html','cv.html']){
   check(document.documentElement.dataset.eventTheme==='halloween'&&document.querySelector('.rdeck-art-img')?.getAttribute('src')?.includes('cards/halloween-1.webp')&&Boolean(document.querySelector('.ev-deck-diorama .ev-pumpkin-bob'))&&Boolean(document.querySelector('.ev-deck-diorama .ev-diorama-floor.halloween'))&&document.querySelectorAll('#event-stage-3d .ev-corner-garland').length===2&&!document.querySelector('nav .ev-nav-ornament.left')?.hidden&&document.querySelectorAll('#bo-bai p').length===0,'Halloween 3D theme mounts symmetrical gothic canopies, glowing pumpkins & castle stage and 6 Mystic cards');
   applyEventTheme('default');
   check(document.documentElement.dataset.eventTheme==='default'&&document.querySelector('.rdeck-art-img')?.getAttribute('src')?.includes('cards/card-1.webp')&&Boolean(document.querySelector('#event-stage-3d')?.hidden)&&Boolean(document.querySelector('.ev-deck-diorama')?.hidden),'Default Royal Cosmic theme restores original cards and hides festival overlays completely');
+  check(Boolean(document.querySelector('.proj .proj-holo-svg'))&&Boolean(document.querySelector('[data-download-vcard]')),'featured project cards mount 3D architectural hologram SVGs and ID card exposes 1-click vCard button');
+  document.querySelector('[data-open-cmdk]').click();
+  check(!document.querySelector('#tuspace-cmdk')?.hidden&&document.querySelectorAll('#tuspace-cmdk .cmdk-world-chip').length===9,'Ctrl+K Spotlight Command Palette opens with 9 live 3D world & four-season chips');
+  document.querySelector('#tuspace-cmdk [data-cmdk-ev="trungthu"]').click();
+  check(document.documentElement.dataset.eventTheme==='trungthu','Spotlight Command Palette switches live 3D world immediately');
+  document.querySelector('#tuspace-cmdk [data-cmdk-ev="default"][data-cmdk-sea=""]').click();
+  document.querySelector('#tuspace-cmdk [data-cmdk-close]').click();
+  document.querySelector('#visitor-toolkit-btn').click();
+  document.querySelector('[data-vtk-tab="dev"]').click();
+  document.querySelector('[data-vtk-dev="json-pretty"]').click();
+  check(document.querySelector('#vtk-dev-out')?.value.includes('\n  "space": "Tú Space"'),'7-in-1 Visitor Toolkit Dev & Data Studio formats and validates JSON client-side');
+  document.querySelector('[data-vtk-close]').click();
   check(document.querySelector('[data-profile-tiktok]')?.href===profile.tikTok&&document.querySelector('[data-profile-instagram]')?.href===profile.instagram&&document.querySelector('[data-profile-facebook]')?.href===profile.facebook,'homepage binds TikTok, Instagram and Facebook profile buttons');
   check(!document.querySelector('.cv-banner')&&document.querySelector('#back-top'),'homepage removes verbose CV text banner and provides compact scroll-top orb');
   check(![...document.querySelectorAll('a')].some(a=>a.href.includes('demo=1')),'homepage offers no demo entry point');
- }else{document.querySelector('[data-theme-toggle]').click();check(document.body.classList.contains('light'),'CV can change theme');document.querySelector('[data-print-cv]').click();check(printed,'CV can open print dialog');}
+ }else{
+  document.querySelector('[data-theme-toggle]').click();check(document.body.classList.contains('light'),'CV can change theme');
+  document.querySelector('[data-cv-qr]').click();check(!document.querySelector('#cv-qr-modal')?.hidden&&Boolean(document.querySelector('#cv-qr-modal svg'))&&Boolean(document.querySelector('[data-cv-vcard]')),'CV mounts digital QR business card modal and 1-click vCard button');
+  document.querySelector('[data-print-cv]').click();check(printed,'CV can open print dialog');
+ }
  win.setInterval=realInterval;await win.happyDOM.close();
 }
 console.log('\n'+checks+' public portfolio/CV checks passed. Motion pixels were not visually verified.');

@@ -89,6 +89,7 @@ export function initPublicAiWidget() {
   let dropClaimed = null;
   let dropNeedPass = false;
   let dropNotice = '';
+  let guestMood = '✨';
   let visitorProfile = { name: '', email: '' };
 
   try {
@@ -121,6 +122,8 @@ export function initPublicAiWidget() {
           </div>
         </div>
         <div class="pai-head-actions">
+          <button type="button" class="pai-icon-btn" data-open-cmdk title="Bảng lệnh nhanh &amp; Đổi 9 Thế giới 3D (Ctrl+K)" aria-label="Bảng lệnh nhanh">⌘</button>
+          <button type="button" class="pai-icon-btn" data-pai-export title="Tải nội dung trò chuyện (.md)" aria-label="Tải trò chuyện">⬇</button>
           <button type="button" class="pai-icon-btn" data-pai-clear title="Làm mới cuộc trò chuyện" aria-label="Làm mới cuộc trò chuyện">↺</button>
           <button type="button" class="pai-icon-btn" data-pai-close title="Thu gọn" aria-label="Đóng cửa sổ">×</button>
         </div>
@@ -224,11 +227,13 @@ export function initPublicAiWidget() {
     }
 
     if (activeTab === 'guestbook') {
+      const MOODS = [['✨', 'Tuyệt'], ['🚀', 'Ngưỡng mộ'], ['💡', 'Ấn tượng'], ['❤️', 'Thích'], ['🔥', 'Đỉnh']];
+      const moodBar = `<div style="display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none">${MOODS.map(([em, lb]) => `<button type="button" class="pai-persona ${guestMood === em ? 'active' : ''}" style="flex-shrink:0" data-pai-mood="${em}">${em} ${lb}</button>`).join('')}</div>`;
       const errBanner = tabError ? `<p class="pai-mini-err">${escHtml(tabError)}</p>` : '';
       if (!guestbookEntries.length) {
-        msgBox.innerHTML = `${errBanner}<div class="pai-welcome"><div class="pai-welcome-badge">✍ LƯU BÚT SỐ</div><h4>Gửi lời chúc đầu tiên!</h4><p>Điền tên của bạn ở trên và nhập lời chúc bên dưới để gắn thẻ kỷ niệm lên Tú Space.</p></div>`;
+        msgBox.innerHTML = `${errBanner}${moodBar}<div class="pai-welcome"><div class="pai-welcome-badge">✍ LƯU BÚT SỐ</div><h4>Gửi lời chúc đầu tiên!</h4><p>Chọn biểu cảm, điền tên của bạn ở trên và nhập lời chúc bên dưới để gắn thẻ kỷ niệm lên Tú Space.</p></div>`;
       } else {
-        msgBox.innerHTML = errBanner + guestbookEntries.slice(0, 15).map(g => `
+        msgBox.innerHTML = errBanner + moodBar + guestbookEntries.slice(0, 15).map(g => `
           <article class="pai-msg assistant">
             <div class="pai-bubble">
               <strong class="pai-heading">${escHtml(g.mood || '✨')} ${escHtml(g.authorName)} <small style="font-weight:400;opacity:.75">· ${escHtml(g.badge || 'Bạn ghé thăm')}</small></strong>
@@ -361,7 +366,7 @@ export function initPublicAiWidget() {
       const postGb = () => fetch('/api/guestbook', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': hubCsrf },
-        body: JSON.stringify({ authorName, badge: 'Khách ghé thăm', mood: '✨', accent: 'cyan', message })
+        body: JSON.stringify({ authorName, badge: 'Khách ghé thăm', mood: guestMood || '✨', accent: 'cyan', message })
       });
       let res = await postGb();
       if (res.status === 400) {
@@ -493,8 +498,27 @@ export function initPublicAiWidget() {
     const closeBtn = e.target.closest('[data-pai-close]');
     if (closeBtn) { toggleOpen(false); return; }
     const tabBtn = e.target.closest('[data-pai-tab]');
-    if (e.target.closest('[data-open-visitor-toolkit]')) {
+    if (e.target.closest('[data-open-visitor-toolkit],[data-open-cmdk]')) {
       toggleOpen(false);
+      return;
+    }
+    const moodBtn = e.target.closest('[data-pai-mood]');
+    if (moodBtn) {
+      guestMood = moodBtn.dataset.paiMood || '✨';
+      renderMessages();
+      return;
+    }
+    if (e.target.closest('[data-pai-export]')) {
+      if (!messages.length) return;
+      const md = '# Hội thoại Tú Space AI\n\n' + messages.map(m => `### ${m.role === 'user' ? 'Bạn' : 'Tú Space AI'}\n${m.content}\n`).join('\n---\n\n');
+      const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'hoi-thoai-tuspace-ai.md';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 1500);
       return;
     }
     const copyCodeBtn = e.target.closest('[data-pai-copy-code]');

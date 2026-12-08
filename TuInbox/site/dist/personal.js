@@ -1,5 +1,7 @@
 import {applySiteSettings} from './site-appearance.js';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d47';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d64';
+import {resolveEventTheme} from './portfolio-motion.js?v=3d64';
+import {renderQrSvg} from './qr-svg.js';
 try{initPublicAiWidget();}catch{}
 fetch('/api/public/settings').then(r=>r.ok?r.json():{}).then(applySiteSettings).catch(()=>{});
 fetch('/api/session',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(s=>{
@@ -24,6 +26,8 @@ try{
  if(!profile)throw new Error('Không tải được hồ sơ từ máy chủ.');
  const p={...defaultProfile,...profile,name:fixCp437(profile.name||defaultProfile.name),headline:fixCp437(profile.headline||defaultProfile.headline),bio:fixCp437(profile.bio||defaultProfile.bio)};
  resolvedProfile=p;
+ document.documentElement.dataset.eventTheme=resolveEventTheme(p.eventTheme);
+ if(p.defaultSeason)document.documentElement.dataset.season=p.defaultSeason;
  put('[data-profile-name]',p.name);put('[data-profile-headline]',p.headline);put('[data-profile-bio]',p.bio);put('[data-profile-location]',p.location);
  document.title=p.name+' · Hồ sơ CV';
  document.querySelectorAll('[data-profile-name-all]').forEach(el=>el.textContent=p.name);
@@ -100,3 +104,56 @@ if(resolvedProfile){
   if(sec)sec.hidden=!p.experience&&!msWrap.childElementCount;
  }
 }
+
+// 4. Executive CV 1-Click vCard (.VCF) Contact Download & Vector QR Digital Business Card Modal
+document.querySelector('[data-cv-vcard]')?.addEventListener('click',()=>{
+ const p=resolvedProfile||defaultProfile;
+ const fullName=(p.name||document.querySelector('[data-profile-name]')?.textContent||'Đỗ Quốc Tú').trim();
+ const headline=(p.headline||document.querySelector('[data-profile-headline]')?.textContent||'Full-Stack Software, AI & Web3 Developer').trim();
+ const siteUrl=location.origin.startsWith('http')?location.origin+'/':'https://tuspace.onrender.com/';
+ const lines=['BEGIN:VCARD','VERSION:3.0','FN:'+fullName,'N:'+fullName+';;;;','TITLE:'+headline,'ORG:Tú Space','URL:'+siteUrl];
+ if(p.email)lines.push('EMAIL;TYPE=INTERNET:'+p.email);
+ if(p.github)lines.push('X-SOCIALPROFILE;TYPE=github:'+p.github);
+ lines.push('END:VCARD');
+ const u=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/vcard;charset=utf-8'}));
+ const a=document.createElement('a');a.href=u;a.download='Do-Quoc-Tu-CV.vcf';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),1500);
+});
+
+document.querySelector('[data-cv-qr]')?.addEventListener('click',()=>{
+ let dlg=document.getElementById('cv-qr-modal');
+ const shareUrl=location.href.startsWith('http')?location.href:'https://tuspace.onrender.com/cv.html';
+ const p=resolvedProfile||defaultProfile;
+ if(!dlg){
+  dlg=document.createElement('div');
+  dlg.id='cv-qr-modal';
+  dlg.className='cv-qr-overlay';
+  dlg.setAttribute('role','dialog');
+  dlg.setAttribute('aria-modal','true');
+  dlg.setAttribute('aria-label','Mã QR Hồ sơ CV');
+  document.body.append(dlg);
+  dlg.addEventListener('click',e=>{
+   if(e.target===dlg||e.target.closest('[data-cv-qr-close]'))dlg.hidden=true;
+   const cp=e.target.closest('[data-cv-qr-copy]');
+   if(cp){
+    navigator.clipboard?.writeText(shareUrl).catch(()=>{});
+    cp.textContent='✓ Đã chép link CV';
+    setTimeout(()=>{cp.textContent='Sao chép link CV';},1500);
+   }
+  });
+ }
+ const escCv=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ dlg.innerHTML=`<div class="cv-qr-card">
+  <button type="button" class="cv-qr-close" data-cv-qr-close aria-label="Đóng">×</button>
+  <span class="eyebrow">DANH THIẾP SỐ · TÚ SPACE</span>
+  <h3>${escCv(p.name||'Đỗ Quốc Tú')}</h3>
+  <p>${escCv(p.headline||'Full-Stack Software, AI & Web3 Developer')}</p>
+  <div class="cv-qr-frame">${renderQrSvg(shareUrl,{fg:'#0b132b',bg:'#ffffff',quiet:3})}</div>
+  <small>Quét mã bằng Camera điện thoại để mở trực tiếp Hồ sơ CV</small>
+  <div class="cv-qr-actions">
+   <button type="button" class="btn primary small" data-cv-qr-copy>Sao chép link CV</button>
+   <button type="button" class="btn plain small" data-cv-qr-close>Đóng</button>
+  </div>
+ </div>`;
+ dlg.hidden=false;
+});

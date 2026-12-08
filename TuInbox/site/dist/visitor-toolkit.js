@@ -7,7 +7,7 @@
 // 6) Password & Focus Timer: WebCrypto Password / Memorable Passphrase, Visual Strength Bar & SVG Ring Pomodoro
 
 import { renderQrCanvas, renderQrImgHtml } from './qr-svg.js';
-import { playArcadeTone } from './royal-games.js?v=3d54';
+import { playArcadeTone } from './royal-games.js?v=3d64';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtNum = (n, maxFrac = 2) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: maxFrac }).format(Number(n) || 0);
@@ -33,6 +33,7 @@ const SVG_ICONS = {
   voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>',
   convert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/></svg>',
   sec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  dev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>',
   dl: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
 };
@@ -43,7 +44,8 @@ const TABS = [
   ['image', 'image', 'Ảnh & Đóng dấu'],
   ['voice', 'voice', 'Sổ nháp & Đọc'],
   ['convert', 'convert', 'Quy đổi & Giờ'],
-  ['sec', 'sec', 'Bảo mật & Hẹn giờ']
+  ['sec', 'sec', 'Bảo mật & Hẹn giờ'],
+  ['dev', 'dev', 'Code & Dữ liệu']
 ];
 
 const VIETQR_BANKS = [
@@ -237,7 +239,11 @@ export function initVisitorToolkit() {
     checkPass: '',
     pomoMins: 25,
     pomoLeft: 25 * 60,
-    pomoRunning: false
+    pomoRunning: false,
+    // 7. Dev & Data Studio (100% Client-Side JSON, JWT, Base64, SHA-256, UUID v4)
+    devInput: '{"space":"Tú Space","engine":"3D Spatial Web","fps":60,"privacy":"100% Client-Side"}',
+    devOutput: '',
+    devUuid: typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : '550e8400-e29b-41d4-a716-446655440000'
   };
 
   try {
@@ -948,6 +954,36 @@ export function initVisitorToolkit() {
       </div>`;
     }
 
+    if (st.tab === 'dev') {
+      return `<div class="vtk-panel">
+        <div class="vtk-chip-row" style="margin-bottom:8px">
+          <button type="button" class="vtk-mini-chip primary" data-vtk-dev="json-pretty">Chuẩn hóa JSON</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="json-min">Nén gọn JSON</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="jwt-decode">Giải mã JWT</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="b64-enc">Mã hóa Base64</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="b64-dec">Giải Base64</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="url-enc">URL Encode</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="sha256">Băm SHA-256</button>
+        </div>
+        <div class="vtk-grid2">
+          <div class="vtk-sheet">
+            <label for="vtk-dev-in">Dữ liệu đầu vào (JSON / JWT / Chuỗi UTF-8 — xử lý 100% trên máy bạn)</label>
+            <textarea id="vtk-dev-in" rows="5" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="Dán JSON, JWT token hoặc chuỗi cần mã hóa...">${esc(st.devInput)}</textarea>
+          </div>
+          <div class="vtk-sheet">
+            <label for="vtk-dev-out">Kết quả xử lý</label>
+            <textarea id="vtk-dev-out" rows="5" readonly spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="Kết quả JSON / Payload JWT / Hash SHA-256 sẽ hiển thị tại đây...">${esc(st.devOutput)}</textarea>
+          </div>
+        </div>
+        <div class="vtk-pass-display" style="margin-top:9px">
+          <input readonly value="${esc(st.devUuid)}" id="vtk-dev-uuid" aria-label="UUID v4 ngẫu nhiên">
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="uuid-new">Tạo UUID v4</button>
+          <button type="button" class="vtk-mini-chip" data-vtk-dev="copy-uuid">Chép UUID</button>
+          <button type="button" class="vtk-mini-chip primary" data-vtk-dev="copy-out">Chép kết quả</button>
+        </div>
+      </div>`;
+    }
+
     const strength = evaluatePasswordStrength(st.checkPass || st.genPass);
     const mm = String(Math.floor(st.pomoLeft / 60)).padStart(2, '0');
     const ss = String(st.pomoLeft % 60).padStart(2, '0');
@@ -1143,6 +1179,68 @@ export function initVisitorToolkit() {
       return;
     }
 
+    const devBtn = e.target.closest('[data-vtk-dev]');
+    if (devBtn) {
+      const op = devBtn.dataset.vtkDev;
+      const raw = String(st.devInput || '');
+      try {
+        if (op === 'json-pretty') {
+          st.devOutput = JSON.stringify(JSON.parse(raw), null, 2);
+          st.notice = '✓ JSON hợp lệ — đã căn lề chuẩn 2 khoảng trắng.';
+        } else if (op === 'json-min') {
+          st.devOutput = JSON.stringify(JSON.parse(raw));
+          st.notice = `✓ Đã nén gọn JSON (${st.devOutput.length} ký tự).`;
+        } else if (op === 'jwt-decode') {
+          const parts = raw.trim().split('.');
+          if (parts.length < 2) throw new Error('Chuỗi không đúng định dạng JWT (header.payload.signature).');
+          const decB64Url = s => {
+            const pad = s.replace(/-/g, '+').replace(/_/g, '/');
+            const bin = atob(pad + '='.repeat((4 - (pad.length % 4)) % 4));
+            return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+          };
+          const header = decB64Url(parts[0]);
+          const payload = decB64Url(parts[1]);
+          const meta = {};
+          if (typeof payload.iat === 'number') meta.issuedAt = new Date(payload.iat * 1000).toISOString();
+          if (typeof payload.exp === 'number') meta.expiresAt = new Date(payload.exp * 1000).toISOString();
+          st.devOutput = JSON.stringify({ header, payload, ...(Object.keys(meta).length ? { timestamps: meta } : {}) }, null, 2);
+          st.notice = '✓ Đã giải mã JWT cục bộ an toàn (không gửi lên mạng).';
+        } else if (op === 'b64-enc') {
+          const bytes = new TextEncoder().encode(raw);
+          let bin = '';
+          bytes.forEach(b => { bin += String.fromCharCode(b); });
+          st.devOutput = btoa(bin);
+          st.notice = '✓ Đã mã hóa Base64 (hỗ trợ đầy đủ tiếng Việt UTF-8).';
+        } else if (op === 'b64-dec') {
+          const bin = atob(raw.trim());
+          st.devOutput = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+          st.notice = '✓ Đã giải mã Base64 sang UTF-8.';
+        } else if (op === 'url-enc') {
+          st.devOutput = encodeURIComponent(raw);
+          st.notice = '✓ Đã mã hóa URL Component.';
+        } else if (op === 'sha256') {
+          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+          st.devOutput = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+          st.notice = '✓ Đã tính mã băm SHA-256 (WebCrypto).';
+        } else if (op === 'uuid-new') {
+          st.devUuid = typeof crypto?.randomUUID === 'function' ? crypto.randomUUID() : generateSecurePassword(32);
+          st.notice = '✓ Đã sinh UUID v4 mới.';
+        } else if (op === 'copy-uuid') {
+          await navigator.clipboard?.writeText(st.devUuid);
+          st.notice = '✓ Đã sao chép UUID v4.';
+        } else if (op === 'copy-out') {
+          await navigator.clipboard?.writeText(st.devOutput || '');
+          st.notice = '✓ Đã sao chép kết quả Dev Studio.';
+        }
+      } catch (err) {
+        st.devOutput = '⚠ Lỗi dữ liệu: ' + (err?.message || 'Định dạng chưa hợp lệ.');
+        st.notice = 'Dữ liệu đầu vào chưa đúng định dạng yêu cầu.';
+      }
+      playArcadeTone('tap');
+      paint();
+      return;
+    }
+
     const actBtn = e.target.closest('[data-vtk-act]');
     if (!actBtn) return;
     const act = actBtn.dataset.vtkAct;
@@ -1253,6 +1351,7 @@ export function initVisitorToolkit() {
     if (t.id === 'vtk-wifi-pass') { st.wifiPass = t.value; refreshQrPreviewInPlace(); }
     if (t.id === 'vtk-qr-fg') { st.qrFg = t.value; refreshQrPreviewInPlace(); }
     if (t.id === 'vtk-ai-input') st.aiInput = t.value;
+    if (t.id === 'vtk-dev-in') st.devInput = t.value;
     if (t.id === 'vtk-img-wm') st.imgWatermark = t.value;
     if (t.id === 'vtk-img-q') {
       st.imgQuality = Number(t.value) || 86;

@@ -1,16 +1,19 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d63';
-import {applyEventTheme} from './event-themes.js?v=3d63';
-import {startFx} from './portfolio-fx.js?v=3d63';
-import {initRoyalDeck} from './royal-deck.js?v=3d63';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d63';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d63';
+import {startMotion} from './portfolio-motion.js?v=3d64';
+import {applyEventTheme} from './event-themes.js?v=3d64';
+import {startFx} from './portfolio-fx.js?v=3d64';
+import {initRoyalDeck} from './royal-deck.js?v=3d64';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d64';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d64';
+import {initCommandPalette,downloadCreatorVCard} from './command-palette.js?v=3d64';
+let latestProfile={};
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
 try{initRoyalDeck();}catch{}
 try{initPublicAiWidget();}catch{}
 try{initVisitorToolkit();}catch{}
+try{initCommandPalette(()=>latestProfile);}catch{}
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const put=(selector,text)=>all(selector).forEach(el=>el.textContent=text||'');
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
@@ -29,7 +32,7 @@ const I18N={
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
   statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
-  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',
+  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',
   skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
   projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Di chuột hoặc chạm vào từng dải dự án để mở rộng không gian xem trước trực tiếp.',
   journeyKicker:'04 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
@@ -44,7 +47,7 @@ const I18N={
   wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
   wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'VietQR ngân hàng, đóng dấu ảnh bảo vệ, đổi tiền tệ, mật khẩu & Dev Studio.',
   contactKicker:'06 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
-  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
+  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',modalCopyLink:'Sao chép link',modalCopied:'✓ Đã chép link',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
  },
  en:{
   navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
@@ -56,7 +59,7 @@ const I18N={
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
   statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
-  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',
+  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',
   skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
   projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Hover or tap any vertical project slice to expand its interactive preview.',
   journeyKicker:'04 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
@@ -71,7 +74,7 @@ const I18N={
   wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
   wsToolsTitle:'Quick Tools',wsToolsDesc:'Bank VietQR, ID photo watermark, currency/world clock, passwords & Dev Studio.',
   contactKicker:'06 · CONNECT',contactTitle:'Personal Socials',
-  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',allCat:'All',viewDetail:'Explore ↗'
+  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',modalCopyLink:'Copy Link',modalCopied:'✓ Link Copied',allCat:'All',viewDetail:'Explore ↗'
  }
 };
 let currentLang='vi',signedInUser=false,sessionCsrf='',cachedSettings=null,typeTimer=null;
@@ -139,11 +142,28 @@ const PROJECT_PALETTES=[
  ['#38bdf8','#34d399','linear-gradient(135deg,#092434 0%,#0c2c24 55%,#060b16 100%)']
 ];
 
+// Bespoke 3D Isometric Architectural Holograms inside .proj .thumb (pure inline <svg>, zero <img> tags!)
+const PROJECT_HOLO_SVGS=[
+ // 0: Spatial 3D OS & AI Orbital Cube
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="66" rx="58" ry="20" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-dasharray="4 4"/><polygon points="80,18 122,40 80,62 38,40" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.4"/><polygon points="38,40 80,62 80,104 38,82" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.3"/><polygon points="122,40 80,62 80,104 122,82" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.3"/><circle cx="80" cy="61" r="6" fill="currentColor"/></svg>`,
+ // 1: 3D Deep Learning Volumetric MRI Voxel Mesh
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="80" cy="60" rx="48" ry="34" stroke-opacity=".4"/><ellipse cx="80" cy="60" rx="22" ry="44" stroke-opacity=".45"/><path d="M36 48 Q80 22 124 48 M36 72 Q80 98 124 72" stroke-opacity=".55"/></g><g fill="currentColor"><circle cx="80" cy="26" r="3.5"/><circle cx="52" cy="48" r="3.5"/><circle cx="108" cy="48" r="3.5"/><circle cx="80" cy="60" r="5"/><circle cx="56" cy="76" r="3.5"/><circle cx="104" cy="76" r="3.5"/></g></svg>`,
+ // 2: Web3 Blockchain Decentralized Hex-Chain Nodes
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><g fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4"><polygon points="80,16 102,28 102,52 80,64 58,52 58,28"/><polygon points="48,56 70,68 70,92 48,104 26,92 26,68"/><polygon points="112,56 134,68 134,92 112,104 90,92 90,68"/><line x1="68" y1="58" x2="56" y2="64"/><line x1="92" y1="58" x2="104" y2="64"/><line x1="70" y1="80" x2="90" y2="80"/></g></svg>`,
+ // 3: Multi-Agent Neural Graph & Knowledge Matrix
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><g stroke="currentColor" stroke-width="1.2" stroke-opacity=".48"><line x1="80" y1="60" x2="40" y2="30"/><line x1="80" y1="60" x2="120" y2="30"/><line x1="80" y1="60" x2="34" y2="84"/><line x1="80" y1="60" x2="126" y2="84"/><line x1="40" y1="30" x2="120" y2="30"/><line x1="34" y1="84" x2="126" y2="84"/></g><circle cx="80" cy="60" r="14" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="80" cy="60" r="4.5"/><circle cx="40" cy="30" r="4"/><circle cx="120" cy="30" r="4"/><circle cx="34" cy="84" r="4"/><circle cx="126" cy="84" r="4"/></g></svg>`,
+ // 4: Layered Cloud & High-Throughput Pipeline Stack
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><g fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.4"><polygon points="80,20 130,42 80,64 30,42"/><polygon points="80,38 130,60 80,82 30,60"/><polygon points="80,56 130,78 80,100 30,78"/></g></svg>`,
+ // 5: Zero-Trust AES-256 Cryptographic Shield
+ `<svg class="proj-holo-svg" viewBox="0 0 160 120" aria-hidden="true"><path d="M80 16 L122 32 V62 C122 86 102 102 80 108 C58 102 38 86 38 62 V32 Z" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.5"/><rect x="68" y="54" width="24" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M73 54 V47 A7 7 0 0 1 87 47 V54" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`
+];
+
 let projectRows=[],lastFocus=null;
 function fixMojibake(s){if(typeof s!=='string'||!/[\u2500-\u257f]/.test(s))return s;const cp437={'\u00c7':128,'\u00fc':129,'\u00e9':130,'\u00e2':131,'\u00e4':132,'\u00e0':133,'\u00e5':134,'\u00e7':135,'\u00ea':136,'\u00eb':137,'\u00e8':138,'\u00ef':139,'\u00ee':140,'\u00ec':141,'\u00c4':142,'\u00c5':143,'\u00c9':144,'\u00e6':145,'\u00c6':146,'\u00f4':147,'\u00f6':148,'\u00f2':149,'\u00fb':150,'\u00f9':151,'\u00ff':152,'\u00d6':153,'\u00dc':154,'\u00a2':155,'\u00a3':156,'\u00a5':157,'\u20a7':158,'\u0192':159,'\u00e1':160,'\u00ed':161,'\u00f3':162,'\u00fa':163,'\u00f1':164,'\u00d1':165,'\u00aa':166,'\u00ba':167,'\u00bf':168,'\u2310':169,'\u00ac':170,'\u00bd':171,'\u00bc':172,'\u00a1':173,'\u00ab':174,'\u00bb':175,'\u2591':176,'\u2592':177,'\u2593':178,'\u2502':179,'\u2524':180,'\u2561':181,'\u2562':182,'\u2556':183,'\u2555':184,'\u2563':185,'\u2551':186,'\u2557':187,'\u255d':188,'\u255c':189,'\u255b':190,'\u2510':191,'\u2514':192,'\u2534':193,'\u252c':194,'\u251c':195,'\u2500':196,'\u253c':197,'\u255e':198,'\u255f':199,'\u255a':200,'\u2554':201,'\u2569':202,'\u2566':203,'\u2560':204,'\u2550':205,'\u256c':206,'\u2567':207,'\u2568':208,'\u2564':209,'\u2565':210,'\u2559':211,'\u2558':212,'\u2552':213,'\u2553':214,'\u256b':215,'\u256a':216,'\u2518':217,'\u250c':218,'\u2588':219,'\u2584':220,'\u258c':221,'\u2590':222,'\u2580':223,'\u03b1':224,'\u00df':225,'\u0393':226,'\u03c0':227,'\u03a3':228,'\u03c3':229,'\u00b5':230,'\u03c4':231,'\u03a6':232,'\u0398':233,'\u03a9':234,'\u03b4':235,'\u221e':236,'\u03c6':237,'\u03b5':238,'\u2229':239,'\u2261':240,'\u00b1':241,'\u2265':242,'\u2264':243,'\u2320':244,'\u2321':245,'\u00f7':246,'\u2248':247,'\u00b0':248,'\u2219':249,'\u00b7':250,'\u221a':251,'\u207f':252,'\u00b2':253,'\u25a0':254,'\u00a0':255};try{const bytes=new Uint8Array([...s].map(ch=>{const code=ch.charCodeAt(0);if(code<128)return code;if(cp437[ch]!==undefined)return cp437[ch];throw 0;}));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return s;}}
 
 export function renderProfile(rawProfile){
  const p={...rawProfile,name:fixMojibake(rawProfile.name),headline:fixMojibake(rawProfile.headline),bio:fixMojibake(rawProfile.bio)};
+ latestProfile=p;
  put('[data-profile-name],[data-profile-name-all]',p.name);put('[data-profile-bio],[data-profile-bio-all]',p.bio);put('[data-profile-headline]',p.headline);document.title=p.name+' | Tú Space';
  for(const key of ['headline','location','languages']){const row=$('[data-fact="'+key+'"]');if(row){row.hidden=!p[key];put('[data-fact-value="'+key+'"]',p[key]);}}
  const validPhoto=/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(p.photo||'');
@@ -236,7 +256,11 @@ export function renderProfile(rawProfile){
   thumb.style.setProperty('--c1',pal[0]+'66');
   thumb.style.setProperty('--c2',pal[1]+'55');
   const orb=node('i',null,'proj-orb');orb.setAttribute('aria-hidden','true');
-  thumb.append(orb);
+  const holoWrap=node('span',null,'proj-holo-wrap');holoWrap.setAttribute('aria-hidden','true');
+  const catLower=(proj.category||proj.title||'').toLowerCase();
+  const holoIdx=/mri|3d|deep|vision/.test(catLower)?1:/web3|block|chain|smart/.test(catLower)?2:/ai|agent|llm|brain/.test(catLower)?3:/vault|sec|aes|auth/.test(catLower)?5:(index%PROJECT_HOLO_SVGS.length);
+  holoWrap.innerHTML=PROJECT_HOLO_SVGS[holoIdx];
+  thumb.append(orb,holoWrap);
   const idxBadge=node('span',num,'proj-num');
   const catBadge=node('span',proj.category||'Web','proj-cat');
 
@@ -312,7 +336,27 @@ export function renderProfile(rawProfile){
  return p;
 }
 
-function openProject(project){lastFocus=document.activeElement;put('#mt',project.title);put('#md',project.description);const tags=$('#mg');tags.replaceChildren();(project.tags||'').split(/[,;\n]/).filter(Boolean).forEach(t=>tags.append(node('span',t.trim())));link('#project-open',project.url,true);const isGh=/^https:\/\/(www\.)?github\.com\//i.test(project.url||'');const openBtn=$('#project-open');if(openBtn)openBtn.textContent=isGh?(currentLang==='en'?'View on GitHub ↗':'Xem trên GitHub ↗'):I18N[currentLang].modalOpen;link('#project-source',project.sourceUrl&&project.sourceUrl!==project.url?project.sourceUrl:'');$('#modal').classList.add('open');$('#mc').focus();}
+let activeModalShareUrl='';
+function openProject(project){
+ lastFocus=document.activeElement;put('#mt',project.title);put('#md',project.description);
+ const tags=$('#mg');tags.replaceChildren();(project.tags||'').split(/[,;\n]/).filter(Boolean).forEach(t=>tags.append(node('span',t.trim())));
+ link('#project-open',project.url,true);
+ const isGh=/^https:\/\/(www\.)?github\.com\//i.test(project.url||'');
+ const openBtn=$('#project-open');
+ if(openBtn)openBtn.textContent=isGh?(currentLang==='en'?'View on GitHub ↗':'Xem trên GitHub ↗'):I18N[currentLang].modalOpen;
+ link('#project-source',project.sourceUrl&&project.sourceUrl!==project.url?project.sourceUrl:'');
+ activeModalShareUrl=(openBtn&&!openBtn.hidden?openBtn.href:'')||($('#project-source')&&!$('#project-source').hidden?$('#project-source').href:'');
+ const copyBtn=$('#project-copy-link');
+ if(copyBtn){copyBtn.hidden=!activeModalShareUrl;copyBtn.textContent=I18N[currentLang].modalCopyLink;}
+ $('#modal').classList.add('open');$('#mc').focus();
+}
+$('#project-copy-link')?.addEventListener('click',async()=>{
+ if(!activeModalShareUrl)return;
+ try{await navigator.clipboard.writeText(activeModalShareUrl);}catch{}
+ const copyBtn=$('#project-copy-link');
+ if(copyBtn){copyBtn.textContent=I18N[currentLang].modalCopied;setTimeout(()=>{copyBtn.textContent=I18N[currentLang].modalCopyLink;},1600);}
+});
+$('[data-download-vcard]')?.addEventListener('click',()=>downloadCreatorVCard(latestProfile));
 function closeProject(){$('#modal').classList.remove('open');lastFocus?.focus();}
 $('#mc').addEventListener('click',closeProject);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeProject();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProject();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const list=[...$('#modal').querySelectorAll('button,a[href]')].filter(x=>!x.hidden);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});

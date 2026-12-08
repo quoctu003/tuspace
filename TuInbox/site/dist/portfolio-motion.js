@@ -307,7 +307,17 @@ export function startMotion(profile={}){
 
  function scroll(){const sy=scrollY||0;warp=Math.min(7,warp+Math.abs(sy-lastScroll)*.022);lastScroll=sy;progress=Math.min(Math.max(0,sy/maxScroll),1);dirty=true;document.body.classList.toggle('past-hero',sy>h*1.15);if(reduced&&bar)bar.style.transform='scaleX('+progress.toFixed(4)+')';}
  function pointer(e){if(!fine||reduced)return;x=e.clientX;y=e.clientY;pointerAt=performance.now();if(cursor)cursor.style.transform='translate3d('+x+'px,'+y+'px,0)';ring?.classList.toggle('big',!!e.target.closest?.('a,button,input,textarea'));}
- function clickWave(e){if(reduced||ultraLow||typeof e.clientX!=='number')return;ripples.push({x:e.clientX,y:e.clientY,r:6,life:1});if(ripples.length>4)ripples.shift();}
+ function clickWave(e){
+  if(reduced||ultraLow||typeof e.clientX!=='number')return;
+  const sparks=[];
+  const nSp=low?5:8;
+  for(let i=0;i<nSp;i++){
+   const a=(i/nSp)*6.2832+(Math.random()-.5)*.28,spd=68+Math.random()*84;
+   sparks.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,sz:1.6+Math.random()*1.4});
+  }
+  ripples.push({x:e.clientX,y:e.clientY,r:6,life:1,sparks});
+  if(ripples.length>4)ripples.shift();
+ }
 
  // Ascending Rocket + Dual-Ring Chrysanthemum & Willow 3D Fireworks for Tết Nguyên Đán
  function drawTetFireworks(dt){
@@ -1294,12 +1304,26 @@ export function startMotion(profile={}){
   drawTetFireworks(dt);
   drawSeasonParticles(dt,c,near);
 
-  // 7) Click shockwave ripples
+  // 7) Click shockwave ripples + World-Specific 3D Starlight Micro-Bursts
   for(let i=ripples.length-1;i>=0;i--){
    const rp=ripples[i];rp.r+=dt*270;rp.life-=dt*1.35;
    if(rp.life<=0){ripples.splice(i,1);continue;}
-   ctx.strokeStyle=c[0];ctx.globalAlpha=rp.life*.48;ctx.lineWidth=2*rp.life;
+   ctx.strokeStyle=c[0];ctx.globalAlpha=rp.life*.52;ctx.lineWidth=2.1*rp.life;
    ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r,0,6.283);ctx.stroke();
+   ctx.strokeStyle=c[2];ctx.globalAlpha=rp.life*.32;ctx.lineWidth=1.1*rp.life;
+   ctx.beginPath();ctx.arc(rp.x,rp.y,rp.r*.62,0,6.283);ctx.stroke();
+   if(rp.sparks){
+    for(let k=0;k<rp.sparks.length;k++){
+     const sp=rp.sparks[k];
+     const px0=sp.x,py0=sp.y;
+     sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;
+     sp.vx*=(1-dt*2.1);sp.vy=sp.vy*(1-dt*2.1)+28*dt;
+     ctx.strokeStyle=k%2===0?c[2]:c[0];ctx.globalAlpha=rp.life*.78;ctx.lineWidth=sp.sz*rp.life;
+     ctx.beginPath();ctx.moveTo(px0,py0);ctx.lineTo(sp.x,sp.y);ctx.stroke();
+     ctx.fillStyle='#ffffff';ctx.globalAlpha=rp.life*.92;
+     ctx.beginPath();ctx.arc(sp.x,sp.y,sp.sz*rp.life*.72+.3,0,6.283);ctx.fill();
+    }
+   }
   }
 
   // 8) Zero-allocation pointer comet ribbon (only active when user moves pointer — keeps 3D sky clean & natural)
@@ -1341,7 +1365,7 @@ export function startMotion(profile={}){
   }
   if(!reduced)raf=requestAnimationFrame(frame);
  }
- function resume(){document.body.classList.toggle('scene-idle',document.hidden);if(raf!==null){cancelAnimationFrame(raf);raf=null;}last=0;if(!document.hidden)raf=requestAnimationFrame(frame);}
+ function resume(){if(!canvas.isConnected||canvas.ownerDocument!==document)return;document.body.classList.toggle('scene-idle',document.hidden);if(raf!==null){cancelAnimationFrame(raf);raf=null;}last=0;if(!document.hidden)raf=requestAnimationFrame(frame);}
  let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{updateQuality();resize();scroll();resume();},150);},{passive:true});
  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(()=>{maxScroll=Math.max(1,(document.documentElement?.scrollHeight||h)-h);dirty=true;});ro.observe(document.body);}
  addEventListener('scroll',scroll,{passive:true});addEventListener('pointermove',pointer,{passive:true});addEventListener('pointerdown',clickWave,{passive:true});document.addEventListener('visibilitychange',resume);
