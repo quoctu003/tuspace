@@ -521,7 +521,7 @@ function spotScene(i, d) {
     case 2: return bg('#0f172a', '#1e1b4b', 320, 210, 'spC') +
       `<rect x="0" y="130" width="320" height="80" fill="#3b2616"/><circle cx="70" cy="92" r="34" fill="${sw('#fbbf24', '#38bdf8')}" opacity=".22"/><path d="M52 130l18-44 18 44z" fill="#475569"/><path d="M60 86a14 14 0 0 1 20 0l-4 8h-12z" fill="${sw('#fde68a', '#bae6fd')}"/>` +
       `<rect x="130" y="134" width="66" height="16" rx="3" fill="${sw('#7f1d1d', '#1d4ed8')}"/><rect x="136" y="124" width="54" height="12" rx="3" fill="#166534"/>` +
-      `<ellipse cx="236" cy="150" rx="28" ry="18" fill="#f59e0b"/><circle cx="222" cy="136" r="12" fill="#f59e0b"/><path d="M214 128l-2-10 8 6zM230 126l4-10 4 10z" fill="#f59e0b"/><path d="M262 148c${sw('16 -4 18 -16', '12 6 20 14')}" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="236" cy="150" rx="28" ry="18" fill="#f59e0b"/><circle cx="222" cy="136" r="12" fill="#f59e0b"/><path d="M214 128l-2-10 8 6zM230 126l4-10 4 10z" fill="#f59e0b"/><path d="M262 148q${sw('16 -4 18 -16', '12 6 20 14')}" stroke="#f59e0b" stroke-width="8" fill="none" stroke-linecap="round"/>` +
       `<g fill="#fff" opacity=".7"><circle cx="190" cy="40" r="2"/><circle cx="270" cy="30" r="2.5"/><circle cx="120" cy="24" r="1.8"/></g>`;
     case 3: return bg('#fb923c', '#7c2d12', 320, 210, 'spD') +
       `<circle cx="250" cy="60" r="${sw(22, 30)}" fill="#fde047" opacity=".95"/>` +

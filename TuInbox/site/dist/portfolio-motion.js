@@ -69,43 +69,43 @@ export function startMotion(profile={}){
  function buildGradients(cx,cy,R,c){
   if(!hasGrad){gradCache={};return;}
   const planet=ctx.createRadialGradient(cx-R*.36,cy-R*.38,R*.06,cx+R*.12,cy+R*.16,R*1.06);
-  planet.addColorStop(0,'rgba(255,255,255,.30)');
-  planet.addColorStop(.28,c[0]+'38');
-  planet.addColorStop(.68,c[1]+'1c');
-  planet.addColorStop(1,'rgba(4,8,22,.62)');
+  planet.addColorStop(0,'rgba(255,255,255,.42)');
+  planet.addColorStop(.28,c[0]+'58');
+  planet.addColorStop(.68,c[1]+'2e');
+  planet.addColorStop(1,'rgba(4,8,22,.82)');
   const atmos=ctx.createRadialGradient(cx,cy,R*.72,cx,cy,R*1.48);
   atmos.addColorStop(0,'rgba(0,0,0,0)');
-  atmos.addColorStop(.45,c[0]+'24');
-  atmos.addColorStop(.72,c[1]+'12');
+  atmos.addColorStop(.45,c[0]+'28');
+  atmos.addColorStop(.72,c[1]+'14');
   atmos.addColorStop(1,'rgba(0,0,0,0)');
-  const noelAura=ctx.createRadialGradient(cx,cy,R*.08,cx,cy,R*1.45);
-  noelAura.addColorStop(0,'rgba(253,224,71,.20)');
-  noelAura.addColorStop(.45,'rgba(16,185,129,.14)');
+  const noelAura=ctx.createRadialGradient(cx,cy,R*.08,cx,cy,R*1.42);
+  noelAura.addColorStop(0,'rgba(253,224,71,.24)');
+  noelAura.addColorStop(.45,'rgba(16,185,129,.16)');
   noelAura.addColorStop(.78,'rgba(56,189,248,.07)');
   noelAura.addColorStop(1,'rgba(0,0,0,0)');
-  const noelCone=ctx.createLinearGradient(cx-R*.9,cy-R,cx+R*.9,cy+R);
-  noelCone.addColorStop(0,'rgba(52,211,153,.42)');
-  noelCone.addColorStop(.5,'rgba(5,150,105,.34)');
-  noelCone.addColorStop(1,'rgba(6,78,59,.46)');
-  const tetSilk=ctx.createRadialGradient(cx-R*.12,cy-R*.1,R*.05,cx,cy,R*.96);
-  tetSilk.addColorStop(0,'rgba(255,248,205,.72)');
-  tetSilk.addColorStop(.32,'rgba(251,191,36,.44)');
-  tetSilk.addColorStop(.68,'rgba(220,38,38,.42)');
-  tetSilk.addColorStop(1,'rgba(127,29,29,.22)');
+  const noelCone=ctx.createLinearGradient(cx-R*.85,cy-R*.8,cx+R*.9,cy+R*.95);
+  noelCone.addColorStop(0,'rgba(52,211,153,.90)');
+  noelCone.addColorStop(.44,'rgba(5,150,105,.88)');
+  noelCone.addColorStop(1,'rgba(3,48,36,.96)');
+  const tetSilk=ctx.createRadialGradient(cx-R*.14,cy-R*.12,R*.05,cx,cy,R*.96);
+  tetSilk.addColorStop(0,'rgba(255,250,218,.94)');
+  tetSilk.addColorStop(.32,'rgba(245,158,11,.84)');
+  tetSilk.addColorStop(.70,'rgba(220,38,38,.88)');
+  tetSilk.addColorStop(1,'rgba(110,18,22,.86)');
   const moonSurf=ctx.createRadialGradient(cx-R*.24,cy-R*.24,R*.05,cx,cy,R*.82);
   moonSurf.addColorStop(0,'#fffef5');
   moonSurf.addColorStop(.48,'#fef08a');
   moonSurf.addColorStop(.82,'#f59e0b');
-  moonSurf.addColorStop(1,'rgba(217,119,6,.15)');
+  moonSurf.addColorStop(1,'rgba(217,119,6,.22)');
   const moonHalo=ctx.createRadialGradient(cx,cy,R*.62,cx,cy,R*1.58);
-  moonHalo.addColorStop(0,'rgba(254,243,199,.34)');
+  moonHalo.addColorStop(0,'rgba(254,243,199,.36)');
   moonHalo.addColorStop(.45,'rgba(251,191,36,.16)');
   moonHalo.addColorStop(1,'rgba(0,0,0,0)');
-  const pumpkinBody=ctx.createRadialGradient(cx-R*.24,cy-R*.22,R*.08,cx,cy,R*.92);
-  pumpkinBody.addColorStop(0,'rgba(254,215,170,.46)');
-  pumpkinBody.addColorStop(.42,'rgba(234,88,12,.42)');
-  pumpkinBody.addColorStop(.82,'rgba(124,45,18,.38)');
-  pumpkinBody.addColorStop(1,'rgba(46,16,101,.18)');
+  const pumpkinBody=ctx.createRadialGradient(cx-R*.26,cy-R*.24,R*.08,cx,cy,R*.92);
+  pumpkinBody.addColorStop(0,'rgba(254,215,170,.92)');
+  pumpkinBody.addColorStop(.42,'rgba(234,88,12,.92)');
+  pumpkinBody.addColorStop(.82,'rgba(124,45,18,.90)');
+  pumpkinBody.addColorStop(1,'rgba(46,16,101,.62)');
   gradCache={cx,cy,R,key:eventTheme+':'+season,planet,atmos,noelAura,noelCone,tetSilk,moonSurf,moonHalo,pumpkinBody};
  }
 
@@ -141,16 +141,16 @@ export function startMotion(profile={}){
  };
  const CARD_TITLES={'A':'ACE','K':'KING','Q':'QUEEN','J':'JACK','★':'JOKER'};
  const objects=[
-  [75,32,166,.97,-14,22,-1,'♠','A',110],
-  [88,44,150,.92,16,25,-4,'♥','K',60],
-  [65,55,130,.88,-23,28,-7,'★','★',-15],
-  [82,71,106,.95,14,19,-3,null,null,130],
-  [92,18,70,.8,16,18,-5,null,null,-40],
-  [60,20,66,.68,-19,24,-2,'♦','Q',-75],
-  [93,85,74,.72,21,26,-8,'♣','J',35],
-  [13,82,78,.46,-16,30,-6,'♥','A',-65],
-  [33,14,48,.42,9,22,-2,null,null,-95],
-  [52,85,58,.52,-11,21,-7,null,null,-50]
+  [55,16,76,.84,-14,24,-1,'♠','A',65],
+  [93,17,70,.82,15,27,-4,'♥','K',40],
+  [55,78,68,.76,-19,30,-7,'★','★',-15],
+  [92,78,56,.82,14,22,-3,null,null,75],
+  [74,88,46,.72,16,20,-5,null,null,-35],
+  [74,11,48,.58,-18,26,-2,'♦','Q',-65],
+  [95,48,50,.62,20,28,-8,'♣','J',25],
+  [10,86,52,.36,-15,32,-6,'♥','A',-65],
+  [28,12,38,.32,9,24,-2,null,null,-90],
+  [40,88,42,.36,-11,23,-7,null,null,-50]
  ];
  const pips=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
  const elements=[];
@@ -199,17 +199,29 @@ export function startMotion(profile={}){
   }
   layoutAndSkinObjects();
  }
+ let lastLayoutMobile=null;
  function layoutAndSkinObjects(){
-  // In festival themes, arrange floating 3D artifacts in a framing ring AROUND (cx=77%, cy=48%) so the centerpiece 3D sculpture is 100% unobstructed!
-  const festCoords=[
-   [59,23,134],[92,26,122],[58,73,116],[90,76,94],[66,86,68],
-   [52,16,64],[94,50,70],[13,82,76],[33,14,48],[46,84,56]
+  const isMob=innerWidth<820;
+  lastLayoutMobile=isMob;
+  // Separated peripheral coordinates: zero overlap with centerpiece 3D sculpture (76%,47% desktop / 78%,27% mobile) and zero clutter behind Hero text!
+  const mobCoords=[
+   [53,14,34,.52],[91,52,36,.56],[89,82,34,.50],[91,13,28,.54],[64,87,30,.48]
   ];
+  const deskFestCoords=[
+   [55,17,74],[93,18,68],[55,77,66],[92,78,54],[74,88,46],
+   [74,11,48],[95,48,50],[10,86,50],[28,12,38],[40,88,42]
+  ];
+  const scaleMul=!isMob&&innerWidth<1120?.82:1;
   for(let i=0;i<elements.length;i++){
-   const o=objects[i],el=elements[i],fc=eventTheme!=='default'?festCoords[i]:null;
-   const ox=fc?fc[0]:o[0],oy=fc?fc[1]:o[1],osz=fc?fc[2]:o[2];
-   const dscale=Math.max(.82,Math.min(1.15,1+(o[9]||0)/920)).toFixed(3);
-   Object.entries({x:ox+'%',y:oy+'%',size:osz+'px',opacity:o[3],tilt:o[4]+'deg',spin:o[5]+'s',delay:o[6]+'s',float:(6.4+(i%5)*1.1)+'s',dscale}).forEach(([key,v])=>el.style.setProperty('--'+key,v));
+   const o=objects[i],el=elements[i];
+   const mc=isMob?mobCoords[i%mobCoords.length]:null;
+   const fc=!isMob&&eventTheme!=='default'?deskFestCoords[i]:null;
+   const ox=mc?mc[0]:(fc?fc[0]:o[0]);
+   const oy=mc?mc[1]:(fc?fc[1]:o[1]);
+   const osz=Math.round((mc?mc[2]:(fc?fc[2]:o[2]))*scaleMul);
+   const op=mc?mc[3]:o[3];
+   const dscale=isMob?'1':Math.max(.86,Math.min(1.08,1+(o[9]||0)/1100)).toFixed(3);
+   Object.entries({x:ox+'%',y:oy+'%',size:osz+'px',opacity:op,tilt:o[4]+'deg',spin:o[5]+'s',delay:o[6]+'s',float:(6.8+(i%5)*1.2)+'s',dscale}).forEach(([key,v])=>el.style.setProperty('--'+key,v));
    el.innerHTML='<div class="game-float">'+renderArtifactHtml(o,i)+'</div>';
   }
  }
@@ -219,13 +231,15 @@ export function startMotion(profile={}){
  function updateQuality(){
   const next=adaptiveLow||profile.motionQuality==='light'||deviceLow();
   if(next!==low){low=next;document.body.classList.toggle('motion-low',low);syncObjects();}
+  else if(lastLayoutMobile!==(innerWidth<820)){layoutAndSkinObjects();}
   document.body.classList.toggle('motion-ultra-low',ultraLow);
  }
 
  function resize(){
   w=Math.max(1,innerWidth);h=Math.max(1,innerHeight);
-  const maxPixels=ultraLow?450000:(low?680000:1300000);
-  const ratio=Math.min(devicePixelRatio||1,low?1:1.2,Math.sqrt(maxPixels/(w*h)));
+  if(lastLayoutMobile!==(w<820))layoutAndSkinObjects();
+  const maxPixels=ultraLow?380000:(low?500000:1250000);
+  const ratio=Math.min(devicePixelRatio||1,low?1.05:1.2,Math.sqrt(maxPixels/(w*h)));
   canvas.width=Math.max(1,Math.floor(w*ratio));canvas.height=Math.max(1,Math.floor(h*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);
   stars=Array.from({length:ultraLow?28:(low?48:115)},(_,i)=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random(),p:Math.random()*6.28,tint:i%3}));
 
@@ -359,43 +373,60 @@ export function startMotion(profile={}){
   ctx.fill();
   ctx.strokeStyle='#bae6fd';ctx.globalAlpha=.52*alpha;ctx.lineWidth=1.6;ctx.stroke();
 
-  // 5 Stacked Volumetric 3D Pine Cone Boughs with Directional Emerald Shading & Snow-Laden Scalloped Rims
+  // 6 Lush Solid-Volume 3D Alpine Spruce Bough Tiers (True non-self-intersecting silhouette + bough under-shadows + rotating 3D pine scallops)
   const tiers=[
-   [-1.18,-.72,.40],[-.82,-.30,.62],[-.44,.14,.84],[-.04,.58,1.05],[.36,.98,1.24]
+   [-1.20,-.76,.36],[-.92,-.42,.54],[-.62,-.06,.73],[-.30,.30,.91],[.04,.66,1.08],[.38,1.00,1.24]
   ];
-  const segs=36,ribs=12;
+  const segs=28,ribs=9;
   for(let ti=tiers.length-1;ti>=0;ti--){
    const [yTop,yBot,rBot]=tiers[ti];
    const pApex=projInto(0,yTop,0,cx,cy,R,pTmp2);
-   ctx.fillStyle=gradCache.noelCone||(ti%2===0?'#059669':'#047857');ctx.globalAlpha=(gradCache.noelCone?.88:.32)*alpha;
+
+   // Deep spruce ambient-occlusion shadow cast onto the tier below
+   if(ti<tiers.length-1){
+    ctx.fillStyle='#022018';ctx.globalAlpha=.56*alpha;ctx.beginPath();
+    ctx.moveTo(pApex[0],pApex[1]+R*.04);
+    for(let i=0;i<=18;i++){
+     const camPhi=Math.PI+(i/18)*Math.PI,a=rot+camPhi,sc=rBot*1.03*(1+.09*Math.sin(a*ribs));
+     const p=projInto(Math.cos(a)*sc,yBot+.055,Math.sin(a)*sc,cx,cy,R,pTmp);
+     ctx.lineTo(p[0],p[1]);
+    }
+    ctx.lineTo(pApex[0],pApex[1]+R*.04);ctx.fill();
+   }
+
+   // Solid 3D conical evergreen body (pApex -> left tangent -> front scalloped skirt -> right tangent -> pApex)
+   ctx.fillStyle=gradCache.noelCone||(ti%2===0?'#059669':'#047857');ctx.globalAlpha=.95*alpha;
    ctx.beginPath();
    ctx.moveTo(pApex[0],pApex[1]);
    for(let i=0;i<=segs;i++){
-    const a=(i/segs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
+    const camPhi=Math.PI+(i/segs)*Math.PI,a=rot+camPhi;
+    const sc=rBot*(1+.11*Math.sin(a*ribs)+.035*Math.cos(a*ribs*2));
     const p=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
     ctx.lineTo(p[0],p[1]);
    }
    ctx.lineTo(pApex[0],pApex[1]);ctx.fill();
 
-   for(const front of [false,true]){
-    ctx.beginPath();
-    for(let r=0;r<ribs;r++){
-     const a=(r/ribs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
-     const pTip=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
-     if((pTip[2]<0)===front){ctx.moveTo(pApex[0],pApex[1]);ctx.lineTo(pTip[0],pTip[1]);}
+   // Subtle sunlit pine-bough ridge highlights on front hemisphere only
+   ctx.strokeStyle='#6ee7b7';ctx.globalAlpha=.28*alpha;ctx.lineWidth=1.2;ctx.beginPath();
+   for(let r=0;r<ribs;r++){
+    const a=(r/ribs)*6.2832,sc=rBot*1.09;
+    const pTip=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
+    if(pTip[2]<-.12){
+     ctx.moveTo(pApex[0]+(pTip[0]-pApex[0])*.28,pApex[1]+(pTip[1]-pApex[1])*.28);
+     ctx.lineTo(pTip[0],pTip[1]);
     }
-    ctx.strokeStyle=front?'#6ee7b7':'#064e3b';ctx.globalAlpha=(front?.46:.2)*alpha;ctx.lineWidth=front?1.4:.9;ctx.stroke();
    }
+   ctx.stroke();
 
-   for(const front of [false,true]){
-    ctx.beginPath();let pen=false;
-    for(let i=0;i<=segs;i++){
-     const a=(i/segs)*6.2832,sc=rBot*(1+.1*Math.sin(a*ribs));
-     const p=projInto(Math.cos(a)*sc,yBot,Math.sin(a)*sc,cx,cy,R,pTmp);
-     if((p[2]<0)===front){if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true;}}else pen=false;
-    }
-    ctx.strokeStyle=front?'#f0f9ff':'#10b981';ctx.globalAlpha=(front?.9:.25)*alpha;ctx.lineWidth=front?2.5:1;ctx.stroke();
+   // Soft fresh snow cushions resting naturally along front-facing bough tips
+   ctx.strokeStyle='#f8fafc';ctx.globalAlpha=.86*alpha;ctx.lineWidth=Math.max(1.8,R*.022);ctx.beginPath();
+   for(let i=2;i<=segs-2;i++){
+    const camPhi=Math.PI+(i/segs)*Math.PI,a=rot+camPhi;
+    const sc=rBot*(1+.11*Math.sin(a*ribs)+.035*Math.cos(a*ribs*2));
+    const p=projInto(Math.cos(a)*sc,yBot-.01,Math.sin(a)*sc,cx,cy,R,pTmp);
+    if(i===2)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
    }
+   ctx.stroke();
   }
 
   // Batched 3D emerald foliage & fresh snow needles
@@ -917,14 +948,14 @@ export function startMotion(profile={}){
 
   // 5) BESPOKE 3D CENTERPIECE SCULPTURE PER WORLD!
   const scrollY0=(typeof scrollY==='number'?scrollY:0);
-  const cx=w*(mobile?.72:.77)+tiltY*36,cy=h*(mobile?.33:.48)-Math.min(scrollY0,h*2.2)*.38+tiltX*24;
-  const R=Math.min(w,h)*(mobile?.23:.28)*(1+Math.sin(t*.85)*.018),ax=-.4+tiltX,ay=t*.24+tiltY;
+  const cx=w*(mobile?.81:.76)+tiltY*(mobile?12:32),cy=h*(mobile?.24:.46)-Math.min(scrollY0,h*2.2)*.38+tiltX*(mobile?8:22);
+  const R=Math.min(w,h)*(mobile?.156:.255)*(1+Math.sin(t*.85)*.015),ax=-.4+tiltX,ay=t*.24+tiltY;
   if(cy>-R*2.5&&cy<h+R*2.4){
    const gKey=eventTheme+':'+season;
    if(hasGrad&&(gradCache.key!==gKey||Math.abs((gradCache.cx||0)-cx)>4||Math.abs((gradCache.cy||0)-cy)>4||Math.abs((gradCache.R||0)-R)>3)){
     buildGradients(cx,cy,R,c);
    }
-   const planetAlpha=mobile?.72:1;
+   const planetAlpha=mobile?.78:1;
    if(eventTheme==='noel'){
     drawNoelTree3D(cx,cy,R,planetAlpha);
    }else if(eventTheme==='tet'){

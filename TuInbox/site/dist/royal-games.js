@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d59';
+} from './royal-mind-games.js?v=3d62';
 import {
   BAU_CUA_MASCOTS,
   ROYAL_SEAL_META,
@@ -21,8 +21,8 @@ import {
   renderStageBanner,
   renderVictoryBurstSvg,
   esc
-} from './royal-game-art.js?v=3d59';
-import { getEventCardArtUrl } from './event-themes.js?v=3d59';
+} from './royal-game-art.js?v=3d62';
+import { getEventCardArtUrl } from './event-themes.js?v=3d62';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -452,7 +452,6 @@ export function openRoyalGameModal(gameId, switchJokerCb, duelTarget = 0) {
             </div>
           </div>
           <div class="rgame-head-right">
-            <button type="button" class="jduel-close rgame-trophy-btn" data-rgame-trophies title="Ấn Chương Hoàng Gia" aria-label="Ấn Chương Hoàng Gia">${renderTrophyIconSvg()}</button>
             <button type="button" class="jduel-close" data-rgame-mute aria-label="Bật tắt âm thanh">${renderSpeakerSvg(sfxMuted)}</button>
             <button type="button" class="jduel-close" data-rgame-close aria-label="Đóng">×</button>
           </div>
