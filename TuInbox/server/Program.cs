@@ -47,7 +47,7 @@ if(pgConn!=null){
  builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(storage,"keys"))).SetApplicationName("TuInbox");
  builder.Services.AddDbContext<InboxDb>(o=>o.UseSqlite("Data Source="+Path.Combine(storage,"inbox.db")));
 }
-builder.Services.AddSingleton<SiteStore>();builder.Services.AddScoped<GeminiService>();builder.Services.AddSingleton<KnowledgeService>();builder.Services.AddSingleton<SecurityShield>();
+builder.Services.AddSingleton<SiteStore>();builder.Services.AddSingleton<TelemetryService>();builder.Services.AddScoped<GeminiService>();builder.Services.AddSingleton<KnowledgeService>();builder.Services.AddSingleton<SecurityShield>();
 builder.Services.AddHttpContextAccessor(); builder.Services.AddScoped<Tenant>(); builder.Services.AddScoped<Connector>(); builder.Services.AddScoped<Ingestion>(); builder.Services.AddSingleton<ChangeBus>(); builder.Services.AddSingleton<PresenceTracker>();
 static SocketsHttpHandler CreateIpv4Handler()=>new(){ConnectCallback=async(ctx,ct)=>{var addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,AddressFamily.InterNetwork,ct);if(addrs.Length==0)addrs=await Dns.GetHostAddressesAsync(ctx.DnsEndPoint.Host,ct);var sock=new Socket(addrs[0].AddressFamily,SocketType.Stream,ProtocolType.Tcp){NoDelay=true};try{await sock.ConnectAsync(new IPEndPoint(addrs[0],ctx.DnsEndPoint.Port),ct);return new NetworkStream(sock,ownsSocket:true);}catch{sock.Dispose();throw;}}};
 builder.Services.AddHttpClient("platform",c=>c.Timeout=TimeSpan.FromSeconds(18)).ConfigurePrimaryHttpMessageHandler(CreateIpv4Handler);

@@ -520,13 +520,49 @@ async function openAdminControlPanel() {
   setTimeout(() => document.querySelector('#admin-cmdk-input')?.focus(), 35);
 }
 
+function observatoryAdminPanel(data) {
+  const list = Array.isArray(data?.changelog) ? data.changelog : [];
+  const overrides = data?.projectStatusOverrides || {};
+  const projects = state.publicProfile?.featuredProjects || [];
+  const t = data?.telemetry || {};
+  return `<div class="admin-studio-grid">
+    <section class="panel">
+      <h3>📜 Đăng Nhật ký cập nhật Website</h3>
+      <p class="small-text muted">Hiển thị công khai tại mục Giám sát &amp; Nhật ký trên Trang chủ (${Number(t.totalVisits ?? 0).toLocaleString('vi-VN')} lượt truy cập ẩn danh · ${t.activeNow ?? 1} đang xem).</p>
+      <form id="ext-admin-changelog">
+        <div class="two-fields">
+          <div class="field"><label for="admin-cl-ver">Phiên bản</label><input id="admin-cl-ver" name="version" type="text" required maxlength="24" placeholder="v3.8"></div>
+          <div class="field"><label for="admin-cl-cat">Phân loại</label><select id="admin-cl-cat" name="category"><option value="feature">Tính năng mới</option><option value="3d">3D &amp; Giao diện</option><option value="security">Bảo mật</option><option value="infra">Hạ tầng</option></select></div>
+        </div>
+        <div class="field"><label for="admin-cl-title">Tiêu đề cập nhật</label><input id="admin-cl-title" name="title" type="text" required maxlength="140" placeholder="VD: Nâng cấp AI Lab & tối ưu tốc độ tải"></div>
+        <div class="field"><label for="admin-cl-sum">Mô tả ngắn</label><textarea id="admin-cl-sum" name="summary" rows="2" required maxlength="600" placeholder="Tóm tắt những điểm thay đổi chính..."></textarea></div>
+        <div class="field"><label for="admin-cl-hl">Điểm nổi bật (mỗi dòng 1 ý, tùy chọn)</label><textarea id="admin-cl-hl" name="highlights" rows="2" maxlength="800" placeholder="- Cải thiện tốc độ phản hồi&#10;- Bổ sung tính năng mới"></textarea></div>
+        <p class="error-text" data-form-error role="alert"></p>
+        <button class="btn primary" type="submit">Đăng nhật ký cập nhật</button>
+      </form>
+      ${list.length ? `<div style="margin-top:14px;display:grid;gap:8px;max-height:220px;overflow-y:auto">${list.slice(0, 6).map(item => `<div class="list-row"><div><b>${esc(item.version)} · ${esc(item.title)}</b><small>${esc(item.date)} · ${esc(item.category)}</small></div><button type="button" class="btn outline small right" data-action="admin-cl-delete" data-id="${esc(item.id)}">Xóa</button></div>`).join('')}</div>` : ''}
+    </section>
+    <section class="panel">
+      <h3>🟢 Trạng thái Hoạt động các Dự án</h3>
+      <p class="small-text muted">Cập nhật trực tiếp trạng thái từng dự án hiển thị tại Trung tâm Giám sát trên Trang chủ 3D.</p>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        ${projects.map(pr => {
+          const cur = overrides[pr.title] || (String(pr.url || '').startsWith('/') ? 'operational' : 'demo');
+          return `<div class="list-row" style="gap:10px"><div style="min-width:0;flex:1"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pr.title)}</b><small>${esc(pr.category || 'Dự án')}</small></div><select data-admin-project-status="${esc(pr.title)}" aria-label="Trạng thái ${esc(pr.title)}" style="max-width:170px"><option value="operational" ${cur === 'operational' ? 'selected' : ''}>🟢 Hoạt động ổn định</option><option value="demo" ${cur === 'demo' ? 'selected' : ''}>🔵 Sẵn sàng chạy thử</option><option value="beta" ${cur === 'beta' ? 'selected' : ''}>🟣 Bản thử nghiệm</option><option value="maintenance" ${cur === 'maintenance' ? 'selected' : ''}>🟡 Đang nâng cấp</option></select></div>`;
+        }).join('') || '<p class="small-text muted">Chưa có dự án nào trong hồ sơ.</p>'}
+      </div>
+      <div style="margin-top:14px"><a class="btn outline small" href="/#he-sinh-thai" target="_blank" rel="noopener noreferrer">Xem Trung tâm Giám sát trên Trang chủ ↗</a></div>
+    </section>
+  </div>`;
+}
+
 export function adminView() {
   if (!state.session.isSiteOwner) return empty('Khu vực quản trị', 'Chỉ chủ website được mở trang này.', 'lock');
   const data = state.admin;
   if (!data) return '<div class="page-content">' + heading('Quản trị Tú Space', 'Tải thông tin hệ thống để bắt đầu.') + '<button class="btn primary" data-action="admin-refresh">Tải thông tin</button></div>';
   const c = data.counts,
     d = data.deployment;
-  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="admin-control-panel">✦ Bảng điều khiển 3D</button><button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button></div>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lịch chờ duyệt', c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline small" type="button" data-action="admin-control-panel">✦ Mở Spotlight 3D</button><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${seasonAdminPanel()}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="admin-control-panel">✦ Bảng điều khiển 3D</button><button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button></div>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lượt truy cập', data.telemetry?.totalVisits ?? c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline small" type="button" data-action="admin-control-panel">✦ Mở Spotlight 3D</button><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/#he-sinh-thai" target="_blank" rel="noopener noreferrer">Giám sát ↗</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${seasonAdminPanel()}${observatoryAdminPanel(data)}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
 }
 export const extraViews = {
   music: musicView,
@@ -562,6 +598,13 @@ document.addEventListener('click', async e => {
       }
       if (state.route === 'admin') ui.render();
       toast('Đã áp dụng giao diện 3D mới cho toàn bộ Trang chủ & CV!');
+    }
+    if (button.dataset.action === 'admin-cl-delete') {
+      if (!state.session?.isSiteOwner) return;
+      await api('admin/changelog/' + encodeURIComponent(button.dataset.id), 'DELETE');
+      await loadAdmin();
+      ui.render();
+      toast('Đã xóa mục nhật ký cập nhật.');
     }
     if (button.dataset.action === 'admin-refresh') {
       await loadAdmin();
@@ -850,6 +893,21 @@ document.addEventListener('change', async e => {
     if (prevLink) prevLink.href = '/?previewTheme=' + encTheme;
     if (deckLink) deckLink.href = '/?previewTheme=' + encTheme + '#bo-bai';
   }
+  if (e.target.matches?.('[data-admin-project-status]') && state.session?.isSiteOwner) {
+    const title = e.target.dataset.adminProjectStatus;
+    const status = e.target.value;
+    try {
+      await api('admin/project-status', 'PUT', { title, status });
+      if (state.admin) {
+        state.admin.projectStatusOverrides ??= {};
+        state.admin.projectStatusOverrides[title] = status;
+      }
+      toast('Đã cập nhật trạng thái dự án trên Trang chủ!');
+    } catch (err) {
+      toast(err.message, true);
+    }
+    return;
+  }
   if (e.target.id === 'ext-chat-mode') {
     state.chatMode = e.target.value;
     state.aiChatId = null;
@@ -867,6 +925,19 @@ document.addEventListener('submit', async e => {
   if (button) button.disabled = true;
   if (error) error.textContent = '';
   try {
+    if (f.id === 'ext-admin-changelog') {
+      await api('admin/changelog', 'POST', {
+        version: data.version,
+        category: data.category,
+        title: data.title,
+        summary: data.summary,
+        highlights: data.highlights || ''
+      });
+      f.reset();
+      await loadAdmin();
+      ui.render();
+      toast('Đã đăng nhật ký cập nhật lên Trang chủ!');
+    }
     if (f.id === 'ext-admin-season') {
       const savedProfile = await api('admin/season', 'PUT', {
         defaultSeason: data.defaultSeason || 'dong',

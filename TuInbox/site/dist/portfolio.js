@@ -1,12 +1,15 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d66';
-import {applyEventTheme} from './event-themes.js?v=3d66';
-import {startFx} from './portfolio-fx.js?v=3d66';
-import {initRoyalDeck} from './royal-deck.js?v=3d66';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d66';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d66';
-import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d66';
+import {startMotion} from './portfolio-motion.js?v=3d67';
+import {applyEventTheme} from './event-themes.js?v=3d67';
+import {startFx} from './portfolio-fx.js?v=3d67';
+import {initRoyalDeck} from './royal-deck.js?v=3d67';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d67';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d67';
+import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d67';
+import {createSiteObservatory} from './site-observatory.js?v=3d67';
+import {createProjectLab} from './project-lab.js?v=3d67';
 let latestProfile={};
+let observatory=null,projectLab=null;
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
 try{if(!startMotion())document.body.classList.add('motion-paused');}catch{document.body.classList.add('motion-paused');}
 try{startFx();}catch{}
@@ -34,9 +37,10 @@ const I18N={
   statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
   factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',
   skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
-  projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Di chuột hoặc chạm vào từng dải dự án để mở rộng không gian xem trước trực tiếp.',
-  journeyKicker:'04 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
-  wsKicker:'05 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
+  projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Chạm vào dự án để chạy thử trực tiếp, xem kiến trúc hệ thống, luồng dữ liệu & kết quả thực tế.',
+  obsKicker:'04 · GIÁM SÁT & NHỊP SỐNG HỆ THỐNG',obsTitle:'Thống kê Thực tế, Bản đồ & Trạng thái',obsSub:'Theo dõi lượt truy cập ẩn danh, bản đồ khách truy cập không lưu IP, trạng thái hoạt động của từng dự án và nhật ký cập nhật website.',
+  journeyKicker:'05 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
+  wsKicker:'06 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
   wsLoungeTitle:'Phòng chat',wsLoungeDesc:'Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.',
   wsAiLabTitle:'AI Lab',wsAiLabDesc:'Tạo Flashcard 3D, phản biện 4 góc nhìn, luyện phỏng vấn & soát code.',
   wsBrainTitle:'Bộ não số',wsBrainDesc:'Liên kết ghi chú thành sơ đồ trực quan và tổng hợp ý chính.',
@@ -47,7 +51,7 @@ const I18N={
   wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
   wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'VietQR ngân hàng, đóng dấu ảnh bảo vệ, đổi tiền tệ, mật khẩu & Dev Studio.',
   contactKicker:'06 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
-  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',modalCopyLink:'Sao chép link',modalCopied:'✓ Đã chép link',allCat:'Tất cả',viewDetail:'Xem chi tiết ↗'
+  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',modalCopyLink:'Sao chép link',modalCopied:'✓ Đã chép link',allCat:'Tất cả',viewDetail:'▶ Chạy thử & Kiến trúc ↗'
  },
  en:{
   navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
@@ -61,9 +65,10 @@ const I18N={
   statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
   factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',
   skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
-  projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Hover or tap any vertical project slice to expand its interactive preview.',
-  journeyKicker:'04 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
-  wsKicker:'05 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
+  projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Click any project to run its live sandbox, explore system architecture, data flow & real benchmarks.',
+  obsKicker:'04 · LIVE OBSERVATORY & STATUS',obsTitle:'Live Stats, Visitor Map & Project Health',obsSub:'Privacy-first anonymous traffic analytics, interactive global/Vietnam visitor map, project operational status & release changelog.',
+  journeyKicker:'05 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
+  wsKicker:'06 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
   wsLoungeTitle:'Live Lounge',wsLoungeDesc:'Community channels, 1-on-1 direct chat, and quick code sharing.',
   wsAiLabTitle:'AI Lab',wsAiLabDesc:'3D flashcards, 4-angle analysis, mock interviews & code review.',
   wsBrainTitle:'Digital Brain',wsBrainDesc:'Visual note graph with automatic topic links and summaries.',
@@ -74,7 +79,7 @@ const I18N={
   wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
   wsToolsTitle:'Quick Tools',wsToolsDesc:'Bank VietQR, ID photo watermark, currency/world clock, passwords & Dev Studio.',
   contactKicker:'06 · CONNECT',contactTitle:'Personal Socials',
-  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',modalCopyLink:'Copy Link',modalCopied:'✓ Link Copied',allCat:'All',viewDetail:'Explore ↗'
+  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',modalCopyLink:'Copy Link',modalCopied:'✓ Link Copied',allCat:'All',viewDetail:'▶ Live Demo & Architecture ↗'
  }
 };
 let currentLang='vi',signedInUser=false,sessionCsrf='',cachedSettings=null,typeTimer=null;
@@ -338,9 +343,12 @@ export function renderProfile(rawProfile){
 }
 
 let activeModalShareUrl='';
-function openProject(project){
+projectLab=createProjectLab($('#project-lab-host'));
+observatory=createSiteObservatory($('#site-observatory-root'),(proj,tab)=>openProject(proj,tab));
+function openProject(project,initialTab='sandbox'){
  lastFocus=document.activeElement;put('#mt',project.title);put('#md',project.description);
  const tags=$('#mg');tags.replaceChildren();(project.tags||'').split(/[,;\n]/).filter(Boolean).forEach(t=>tags.append(node('span',t.trim())));
+ try{projectLab?.open(project,initialTab);}catch{}
  link('#project-open',project.url,true);
  const isGh=/^https:\/\/(www\.)?github\.com\//i.test(project.url||'');
  const openBtn=$('#project-open');
@@ -358,7 +366,7 @@ $('#project-copy-link')?.addEventListener('click',async()=>{
  if(copyBtn){copyBtn.textContent=I18N[currentLang].modalCopied;setTimeout(()=>{copyBtn.textContent=I18N[currentLang].modalCopyLink;},1600);}
 });
 $('[data-download-vcard]')?.addEventListener('click',()=>downloadCreatorVCard(latestProfile));
-function closeProject(){$('#modal').classList.remove('open');lastFocus?.focus();}
+function closeProject(){try{projectLab?.stop();}catch{}$('#modal').classList.remove('open');lastFocus?.focus();}
 $('#mc').addEventListener('click',closeProject);$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeProject();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProject();if(e.key==='Tab'&&$('#modal').classList.contains('open')){const list=[...$('#modal').querySelectorAll('button,a[href]')].filter(x=>!x.hidden);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 applyLang(currentLang);
@@ -383,6 +391,7 @@ try{
  const [publicProfile,settings]=await Promise.all([request('/api/public/profile'),request('/api/public/settings').catch(()=>({}))]);
  cachedSettings=applySiteSettings(settings);
  const profile=renderProfile(publicProfile);
+ try{observatory?.update(settings?.telemetry,profile.featuredProjects);}catch{}
  const effectiveEvent=resolveEffectiveEvent(profile);
  try{applyEventTheme(effectiveEvent);}catch{}
  try{if(!startMotion({...profile,eventTheme:effectiveEvent,motionQuality:settings.motionQuality}))throw new Error('Motion unavailable');}catch{document.body.classList.remove('motion-ready');document.body.classList.add('motion-paused');}
