@@ -2,8 +2,9 @@ import {applySiteSettings} from './site-appearance.js';
 import {configureSpaceHub,refreshHubData} from './space-hub.js';
 import {configurePersonalOs,resetOsSessionState} from './personal-os.js';
 import { state, initialize, refresh, api, mutate, icon, esc, uid, toast, labels, navIcons, contactFor, channelFor, memberName, statusNames, channelNames, date, time, dayKey, downloadJson } from './core.js';
-import { shell, views, empty, heading, timerText } from './views.js?v=3d67';
-import { configureExtensions, extraViews, aiSettings, loadProfile, loadAdmin } from './extensions.js?v=3d67';
+import { shell, views, empty, heading, timerText } from './views.js?v=3d69';
+import { configureExtensions, extraViews, aiSettings, loadProfile, loadAdmin } from './extensions.js?v=3d69';
+import { getWorkspacePrefs, saveWorkspacePrefs, resetWorkspacePrefs, renderCustomizerModalHtml } from './workspace-customizer.js';
 Object.assign(views, extraViews);
 const originalSettings = views.settings;
 views.settings = () => originalSettings().replace(/<\/div><\/div>$/, aiSettings() + '</div></div>');
@@ -766,6 +767,133 @@ async function actionHandler(e) {
       help();
       return;
     }
+    if (action === 'ws-customizer') {
+      modal('🎨 Tùy biến Không gian Làm việc Riêng', renderCustomizerModalHtml(target.dataset.tab || 'widgets'), true);
+      return;
+    }
+    if (action === 'wsc-tab') {
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml(target.dataset.tab || 'widgets');
+      return;
+    }
+    if (action === 'wsc-widget-move') {
+      const p = getWorkspacePrefs();
+      const order = [...p.widgetOrder];
+      const idx = order.indexOf(target.dataset.widget);
+      const dir = Number(target.dataset.dir) || 0;
+      const nextIdx = idx + dir;
+      if (idx >= 0 && nextIdx >= 0 && nextIdx < order.length) {
+        [order[idx], order[nextIdx]] = [order[nextIdx], order[idx]];
+        saveWorkspacePrefs({ widgetOrder: order });
+        render();
+        const rootEl = document.querySelector('#wsc-modal-root');
+        if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('widgets');
+      }
+      return;
+    }
+    if (action === 'wsc-set-wp') {
+      saveWorkspacePrefs({ wallpaper: target.dataset.wp || 'default', customBg: '' });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('wallpaper');
+      toast('Đã đổi hình nền không gian!');
+      return;
+    }
+    if (action === 'wsc-apply-bg-url') {
+      const url = String(document.querySelector('#wsc-bg-url')?.value || '').trim();
+      if (!/^https:\/\//i.test(url)) throw new Error('Hãy nhập đường dẫn ảnh HTTPS hợp lệ.');
+      saveWorkspacePrefs({ customBg: url });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('wallpaper');
+      toast('Đã áp dụng ảnh nền tùy chọn!');
+      return;
+    }
+    if (action === 'wsc-clear-bg') {
+      saveWorkspacePrefs({ customBg: '' });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('wallpaper');
+      toast('Đã gỡ ảnh nền tùy chọn.');
+      return;
+    }
+    if (action === 'wsc-density') {
+      saveWorkspacePrefs({ density: target.dataset.density === 'compact' ? 'compact' : 'comfortable' });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('wallpaper');
+      return;
+    }
+    if (action === 'wsc-toggle-app') {
+      const appId = target.dataset.app;
+      const p = getWorkspacePrefs();
+      const set = new Set(p.pinnedApps);
+      if (set.has(appId)) {
+        if (set.size <= 1) throw new Error('Cần giữ ít nhất 1 ứng dụng trên màn hình chính.');
+        set.delete(appId);
+      } else {
+        set.add(appId);
+      }
+      saveWorkspacePrefs({ pinnedApps: [...set] });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('apps');
+      return;
+    }
+    if (action === 'wsc-shortcut-add') {
+      const k = String(document.querySelector('#wsc-new-key')?.value || '').trim().toLowerCase();
+      const r = String(document.querySelector('#wsc-new-route')?.value || '').trim();
+      if (!/^[a-z0-9]$/.test(k)) throw new Error('Hãy nhập đúng 1 ký tự phím tắt (a-z hoặc 0-9).');
+      const p = getWorkspacePrefs();
+      saveWorkspacePrefs({ shortcuts: { ...p.shortcuts, [k]: r } });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('shortcuts');
+      toast(`Đã gán phím tắt Alt + ${k.toUpperCase()}!`);
+      return;
+    }
+    if (action === 'wsc-shortcut-del') {
+      const p = getWorkspacePrefs();
+      const next = { ...p.shortcuts };
+      delete next[target.dataset.key];
+      saveWorkspacePrefs({ shortcuts: next });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('shortcuts');
+      return;
+    }
+    if (action === 'wsc-switch-space') {
+      const shopId = target.dataset.shopId;
+      if (shopId && shopId !== state.session.shopId) {
+        await api('switch', 'POST', { shopId });
+        resetOsSessionState();
+        state.session = await api('session');
+        await refresh();
+        await refreshHubData(state.route, true);
+        await loadProfile();
+        await loadAdmin();
+        state.selected = null;
+        state.drafts = {};
+        closeModal();
+        render();
+        connectEvents();
+        toast('Đã chuyển sang không gian làm việc đã chọn!');
+      }
+      return;
+    }
+    if (action === 'wsc-reset') {
+      resetWorkspacePrefs();
+      render();
+      const curTab = document.querySelector('#wsc-modal-root')?.dataset.wscTab || 'widgets';
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml(curTab);
+      toast('Đã khôi phục bố cục mặc định cho không gian này.');
+      return;
+    }
+    if (action === 'space-new') {
+      modal('Tạo không gian làm việc riêng', form('space', field('Tên không gian mới', 'name', '', 'text', 'required maxlength="100" placeholder="VD: Góc Học Tập AI, Dự án Blockchain..."') + '<p class="small-text muted">Mỗi không gian có dữ liệu, hình nền, bố cục widget và phím tắt độc lập hoàn toàn.</p>', 'Tạo không gian'));
+      return;
+    }
     if (action === 'quick-add') {
       modal('Bạn muốn bắt đầu từ đâu?', ['task', 'note', 'event', 'finance', 'habit', 'bookmark'].map((kind, i) => `<button class="search-result" data-action="record-new" data-kind="${kind}">${icon(['checksquare', 'note', 'calendar', 'wallet', 'heart', 'link'][i])}<span>${['Công việc mới', 'Một ghi chú', 'Một lịch hẹn', 'Khoản thu / chi', 'Thói quen mới', 'Lưu liên kết'][i]}</span></button>`).join(''));
       return;
@@ -1048,6 +1176,7 @@ document.addEventListener('compositionend', e => {
   const el = e.target;
   if (['inbox-search', 'contact-search', 'record-search', 'task-search', 'finance-search', 'bookmark-search', 'file-search'].includes(el?.id)) render();
   if (el?.id === 'global-search-input') renderSearch(el.value);
+  if (el?.id === 'ws-sticky-note') saveWorkspacePrefs({ stickyNote: el.value || '' });
 });
 document.addEventListener('dragover', e => {
   const dz = e.target.closest?.('#file-dropzone');
@@ -1079,6 +1208,45 @@ document.addEventListener('drop', async e => {
 document.addEventListener('change', async e => {
   const el = e.target;
   try {
+    if (el.dataset?.wscToggleWidget) {
+      const wId = el.dataset.wscToggleWidget;
+      const p = getWorkspacePrefs();
+      const hidden = new Set(p.hiddenWidgets);
+      if (el.checked) hidden.delete(wId);
+      else hidden.add(wId);
+      saveWorkspacePrefs({ hiddenWidgets: [...hidden] });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('widgets');
+      return;
+    }
+    if (el.dataset?.wscShortcutRoute) {
+      const p = getWorkspacePrefs();
+      saveWorkspacePrefs({ shortcuts: { ...p.shortcuts, [el.dataset.wscShortcutRoute]: el.value } });
+      render();
+      return;
+    }
+    if (el.id === 'wsc-bg-file') {
+      const file = el.files?.[0];
+      el.value = '';
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024)
+        throw new Error('Chọn ảnh JPG/PNG/WebP nhỏ hơn 8 MB.');
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * scale));
+      c.height = Math.max(1, Math.round(bmp.height * scale));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      bmp.close?.();
+      const dataUrl = c.toDataURL('image/webp', 0.82);
+      saveWorkspacePrefs({ customBg: dataUrl });
+      render();
+      const rootEl = document.querySelector('#wsc-modal-root');
+      if (rootEl) rootEl.outerHTML = renderCustomizerModalHtml('wallpaper');
+      toast('Đã lưu ảnh nền riêng cho không gian này!');
+      return;
+    }
     if (el.id === 'channel-filter') {
       state.channelFilter = el.value;
       render();
@@ -1163,6 +1331,16 @@ document.addEventListener('keydown', async e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.session?.user) {
     e.preventDefault();
     searchModal();
+  }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && state.session?.user && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) {
+    const k = String(e.key || '').toLowerCase();
+    const targetRoute = getWorkspacePrefs().shortcuts?.[k];
+    if (targetRoute && views[targetRoute]) {
+      e.preventDefault();
+      closeModal();
+      location.hash = targetRoute;
+      return;
+    }
   }
   if (e.key === 'Escape') {
     closeModal();

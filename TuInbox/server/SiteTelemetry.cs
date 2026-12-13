@@ -17,12 +17,25 @@ public class SiteChangelogEntry
     public List<string> Highlights { get; set; } = [];
 }
 
+public class AnonymousVisitRecord
+{
+    public DateTime AtUtc { get; set; } = DateTime.UtcNow;
+    public string SessionTag { get; set; } = "";
+    public string RegionCode { get; set; } = "VN-HCM";
+    public string RegionName { get; set; } = "TP. Hồ Chí Minh · Miền Nam";
+    public string Device { get; set; } = "desktop";
+    public string Browser { get; set; } = "Web";
+    public string Path { get; set; } = "/";
+    public string Referrer { get; set; } = "Trực tiếp";
+}
+
 public class SiteTelemetryStoreData
 {
     public long TotalVisits { get; set; } = 0;
     public Dictionary<string, int> DailyVisits { get; set; } = new();
     public Dictionary<string, int> RegionCounts { get; set; } = new();
     public Dictionary<string, int> DeviceCounts { get; set; } = new();
+    public List<AnonymousVisitRecord> RecentVisits { get; set; } = [];
     public DateTime LastVisitUtc { get; set; } = DateTime.UtcNow;
 }
 
@@ -55,17 +68,31 @@ public sealed class TelemetryService
     [
         new()
         {
+            Id = "rel-380",
+            Version = "v3.8",
+            Date = "2026-12-13",
+            Category = "feature",
+            Title = "Tùy biến Không gian Cá nhân, Tú AI Digital Twin Song ngữ & Giám sát Ẩn danh Admin",
+            Summary = "Cho phép mỗi người dùng tự bố trí widget, chọn hình nền, ghim ứng dụng, gán phím tắt và tạo không gian làm việc riêng; nâng cấp Bản sao AI song ngữ VI/EN cho nhà tuyển dụng và bảo mật toàn bộ bản đồ/thống kê khách truy cập ẩn danh riêng cho Admin.",
+            Highlights =
+            [
+                "Personal OS Customizer: sắp xếp widget, 6 hình nền/ảnh riêng, ghim ứng dụng & phím tắt Alt+Key",
+                "Tú AI Digital Twin song ngữ Việt/Anh trả lời phỏng vấn nhà tuyển dụng & giải thích 6 dự án",
+                "Chuyển toàn bộ bản đồ radar, lưu lượng 14 ngày & nhật ký khách truy cập ẩn danh vào khu vực Admin độc quyền"
+            ]
+        },
+        new()
+        {
             Id = "rel-370",
             Version = "v3.7",
             Date = "2026-12-13",
             Category = "feature",
-            Title = "Trung tâm Giám sát Thực tế & Phòng Thí Nghiệm Dự Án Tương Tác",
-            Summary = "Ra mắt bảng thống kê lượt truy cập ẩn danh thời gian thực, bản đồ radar toàn cầu/Việt Nam, trạng thái vận hành dự án và phòng chạy thử tương tác kèm kiến trúc & luồng dữ liệu cho từng dự án.",
+            Title = "Phòng Thí Nghiệm Dự Án Tương Tác 5 Tab & Trạng thái Vận hành",
+            Summary = "Cho phép khách chạy thử trực tiếp 6 dự án ngay trên web kèm sơ đồ kiến trúc hệ thống, luồng dữ liệu từng bước, công nghệ và kết quả thực tế.",
             Highlights =
             [
-                "Thống kê truy cập ẩn danh không lưu IP/Cookie & Bản đồ radar Toàn cầu + Việt Nam",
-                "Phòng thí nghiệm chạy thử trực tiếp 6 dự án (3D U-Net MRI, AES-256-GCM, Web3 ERC-20, DeFi/DAO)",
-                "Sơ đồ kiến trúc hệ thống tương tác & mô phỏng luồng dữ liệu từng bước"
+                "Chạy thử trực tiếp: 3D U-Net MRI, WebCrypto AES-256-GCM, Web3 ERC-20, On-Chain Access & DeFi/DAO",
+                "Sơ đồ kiến trúc SVG tương tác & mô phỏng luồng dữ liệu từng bước"
             ]
         },
         new()
@@ -171,6 +198,28 @@ public sealed class TelemetryService
         return "VN-HCM";
     }
 
+    static string DetectBrowser(HttpContext ctx)
+    {
+        var ua = ctx.Request.Headers.UserAgent.ToString();
+        if (ua.Contains("Edg/", StringComparison.OrdinalIgnoreCase)) return "Edge";
+        if (ua.Contains("Firefox/", StringComparison.OrdinalIgnoreCase)) return "Firefox";
+        if (ua.Contains("Chrome/", StringComparison.OrdinalIgnoreCase) && !ua.Contains("Edg/", StringComparison.OrdinalIgnoreCase)) return "Chrome";
+        if (ua.Contains("Safari/", StringComparison.OrdinalIgnoreCase)) return "Safari";
+        return "Web";
+    }
+
+    static string DetectReferrer(HttpContext ctx)
+    {
+        var raw = ctx.Request.Headers.Referer.ToString().Trim();
+        if (string.IsNullOrEmpty(raw)) return "Trực tiếp";
+        if (Uri.TryCreate(raw, UriKind.Absolute, out var uri))
+        {
+            if (uri.Host.Equals(ctx.Request.Host.Host, StringComparison.OrdinalIgnoreCase)) return "Nội bộ trang";
+            return uri.Host.Length > 48 ? uri.Host[..48] : uri.Host;
+        }
+        return "Trực tiếp";
+    }
+
     public void RecordVisit(HttpContext ctx, string? timeZoneHint = null, string? deviceHint = null)
     {
         // Skip automated health checks / bots
@@ -202,7 +251,12 @@ public sealed class TelemetryService
         if (!isNewToday && string.IsNullOrWhiteSpace(timeZoneHint)) return;
 
         var region = DetectRegion(ctx, timeZoneHint);
+        var regionMeta = RegionCatalog.FirstOrDefault(r => r.Code == region);
+        var regionName = string.IsNullOrEmpty(regionMeta.Name) ? region : regionMeta.Name;
         var device = deviceHint is "desktop" or "mobile" or "tablet" ? deviceHint : DetectDevice(ctx);
+        var browser = DetectBrowser(ctx);
+        var referrer = DetectReferrer(ctx);
+        var reqPath = ctx.Request.Path.Value is { Length: > 0 } p && !p.StartsWith("/api/") ? p : "/";
 
         bool shouldPersist;
         lock (memLock)
@@ -214,6 +268,17 @@ public sealed class TelemetryService
 
         if (shouldPersist)
         {
+            var visitRecord = new AnonymousVisitRecord
+            {
+                AtUtc = now,
+                SessionTag = "anon-" + hash[..6],
+                RegionCode = region,
+                RegionName = regionName,
+                Device = device,
+                Browser = browser,
+                Path = reqPath,
+                Referrer = referrer
+            };
             _ = Task.Run(async () =>
             {
                 try
@@ -226,6 +291,10 @@ public sealed class TelemetryService
                         d.Telemetry.RegionCounts[region] = d.Telemetry.RegionCounts.GetValueOrDefault(region) + 1;
                         d.Telemetry.DeviceCounts[device] = d.Telemetry.DeviceCounts.GetValueOrDefault(device) + 1;
                         d.Telemetry.LastVisitUtc = now;
+                        d.Telemetry.RecentVisits ??= [];
+                        d.Telemetry.RecentVisits.Insert(0, visitRecord);
+                        if (d.Telemetry.RecentVisits.Count > 30)
+                            d.Telemetry.RecentVisits = d.Telemetry.RecentVisits.Take(30).ToList();
                         // Keep last 30 days bounded
                         if (d.Telemetry.DailyVisits.Count > 32)
                         {
@@ -240,21 +309,76 @@ public sealed class TelemetryService
         }
     }
 
-    public object BuildSnapshot(InboxDb? db = null)
+    (SiteChangelogEntry[] Changelog, object[] Projects, string DbEngine, long UptimeSeconds) BuildSharedStatus(SiteConfiguration snap, InboxDb? db)
+    {
+        var now = DateTime.UtcNow;
+        var changelog = (snap.Changelog is { Count: > 0 } ? snap.Changelog : DefaultChangelog())
+            .OrderByDescending(c => c.Date)
+            .ThenByDescending(c => c.Version)
+            .Take(12)
+            .ToArray();
+
+        var overrides = snap.ProjectStatusOverrides ?? new Dictionary<string, string>();
+        var projects = (snap.Profile?.FeaturedProjects ?? []).Select((p, idx) =>
+        {
+            var key = p.Title.Trim();
+            var status = overrides.TryGetValue(key, out var ov) && ov is "operational" or "demo" or "maintenance" or "beta"
+                ? ov
+                : (p.Url.StartsWith("/") ? "operational" : "demo");
+            var lower = (p.Title + " " + p.Category + " " + p.Tags).ToLowerInvariant();
+            var metric = lower.Contains("mri") || lower.Contains("u-net") ? "Mean Dice 0.8937"
+                : lower.Contains("tú space") || lower.Contains("personal os") ? "60 FPS · AES-256"
+                : lower.Contains("erc-20") || lower.Contains("campus") ? "1M CRT · Gas -28%"
+                : lower.Contains("room access") || lower.Contains("truy cập") ? "EVM 0ms View"
+                : lower.Contains("15 hợp đồng") || lower.Contains("defi") ? "15/15 QA Pass"
+                : "T-SQL · Live Chat";
+            return (object)new
+            {
+                index = idx,
+                title = p.Title,
+                category = p.Category,
+                status,
+                uptime = status == "maintenance" ? "98.4%" : "99.9%",
+                metric,
+                sandboxReady = true
+            };
+        }).ToArray();
+
+        var dbEngine = db != null && PostgresConfig.IsPostgres(db) ? "PostgreSQL Cloud" : "SQLite WAL";
+        var uptimeSeconds = (long)Math.Max(1, (now - startedAtUtc).TotalSeconds);
+        return (changelog, projects, dbEngine, uptimeSeconds);
+    }
+
+    // Public-safe operational snapshot ONLY: zero visitor counts, zero anonymous map, zero visit logs!
+    public object BuildPublicSnapshot(InboxDb? db = null)
+    {
+        var snap = site.Read();
+        var (changelog, projects, dbEngine, uptimeSeconds) = BuildSharedStatus(snap, db);
+        return new
+        {
+            serverUptimeSeconds = uptimeSeconds,
+            dbEngine,
+            aiReady = site.HasSharedKey(),
+            currentVersion = changelog.FirstOrDefault()?.Version ?? "v3.8",
+            changelog,
+            projectStatuses = projects
+        };
+    }
+
+    // Admin-only full anonymous visitor telemetry snapshot (strictly gated by site.IsOwner)
+    public object BuildAdminSnapshot(InboxDb? db = null)
     {
         var snap = site.Read();
         var t = snap.Telemetry ?? new SiteTelemetryStoreData();
         var now = DateTime.UtcNow;
         var todayKey = now.ToString("yyyy-MM-dd");
+        var (changelog, projects, dbEngine, uptimeSeconds) = BuildSharedStatus(snap, db);
 
         var cutoff = now.AddMinutes(-5);
         var liveActive = Math.Max(1, activeVisitors.Count(kv => kv.Value >= cutoff));
-
-        // Ensure today's live count reflects in-memory unique visitors even before async flush finishes
         var todayCount = Math.Max(t.DailyVisits.GetValueOrDefault(todayKey), dailyUniqueHashes.Count);
         var totalVisits = Math.Max(t.TotalVisits, todayCount);
 
-        // Build 14-day traffic series
         var series = new List<object>(14);
         long last7 = 0;
         for (int i = 13; i >= 0; i--)
@@ -266,7 +390,6 @@ public sealed class TelemetryService
             series.Add(new { date = key, label = d.ToString("dd/MM"), count = val });
         }
 
-        // Anonymous geographic map buckets (real stored counts)
         var regSum = Math.Max(1, t.RegionCounts.Values.Sum());
         var regions = RegionCatalog.Select(r =>
         {
@@ -289,44 +412,9 @@ public sealed class TelemetryService
         var mobile = t.DeviceCounts.GetValueOrDefault("mobile") + t.DeviceCounts.GetValueOrDefault("tablet");
         var devTotal = Math.Max(1, desktop + mobile);
 
-        var changelog = (snap.Changelog is { Count: > 0 } ? snap.Changelog : DefaultChangelog())
-            .OrderByDescending(c => c.Date)
-            .ThenByDescending(c => c.Version)
-            .Take(12)
-            .ToArray();
-
-        var overrides = snap.ProjectStatusOverrides ?? new Dictionary<string, string>();
-        var projects = (snap.Profile?.FeaturedProjects ?? []).Select((p, idx) =>
-        {
-            var key = p.Title.Trim();
-            var status = overrides.TryGetValue(key, out var ov) && ov is "operational" or "demo" or "maintenance" or "beta"
-                ? ov
-                : (p.Url.StartsWith("/") ? "operational" : "demo");
-            var lower = (p.Title + " " + p.Category + " " + p.Tags).ToLowerInvariant();
-            var metric = lower.Contains("mri") || lower.Contains("u-net") ? "Mean Dice 0.8937"
-                : lower.Contains("tú space") || lower.Contains("personal os") ? "60 FPS · AES-256"
-                : lower.Contains("erc-20") || lower.Contains("campus") ? "1M CRT · Gas -28%"
-                : lower.Contains("room access") || lower.Contains("truy cập") ? "EVM 0ms View"
-                : lower.Contains("15 hợp đồng") || lower.Contains("defi") ? "15/15 QA Pass"
-                : "T-SQL · Live Chat";
-            return new
-            {
-                index = idx,
-                title = p.Title,
-                category = p.Category,
-                status,
-                uptime = status == "maintenance" ? "98.4%" : "99.9%",
-                metric,
-                sandboxReady = true
-            };
-        }).ToArray();
-
-        var dbEngine = db != null && PostgresConfig.IsPostgres(db) ? "PostgreSQL Cloud" : "SQLite WAL";
-        var uptimeSeconds = (long)Math.Max(1, (now - startedAtUtc).TotalSeconds);
-
         return new
         {
-            privacyMode = "anonymous-zero-ip",
+            privacyMode = "anonymous-zero-ip-admin-only",
             activeNow = liveActive,
             totalVisits,
             todayVisits = todayCount,
@@ -335,7 +423,7 @@ public sealed class TelemetryService
             startedAtUtc,
             dbEngine,
             aiReady = site.HasSharedKey(),
-            currentVersion = changelog.FirstOrDefault()?.Version ?? "v3.7",
+            currentVersion = changelog.FirstOrDefault()?.Version ?? "v3.8",
             dailySeries = series,
             regions,
             devices = new
@@ -345,8 +433,11 @@ public sealed class TelemetryService
                 desktopPct = Math.Round(desktop * 100.0 / devTotal),
                 mobilePct = Math.Round(mobile * 100.0 / devTotal)
             },
+            recentVisits = (t.RecentVisits ?? []).Take(25).ToArray(),
             changelog,
             projectStatuses = projects
         };
     }
+
+    public object BuildSnapshot(InboxDb? db = null) => BuildAdminSnapshot(db);
 }

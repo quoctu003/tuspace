@@ -20,9 +20,23 @@ public static class AdminEndpoints
             {
                 dbOk,
                 latencyMs = Math.Max(1, sw.ElapsedMilliseconds),
-                telemetry = telemetry.BuildSnapshot(db)
+                telemetry = telemetry.BuildPublicSnapshot(db)
             });
         }).RequireRateLimiting("contact-read");
+        app.MapGet("/api/admin/telemetry", async (Tenant tenant, SiteStore site, TelemetryService telemetry, InboxDb db) =>
+        {
+            if (!site.IsOwner(tenant.UserId)) throw new InboxFault("Chỉ chủ website được xem thống kê khách truy cập ẩn danh.", 403);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var dbOk = false;
+            try { dbOk = await db.Database.CanConnectAsync(); } catch { }
+            sw.Stop();
+            return Results.Ok(new
+            {
+                dbOk,
+                latencyMs = Math.Max(1, sw.ElapsedMilliseconds),
+                telemetry = telemetry.BuildAdminSnapshot(db)
+            });
+        }).RequireAuthorization();
         app.MapPost("/api/admin/changelog", async (JsonElement input, Tenant tenant, SiteStore site) =>
         {
             if (!site.IsOwner(tenant.UserId)) throw new InboxFault("Chỉ chủ website được đăng nhật ký cập nhật.", 403);

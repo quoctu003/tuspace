@@ -6,7 +6,7 @@ import {WONDER_QUIZ,OPTICAL_ILLUSIONS,SPOT_DIFF_PUZZLES,renderSpotDiffPairSvg} f
 import {TRIVIA_BANK} from '../site/dist/royal-mind-games.js';
 import {resolveEventTheme} from '../site/dist/portfolio-motion.js';
 import {applyEventTheme} from '../site/dist/event-themes.js';
-import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d67';
+import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d69';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
 check(resolveEventTheme('auto',new Date(2026,11,24))==='noel'&&resolveEventTheme('auto',new Date(2026,0,28))==='tet'&&resolveEventTheme('default')==='default','event theme resolver maps calendar holidays and preserves default Royal Cosmic theme');
 check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
@@ -49,14 +49,15 @@ for(const page of ['index.html','cv.html']){
   document.querySelector('#project-lab-host [data-plab-tab="results"]').click();
   check(document.querySelectorAll('#project-lab-host .plab-kpi-box').length>=3,'Project Lab displays verified real benchmarks and KPIs');
   document.querySelector('#mc').click();check(!document.querySelector('#modal').classList.contains('open'),'project detail modal closes');
-  check(Boolean(document.querySelector('#he-sinh-thai .obs-map-svg'))&&document.querySelectorAll('#he-sinh-thai .obs-kpi-card').length===4&&document.querySelectorAll('#he-sinh-thai .obs-cl-item').length>=3,'Live Site Observatory mounts 4 KPI cards, anonymous visitor radar map, project status matrix and changelog');
-  document.querySelector('#he-sinh-thai [data-obs-map="vn"]').click();
-  check(Boolean(document.querySelector('#he-sinh-thai .obs-map-vn')),'Anonymous visitor map toggles cleanly to Vietnam regional radar view');
+  check(!document.querySelector('#he-sinh-thai .obs-map-svg')&&document.querySelectorAll('#he-sinh-thai .obs-kpi-card').length===3&&document.querySelectorAll('#he-sinh-thai .obs-cl-item').length>=3,'Public homepage observatory shows project status & changelog while keeping anonymous visitor analytics strictly Admin-only');
   document.querySelector('#he-sinh-thai [data-obs-cl="security"]').click();
   check(document.querySelectorAll('#he-sinh-thai .obs-cl-item').length>=1,'Website changelog filters cleanly by category');
   document.querySelector('#he-sinh-thai [data-obs-launch-lab="0"]').click();
   check(document.querySelector('#modal').classList.contains('open'),'Project Operational Status row launches Interactive Project Lab directly');
   document.querySelector('#mc').click();
+  document.querySelector('[data-open-digital-twin]').click();
+  check(!document.querySelector('#tuspace-ai-drawer')?.hidden&&document.querySelector('#tuspace-ai-messages')?.textContent.includes('DIGITAL TWIN')&&document.querySelector('#tuspace-ai-messages')?.textContent.includes('English'),'ID card Digital Twin CTA launches bilingual VI/EN AI Digital Twin interview deck');
+  document.querySelector('[data-pai-close]').click();
   check(!document.querySelector('#contact-form')&&!document.querySelector('#lien-he h2'),'homepage bottom removes message form and verbose social heading');
   check(Boolean(document.querySelector('#tuspace-ai-fab')),'homepage mounts floating 3D AI utility copilot');
   check(Boolean(document.querySelector('[data-pai-persona="twin"]'))&&Boolean(document.querySelector('#tuspace-ai-mic')),'public AI copilot exposes AI Digital Twin persona and AI Voice mic');

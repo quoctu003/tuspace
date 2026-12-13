@@ -1,13 +1,13 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d67';
-import {applyEventTheme} from './event-themes.js?v=3d67';
-import {startFx} from './portfolio-fx.js?v=3d67';
-import {initRoyalDeck} from './royal-deck.js?v=3d67';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d67';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d67';
-import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d67';
-import {createSiteObservatory} from './site-observatory.js?v=3d68';
-import {createProjectLab} from './project-lab.js?v=3d67';
+import {startMotion} from './portfolio-motion.js?v=3d69';
+import {applyEventTheme} from './event-themes.js?v=3d69';
+import {startFx} from './portfolio-fx.js?v=3d69';
+import {initRoyalDeck} from './royal-deck.js?v=3d69';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d69';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d69';
+import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d69';
+import {createSiteObservatory} from './site-observatory.js?v=3d69';
+import {createProjectLab} from './project-lab.js?v=3d69';
 let latestProfile={};
 let observatory=null,projectLab=null;
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
@@ -35,10 +35,10 @@ const I18N={
   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
   statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
-  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',
+  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',btnDigitalTwin:'✦ Hỏi AI Tú (VI/EN)',
   skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
   projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Chạm vào dự án để chạy thử trực tiếp, xem kiến trúc hệ thống, luồng dữ liệu & kết quả thực tế.',
-  obsKicker:'04 · GIÁM SÁT & NHỊP SỐNG HỆ THỐNG',obsTitle:'Thống kê Thực tế, Bản đồ & Trạng thái',obsSub:'Theo dõi lượt truy cập ẩn danh, bản đồ khách truy cập không lưu IP, trạng thái hoạt động của từng dự án và nhật ký cập nhật website.',
+  obsKicker:'04 · VẬN HÀNH & PHÁT HÀNH',obsTitle:'Trạng Thái Dự Án & Nhật Ký Cập Nhật',obsSub:'Kiểm tra tình trạng hoạt động thực tế của từng dự án, mở phòng chạy thử trực tiếp và theo dõi lịch sử nâng cấp website.',
   journeyKicker:'05 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
   wsKicker:'06 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
   wsLoungeTitle:'Phòng chat',wsLoungeDesc:'Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.',
@@ -63,10 +63,10 @@ const I18N={
   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
   statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
-  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',
+  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',btnDigitalTwin:'✦ Ask AI Twin (VI/EN)',
   skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
   projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Click any project to run its live sandbox, explore system architecture, data flow & real benchmarks.',
-  obsKicker:'04 · LIVE OBSERVATORY & STATUS',obsTitle:'Live Stats, Visitor Map & Project Health',obsSub:'Privacy-first anonymous traffic analytics, interactive global/Vietnam visitor map, project operational status & release changelog.',
+  obsKicker:'04 · LIVE STATUS & RELEASES',obsTitle:'Project Health & Website Changelog',obsSub:'Track live operational health of every project, launch interactive sandboxes, and browse the release changelog.',
   journeyKicker:'05 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
   wsKicker:'06 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
   wsLoungeTitle:'Live Lounge',wsLoungeDesc:'Community channels, 1-on-1 direct chat, and quick code sharing.',

@@ -71,6 +71,14 @@ const QUICK_PROMPTS = [
   'Giải đáp kiến thức, toán học hoặc kế hoạch học tập'
 ];
 
+const TWIN_PROMPTS = [
+  '🇻🇳 Giới thiệu nhanh 30 giây về Đỗ Quốc Tú cho nhà tuyển dụng',
+  '🇻🇳 Giải thích kiến trúc BrainTumor AI 3D U-Net & Mean Dice 0.8937',
+  '🇻🇳 Điểm mạnh nổi bật của Tú ở vị trí Full-Stack / AI / Web3?',
+  '🇬🇧 Introduce Do Quoc Tu & top engineering projects (English)',
+  '🇬🇧 Why should a tech recruiter hire Tu? Strengths & real impact'
+];
+
 export function initPublicAiWidget() {
   if (typeof document === 'undefined' || !document.body || document.body.classList.contains('workspace')) return;
   if (document.getElementById('tuspace-ai-fab')) return;
@@ -272,13 +280,15 @@ export function initPublicAiWidget() {
     }
 
     if (!messages.length) {
+      const isTwin = persona === 'twin';
+      const promptList = isTwin ? TWIN_PROMPTS : QUICK_PROMPTS;
       msgBox.innerHTML = `
         <div class="pai-welcome">
-          <div class="pai-welcome-badge">✦ TÚ SPACE AI · ĐA NĂNG</div>
-          <h4>Xin chào! Bạn muốn hỏi điều gì?</h4>
-          <p>Hỏi tự do mọi chủ đề: lập trình, toán học, ngoại ngữ, học tập, đời sống hoặc tìm hiểu về Đỗ Quốc Tú &amp; Tú Space.</p>
+          <div class="pai-welcome-badge">${isTwin ? '👤 TÚ AI DIGITAL TWIN · SONG NGỮ VI / EN' : '✦ TÚ SPACE AI · ĐA NĂNG'}</div>
+          <h4>${isTwin ? 'Chào bạn! Mình là Bản sao AI của Đỗ Quốc Tú' : 'Xin chào! Bạn muốn hỏi điều gì?'}</h4>
+          <p>${isTwin ? 'Mình có thể giới thiệu bản thân, giải thích sâu kiến trúc 6 dự án và trả lời câu hỏi của nhà tuyển dụng bằng cả <b>Tiếng Việt &amp; English</b>.' : 'Hỏi tự do mọi chủ đề: lập trình, toán học, ngoại ngữ, học tập, đời sống hoặc tìm hiểu về Đỗ Quốc Tú &amp; Tú Space.'}</p>
           <div class="pai-chips">
-            ${QUICK_PROMPTS.map(q => `<button type="button" class="pai-chip" data-pai-prompt="${escHtml(q)}">${escHtml(q)}</button>`).join('')}
+            ${promptList.map(q => `<button type="button" class="pai-chip" data-pai-prompt="${escHtml(q)}">${escHtml(q)}</button>`).join('')}
           </div>
         </div>
       `;
@@ -329,6 +339,19 @@ export function initPublicAiWidget() {
       setTimeout(() => inputEl?.focus(), 60);
     }
     manageDirectPoll();
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', e => {
+      const twinTrigger = e.target.closest?.('[data-open-digital-twin]');
+      if (twinTrigger) {
+        e.preventDefault();
+        activeTab = 'ai';
+        persona = 'twin';
+        host.querySelectorAll('[data-pai-persona]').forEach(b => b.classList.toggle('active', b.dataset.paiPersona === 'twin'));
+        toggleOpen(true);
+      }
+    });
   }
 
   let tabError = '';

@@ -520,6 +520,113 @@ async function openAdminControlPanel() {
   setTimeout(() => document.querySelector('#admin-cmdk-input')?.focus(), 35);
 }
 
+let adminMapMode = 'global';
+let adminMapRegion = 'VN-HCM';
+
+function renderAdminMapSvg(regions, mode, selCode) {
+  const list = Array.isArray(regions) && regions.length ? regions : [
+    { code: 'VN-HN', name: 'Hà Nội · Miền Bắc', group: 'vn', x: 770, y: 212, vnX: 168, vnY: 96, count: 0, share: 0 },
+    { code: 'VN-DN', name: 'Đà Nẵng · Miền Trung', group: 'vn', x: 778, y: 232, vnX: 206, vnY: 218, count: 0, share: 0 },
+    { code: 'VN-HCM', name: 'TP. Hồ Chí Minh · Miền Nam', group: 'vn', x: 772, y: 254, vnX: 184, vnY: 344, count: 0, share: 0 }
+  ];
+  if (mode === 'vn') {
+    const vnNodes = list.filter(r => r.group === 'vn');
+    return `<svg class="admin-vis-map-svg vn" viewBox="0 0 380 430" role="img" aria-label="Bản đồ khách truy cập ẩn danh Việt Nam (Chỉ Admin)">
+      <path class="admin-map-land" d="M 142 36 L 194 42 L 222 68 L 208 108 L 182 128 L 190 166 L 218 206 L 236 254 L 228 308 L 204 348 L 176 382 L 154 402 L 146 376 L 160 340 L 174 308 L 186 266 L 178 220 L 152 174 L 138 128 L 116 92 L 122 54 Z"/>
+      <path class="admin-map-arc" fill="none" d="M 168 96 Q 220 156 206 218 T 184 344"/>
+      ${vnNodes.map(r => `<g class="admin-map-node ${r.count > 0 ? 'live' : ''} ${r.code === selCode ? 'sel' : ''}" data-action="admin-map-region" data-code="${esc(r.code)}"><circle class="ring" cx="${r.vnX}" cy="${r.vnY}" r="16"/><circle class="dot" cx="${r.vnX}" cy="${r.vnY}" r="6.5"/><text x="${r.vnX + 14}" y="${r.vnY + 4}">${esc(r.name.split('·')[0].trim())} (${r.count})</text></g>`).join('')}
+    </svg>`;
+  }
+  const hubX = 772, hubY = 236;
+  const arcs = list.filter(r => r.count > 0 && r.code !== 'VN-HCM').map(r => {
+    const mx = (r.x + hubX) / 2, my = Math.min(r.y, hubY) - Math.max(24, Math.abs(r.x - hubX) * 0.16);
+    return `<path class="admin-map-arc" fill="none" d="M ${r.x} ${r.y} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${hubX} ${hubY}"/>`;
+  }).join('');
+  return `<svg class="admin-vis-map-svg" viewBox="0 0 1000 440" role="img" aria-label="Bản đồ khách truy cập ẩn danh Toàn cầu (Chỉ Admin)">
+    <g class="admin-map-land">
+      <path d="M 88 94 L 182 72 L 264 82 L 298 118 L 266 154 L 222 186 L 194 218 L 160 212 L 138 176 L 94 148 Z"/>
+      <path d="M 226 244 L 274 248 L 316 292 L 296 352 L 258 408 L 236 392 L 226 322 L 208 276 Z"/>
+      <path d="M 454 96 L 522 82 L 574 96 L 566 144 L 516 156 L 468 152 L 452 126 Z"/>
+      <path d="M 456 176 L 538 174 L 584 216 L 574 292 L 534 364 L 498 358 L 478 286 L 444 234 Z"/>
+      <path d="M 578 82 L 732 76 L 848 104 L 882 152 L 838 202 L 788 232 L 758 262 L 718 242 L 664 226 L 604 188 L 572 146 Z"/>
+      <path d="M 744 276 L 798 284 L 828 302 L 774 304 Z"/>
+      <path d="M 796 324 L 876 318 L 916 356 L 892 402 L 826 398 L 790 364 Z"/>
+    </g>
+    ${arcs}
+    ${list.map(r => `<g class="admin-map-node ${r.count > 0 ? 'live' : ''} ${r.code === selCode ? 'sel' : ''}" data-action="admin-map-region" data-code="${esc(r.code)}">${r.count > 0 || r.code === selCode ? `<circle class="ring" cx="${r.x}" cy="${r.y}" r="13"/>` : ''}<circle class="dot" cx="${r.x}" cy="${r.y}" r="${r.count > 0 ? 5.8 : 4.2}"/><text x="${r.x}" y="${r.y - 10}" text-anchor="middle">${esc(r.code.replace('VN-', ''))}</text></g>`).join('')}
+  </svg>`;
+}
+
+function renderAdminTrafficSvg(series) {
+  const rows = Array.isArray(series) && series.length ? series : [{ label: 'Hôm nay', count: 0 }];
+  const W = 520, H = 150, padL = 12, padR = 12, padT = 16, padB = 24;
+  const maxVal = Math.max(4, ...rows.map(d => d.count));
+  const stepX = (W - padL - padR) / Math.max(1, rows.length - 1);
+  const pts = rows.map((d, i) => ({ ...d, x: padL + i * stepX, y: padT + (H - padT - padB) * (1 - d.count / maxVal), i }));
+  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const area = `${line} L ${pts.at(-1).x.toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+  return `<svg class="admin-vis-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ 14 ngày truy cập (Chỉ Admin)">
+    <defs><linearGradient id="admAreaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--green,#65eadb)" stop-opacity=".38"/><stop offset="100%" stop-color="var(--green,#65eadb)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#admAreaG)"/>
+    <path d="${line}" fill="none" stroke="var(--green,#65eadb)" stroke-width="2.2" stroke-linecap="round"/>
+    ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="var(--green,#65eadb)"/><title>${esc(p.label)}: ${p.count} lượt</title>${p.i % 2 === 0 || p.i === pts.length - 1 ? `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="9.5">${esc(p.label)}</text>` : ''}`).join('')}
+  </svg>`;
+}
+
+function adminVisitorAnalyticsPanel(data) {
+  const t = data?.telemetry || {};
+  const regions = Array.isArray(t.regions) ? t.regions : [];
+  const selReg = regions.find(r => r.code === adminMapRegion) || regions[0] || { code: 'VN-HCM', name: 'TP. Hồ Chí Minh', count: 0, share: 0 };
+  const recent = Array.isArray(t.recentVisits) ? t.recentVisits : [];
+  const deskPct = Number(t.devices?.desktopPct ?? 100);
+  const mobPct = Number(t.devices?.mobilePct ?? 0);
+  return `<section class="panel admin-vis-panel" id="admin-visitor-analytics">
+    <div class="panel-head" style="flex-wrap:wrap;gap:10px">
+      <div>
+        <h3>🔒 Giám sát Khách truy cập Ẩn danh &amp; Bản đồ Radar (Độc quyền Admin)</h3>
+        <p class="small-text muted" style="margin:4px 0 0">Chỉ tài khoản chủ website mới xem được mục này · Ẩn hoàn toàn khỏi trang công khai · Không lưu IP gốc.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn ${adminMapMode === 'global' ? 'primary' : 'outline'} small" data-action="admin-map-mode" data-mode="global">🌐 Toàn cầu</button>
+        <button type="button" class="btn ${adminMapMode === 'vn' ? 'primary' : 'outline'} small" data-action="admin-map-mode" data-mode="vn">🇻🇳 Việt Nam</button>
+        <button type="button" class="btn outline small" data-action="admin-telemetry-refresh">↻ Làm mới số liệu</button>
+      </div>
+    </div>
+    <div class="metric-grid" style="margin-top:12px">
+      <article class="metric"><span class="metric-label">Đang xem trực tuyến</span><strong>${esc(t.activeNow ?? 1)}</strong><small>Cửa sổ 5 phút</small></article>
+      <article class="metric"><span class="metric-label">Tổng lượt ẩn danh</span><strong>${Number(t.totalVisits ?? 0).toLocaleString('vi-VN')}</strong><small>Hôm nay +${Number(t.todayVisits ?? 0)}</small></article>
+      <article class="metric"><span class="metric-label">7 ngày gần nhất</span><strong>${Number(t.last7DaysVisits ?? 0).toLocaleString('vi-VN')}</strong><small>Phiên duy nhất/ngày</small></article>
+      <article class="metric"><span class="metric-label">Thiết bị truy cập</span><strong>${deskPct}% PC</strong><small>${mobPct}% Di động</small></article>
+    </div>
+    <div class="admin-vis-grid">
+      <div class="admin-vis-box">
+        <div class="admin-vis-map-stage">${renderAdminMapSvg(regions, adminMapMode, selReg.code)}</div>
+        <div class="admin-vis-regbar">
+          <span class="tag green">${esc(selReg.code)}</span>
+          <b>${esc(selReg.name)}</b>
+          <small class="muted">${selReg.count} lượt ẩn danh (${selReg.share}%)</small>
+        </div>
+        <div class="admin-vis-rpills">
+          ${regions.slice(0, 6).map(r => `<button type="button" class="timer-preset ${r.code === selReg.code ? 'active' : ''}" data-action="admin-map-region" data-code="${esc(r.code)}">${esc(r.name.split('·')[0].trim())} (${r.count})</button>`).join('')}
+        </div>
+      </div>
+      <div class="admin-vis-box">
+        <h4 style="margin:0 0 8px;font-size:.9rem">Biểu đồ lưu lượng 14 ngày gần nhất</h4>
+        ${renderAdminTrafficSvg(t.dailySeries)}
+        <h4 style="margin:14px 0 8px;font-size:.9rem">Phiên truy cập ẩn danh gần đây (${recent.length})</h4>
+        <div class="table-wrap" style="max-height:190px;overflow-y:auto">
+          <table class="admin-table">
+            <thead><tr><th>Mã phiên</th><th>Khu vực</th><th>Thiết bị</th><th>Trình duyệt</th><th>Nguồn</th></tr></thead>
+            <tbody>
+              ${recent.slice(0, 12).map(v => `<tr><td><code>${esc(v.sessionTag || 'anon')}</code></td><td>${esc(v.regionName || v.regionCode)}</td><td>${v.device === 'mobile' ? '📱 Mobile' : '💻 PC'}</td><td>${esc(v.browser || 'Web')}</td><td>${esc(v.referrer || 'Trực tiếp')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có phiên ghi nhận mới.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
 function observatoryAdminPanel(data) {
   const list = Array.isArray(data?.changelog) ? data.changelog : [];
   const overrides = data?.projectStatusOverrides || {};
@@ -562,7 +669,7 @@ export function adminView() {
   if (!data) return '<div class="page-content">' + heading('Quản trị Tú Space', 'Tải thông tin hệ thống để bắt đầu.') + '<button class="btn primary" data-action="admin-refresh">Tải thông tin</button></div>';
   const c = data.counts,
     d = data.deployment;
-  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="admin-control-panel">✦ Bảng điều khiển 3D</button><button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button></div>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lượt truy cập', data.telemetry?.totalVisits ?? c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline small" type="button" data-action="admin-control-panel">✦ Mở Spotlight 3D</button><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/#he-sinh-thai" target="_blank" rel="noopener noreferrer">Giám sát ↗</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${seasonAdminPanel()}${observatoryAdminPanel(data)}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+  return `<div class="page-content">${heading('Quản trị', 'Quản lý trang chủ, giao diện, lịch hẹn và tài khoản.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="admin-control-panel">✦ Bảng điều khiển 3D</button><button class="btn outline small" data-action="admin-refresh">' + icon('refresh') + 'Làm mới</button></div>')}<div class="metric-grid">${[['Thành viên', c.accounts], ['Tin chat', c.loungePosts ?? 0], ['Lưu bút', c.guestbookEntries ?? 0], ['Lượt truy cập', data.telemetry?.totalVisits ?? c.pendingBookings ?? 0]].map(([name, count]) => `<article class="metric"><span class="metric-label">${name}</span><strong>${count}</strong></article>`).join('')}</div><div class="admin-checks"><article><b>Môi trường ${esc(d.environment)}</b><p>${d.httpsRequired ? 'Chế độ Production HTTPS.' : 'Chạy cục bộ Development.'}</p></article><article><b>Dữ liệu &amp; Realtime</b><p>SQLite WAL · Đồng bộ SSE</p></article><article><b>Gemini (${esc(d.aiModel || state.session?.aiModel || 'gemini-2.5-flash')})</b><p>${d.geminiConfigured ? 'Đã kết nối · <a href="#settings" style="color:var(--green);text-decoration:underline">Đổi model</a>' : 'Chưa lưu khóa · <a href="#settings" style="color:var(--green);text-decoration:underline">Kết nối</a>'}</p></article></div><div class="view-toolbar" style="flex-wrap:wrap"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline small" type="button" data-action="admin-control-panel">✦ Mở Spotlight 3D</button><a class="btn primary small" href="#profile">${icon('edit')}Sửa Hồ sơ &amp; CV</a><a class="btn outline small" href="#connect">${icon('calendar')}Lịch hẹn &amp; Lưu bút</a><a class="btn outline small" href="#lounge">${icon('chat')}Phòng chat</a><a class="btn outline small" href="/#he-sinh-thai" target="_blank" rel="noopener noreferrer">Giám sát ↗</a><a class="btn outline small" href="/" target="_blank" rel="noopener noreferrer">Trang chủ ↗</a><a class="btn outline small" href="cv.html" target="_blank" rel="noopener noreferrer">CV ↗</a></div><a class="btn outline small" href="#settings">${icon('settings')}Cài đặt</a></div>${quickHomeEditorPanel()}${adminVisitorAnalyticsPanel(data)}${seasonAdminPanel()}${observatoryAdminPanel(data)}${socialLinksAdminPanel()}${websiteSettingsPanel(data.settings)}<section class="panel"><h3>Tài khoản (${data.accounts.length})</h3><div class="table-wrap"><table class="admin-table"><thead><tr><th>Tên</th><th>Tài khoản</th><th>Ngày tạo</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${data.accounts.map(u => `<tr><td>${esc(u.name)}${u.isSiteOwner ? ' <span class="tag green">Admin</span>' : ''}</td><td>${esc(u.userName || u.email)}</td><td>${date(u.createdAt)}</td><td><span class="tag ${u.disabled ? 'red' : 'green'}">${u.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td><td>${u.isSiteOwner ? '' : `<button class="btn ${u.disabled ? 'outline' : 'danger'} small" data-action="admin-toggle" data-id="${u.id}" data-disabled="${u.disabled ? 'false' : 'true'}">${u.disabled ? 'Mở' : 'Khóa'}</button>`}</td></tr>`).join('')}</tbody></table></div></section></div>`;
 }
 export const extraViews = {
   music: musicView,
@@ -598,6 +705,24 @@ document.addEventListener('click', async e => {
       }
       if (state.route === 'admin') ui.render();
       toast('Đã áp dụng giao diện 3D mới cho toàn bộ Trang chủ & CV!');
+    }
+    if (button.dataset.action === 'admin-map-mode') {
+      if (!state.session?.isSiteOwner) return;
+      adminMapMode = button.dataset.mode === 'vn' ? 'vn' : 'global';
+      if (adminMapMode === 'vn' && !adminMapRegion.startsWith('VN')) adminMapRegion = 'VN-HCM';
+      ui.render();
+    }
+    if (button.dataset.action === 'admin-map-region') {
+      if (!state.session?.isSiteOwner) return;
+      adminMapRegion = button.dataset.code || 'VN-HCM';
+      ui.render();
+    }
+    if (button.dataset.action === 'admin-telemetry-refresh') {
+      if (!state.session?.isSiteOwner) return;
+      const res = await api('admin/telemetry');
+      if (state.admin && res?.telemetry) state.admin.telemetry = res.telemetry;
+      ui.render();
+      toast('Đã làm mới thống kê & bản đồ khách truy cập ẩn danh!');
     }
     if (button.dataset.action === 'admin-cl-delete') {
       if (!state.session?.isSiteOwner) return;
