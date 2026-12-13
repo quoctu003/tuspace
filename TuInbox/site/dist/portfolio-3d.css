@@ -4947,6 +4947,7 @@ html[data-event-theme="default"][data-season="dong"] .marq span::after{content:"
 }
 @media(max-width:680px){
   .obs-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .obs-kpi-strip.obs-kpi-3{grid-template-columns:1fr!important}
   .obs-card{padding:15px}
   .obs-status-row{flex-direction:column;align-items:stretch}
   .obs-try-btn{width:100%;text-align:center}
@@ -4954,4 +4955,74 @@ html[data-event-theme="default"][data-season="dong"] .marq span::after{content:"
   .plab-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .plab-tab{flex:0 0 auto;white-space:nowrap}
   #modal.has-project-lab .plab-modal-box{padding:18px 14px 16px!important}
+}
+
+/* =========================================================================
+   v=3d70 · FINAL STUDIO POLISH PASS (P0/P1/P2 AUDIT FIXES)
+   ========================================================================= */
+html{scroll-padding-top:calc(96px + env(safe-area-inset-top,0px))}
+
+/* 1. Widescreen Project Lab Modal (Override legacy 560px cap!) */
+#modal.has-project-lab{padding:clamp(12px,3vh,28px) 16px!important}
+#modal.has-project-lab .plab-modal-box{
+  max-width:min(920px,96vw)!important;width:min(920px,96vw)!important;
+  max-height:min(90dvh,820px)!important;padding:22px 24px 20px!important;
+  scrollbar-width:thin;scrollbar-color:rgba(124,232,255,.32) transparent;
+}
+#modal.has-project-lab #mt{font-size:clamp(20px,2.2vw,26px)!important;margin:0 36px 6px 0!important;line-height:1.25}
+#modal.has-project-lab #md{font-size:13.5px!important;line-height:1.52!important;margin:0 0 10px!important}
+#modal.has-project-lab #mg{gap:6px!important}
+#modal.has-project-lab #mg span{font-size:11.5px!important;padding:3px 9px!important}
+#modal.has-project-lab .plab-tabs{flex-wrap:nowrap;justify-content:space-between}
+
+/* 2. Hero Single-Row Desktop Buttons */
+@media(min-width:960px){
+  #hero .btns{flex-wrap:nowrap;gap:11px}
+  #hero .btns .btn{padding:12px 20px;font-size:14.5px;white-space:nowrap}
+}
+
+/* 3. Creator Holographic ID Card Compactness, Single-Line Status & Executive CTA Grid */
+.holo-id-card{padding:20px 22px 20px!important}
+.holo-id-card > div:not(.facts-cta):not(.social-links){padding:9.5px 0!important;align-items:center}
+.status-open{white-space:nowrap!important;font-size:12.8px!important;justify-content:flex-end}
+.facts-cta{
+  display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;
+  padding-top:12px!important;justify-content:stretch!important;
+}
+.facts-cta .btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:9px 12px!important;font-size:13px!important;white-space:nowrap;
+}
+.facts-cta .id-twin-pill{grid-column:1 / -1}
+
+/* 4. Journey Education & Experience Full Untruncated Copy + Balanced Grid */
+@media(min-width:820px){
+  .edu-exp-grid{grid-template-columns:minmax(0,.84fr) minmax(0,1.36fr)!important;align-items:stretch}
+}
+.education-block p{
+  display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;
+  white-space:pre-line;line-height:1.62!important;
+}
+
+/* 5. Observatory Generous Heights & Custom Sleek Dark Scrollbars */
+.obs-status-list,.obs-cl-list{
+  max-height:540px!important;
+  scrollbar-width:thin;scrollbar-color:rgba(124,232,255,.32) transparent;
+}
+.pai-messages,.cmdk-list{
+  scrollbar-width:thin;scrollbar-color:rgba(124,232,255,.32) transparent;
+}
+.obs-status-list::-webkit-scrollbar,.obs-cl-list::-webkit-scrollbar,.plab-modal-box::-webkit-scrollbar,.pai-messages::-webkit-scrollbar,.cmdk-list::-webkit-scrollbar{width:5px;height:5px}
+.obs-status-list::-webkit-scrollbar-thumb,.obs-cl-list::-webkit-scrollbar-thumb,.plab-modal-box::-webkit-scrollbar-thumb,.pai-messages::-webkit-scrollbar-thumb,.cmdk-list::-webkit-scrollbar-thumb{background:rgba(124,232,255,.32);border-radius:999px}
+.obs-status-list::-webkit-scrollbar-track,.obs-cl-list::-webkit-scrollbar-track,.plab-modal-box::-webkit-scrollbar-track,.pai-messages::-webkit-scrollbar-track,.cmdk-list::-webkit-scrollbar-track{background:transparent}
+
+/* 6. Mobile Single-Column Project Cards (Zero Truncated Badges) & Compact Back-Top */
+@media(max-width:760px){
+  #projects.projects{grid-template-columns:1fr!important;gap:14px!important}
+  #projects .proj .body{padding:16px!important}
+  #projects .proj h3{font-size:17px!important}
+  #projects .proj p{-webkit-line-clamp:3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+  #back-top{right:12px!important;bottom:14px!important;width:36px!important;height:36px!important;font-size:15px!important;opacity:.82}
+  .holo-id-card{padding:18px 16px!important}
+  .status-open{font-size:12px!important}
 }

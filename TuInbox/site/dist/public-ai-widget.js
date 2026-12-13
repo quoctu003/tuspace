@@ -72,11 +72,11 @@ const QUICK_PROMPTS = [
 ];
 
 const TWIN_PROMPTS = [
-  '🇻🇳 Giới thiệu nhanh 30 giây về Đỗ Quốc Tú cho nhà tuyển dụng',
-  '🇻🇳 Giải thích kiến trúc BrainTumor AI 3D U-Net & Mean Dice 0.8937',
-  '🇻🇳 Điểm mạnh nổi bật của Tú ở vị trí Full-Stack / AI / Web3?',
-  '🇬🇧 Introduce Do Quoc Tu & top engineering projects (English)',
-  '🇬🇧 Why should a tech recruiter hire Tu? Strengths & real impact'
+  '[VI] Giới thiệu nhanh 30 giây về Đỗ Quốc Tú cho nhà tuyển dụng',
+  '[VI] Giải thích kiến trúc BrainTumor AI 3D U-Net & Mean Dice 0.8937',
+  '[VI] Điểm mạnh nổi bật của Tú ở vị trí Full-Stack / AI / Web3?',
+  '[EN] Introduce Do Quoc Tu & top engineering projects (English)',
+  '[EN] Why should a tech recruiter hire Tu? Strengths & real impact'
 ];
 
 export function initPublicAiWidget() {
@@ -300,7 +300,7 @@ export function initPublicAiWidget() {
         </article>
       `).join('') + (busy ? `<div class="pai-typing" aria-live="polite"><span></span><span></span><span></span><small>Đang suy luận…</small></div>` : '');
     }
-    msgBox.scrollTop = msgBox.scrollHeight;
+    msgBox.scrollTop = (activeTab === 'ai' && !messages.length) ? 0 : msgBox.scrollHeight;
   }
 
   async function loadDirectThread() {
@@ -575,8 +575,9 @@ export function initPublicAiWidget() {
       persona = personaBtn.dataset.paiPersona || 'default';
       host.querySelectorAll('.pai-persona').forEach(b => b.classList.toggle('active', b === personaBtn));
       subEl.innerHTML = persona === 'twin'
-        ? '<i aria-hidden="true"></i>AI Digital Twin · Phiên bản số của Đỗ Quốc Tú'
+        ? '<i aria-hidden="true"></i>AI Digital Twin · Đỗ Quốc Tú'
         : '<i aria-hidden="true"></i>Gemini AI · Luôn sẵn sàng 24/7';
+      if (activeTab === 'ai') renderMessages();
       return;
     }
     const chipBtn = e.target.closest('[data-pai-prompt]');

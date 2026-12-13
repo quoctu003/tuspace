@@ -1,6 +1,6 @@
 import {applySiteSettings} from './site-appearance.js';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d69';
-import {resolveEventTheme} from './portfolio-motion.js?v=3d69';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d70';
+import {resolveEventTheme} from './portfolio-motion.js?v=3d70';
 import {renderQrSvg} from './qr-svg.js';
 try{initPublicAiWidget();}catch{}
 fetch('/api/public/settings').then(r=>r.ok?r.json():{}).then(applySiteSettings).catch(()=>{});
@@ -152,7 +152,7 @@ document.querySelector('[data-cv-qr]')?.addEventListener('click',()=>{
   <small>Quét mã bằng Camera điện thoại để mở trực tiếp Hồ sơ CV</small>
   <div class="cv-qr-actions">
    <button type="button" class="btn primary small" data-cv-qr-copy>Sao chép link CV</button>
-   <button type="button" class="btn plain small" data-cv-qr-close>Đóng</button>
+   <button type="button" class="btn outline small" data-cv-qr-close>Đóng</button>
   </div>
  </div>`;
  dlg.hidden=false;
