@@ -546,13 +546,30 @@ export function createSiteObservatory(rootEl, onLaunchProjectLab) {
     }
   });
 
+  let autoLoaded = false;
+  if (typeof IntersectionObserver !== 'undefined') {
+    try {
+      const io = new IntersectionObserver(entries => {
+        if (!autoLoaded && entries.some(en => en.isIntersecting)) {
+          autoLoaded = true;
+          io.disconnect();
+          refreshLive();
+        }
+      }, { rootMargin: '180px 0px' });
+      io.observe(rootEl);
+    } catch {}
+  }
+
   return {
     update(telemetry, projects) {
       if (Array.isArray(projects)) state.projects = projects;
-      state.telemetry = telemetry && typeof telemetry === 'object'
-        ? telemetry
-        : buildFallbackTelemetry(state.projects);
+      if (telemetry && typeof telemetry === 'object') {
+        state.telemetry = telemetry;
+      } else if (!autoLoaded) {
+        state.telemetry = buildFallbackTelemetry(state.projects);
+      }
       render();
-    }
+    },
+    refreshLive
   };
 }

@@ -6,22 +6,7 @@ public static class AdminEndpoints
 {
     public static void MapAdmin(this WebApplication app)
     {
-        app.MapGet("/api/public/settings", (HttpContext ctx, SiteStore site, TelemetryService telemetry, InboxDb db) =>
-        {
-            var s = site.Read().Settings;
-            var tz = ctx.Request.Query["tz"].FirstOrDefault();
-            var dev = ctx.Request.Query["dev"].FirstOrDefault();
-            telemetry.RecordVisit(ctx, tz, dev);
-            return Results.Ok(new
-            {
-                s.ProductName,
-                s.AccentTheme,
-                s.MotionQuality,
-                s.Announcement,
-                s.RegistrationOpen,
-                telemetry = telemetry.BuildSnapshot(db)
-            });
-        });
+        app.MapGet("/api/public/settings", (SiteStore site) => Results.Ok(site.Read().Settings));
         app.MapGet("/api/public/telemetry", async (HttpContext ctx, TelemetryService telemetry, InboxDb db) =>
         {
             var tz = ctx.Request.Query["tz"].FirstOrDefault();

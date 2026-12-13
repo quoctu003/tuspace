@@ -6,7 +6,7 @@ import {initRoyalDeck} from './royal-deck.js?v=3d67';
 import {initPublicAiWidget} from './public-ai-widget.js?v=3d67';
 import {initVisitorToolkit} from './visitor-toolkit.js?v=3d67';
 import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d67';
-import {createSiteObservatory} from './site-observatory.js?v=3d67';
+import {createSiteObservatory} from './site-observatory.js?v=3d68';
 import {createProjectLab} from './project-lab.js?v=3d67';
 let latestProfile={};
 let observatory=null,projectLab=null;
