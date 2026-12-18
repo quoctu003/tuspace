@@ -2,7 +2,7 @@
 // Pinned Apps Dock, Custom Alt+Key Shortcuts & Multi-Workspace Studio.
 // Safe in headless DOM tests (no top-level browser-only DOM assumptions).
 
-import { state, esc, icon, labels, navIcons } from './core.js';
+import { state, api, esc, icon, labels, navIcons } from './core.js';
 
 export const WS_WALLPAPERS = [
   ['default', 'Vũ Trụ Lam', 'linear-gradient(135deg,#071124,#132248 55%,#090d1f)'],
@@ -114,6 +114,47 @@ export function getWorkspacePrefs() {
   }
 }
 
+let syncTimer = 0;
+function findCloudPrefRecord() {
+  return (state.data?.records || []).find(r => r.kind === 'wspref' && r.title === '__workspace_prefs__') || null;
+}
+
+function scheduleCloudSync(prefs) {
+  if (!state.session?.user || typeof setTimeout === 'undefined') return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      const payload = JSON.stringify(prefs);
+      if (payload.length > 118000) return;
+      const existing = findCloudPrefRecord();
+      const body = { kind: 'wspref', title: '__workspace_prefs__', body: payload, status: 'active', tags: 'sync' };
+      const saved = existing
+        ? await api(`records/${existing.id}`, 'PATCH', body)
+        : await api('records', 'POST', body);
+      if (saved && state.data?.records) {
+        const idx = state.data.records.findIndex(r => r.id === saved.id);
+        if (idx >= 0) state.data.records[idx] = saved;
+        else state.data.records.push(saved);
+      }
+    } catch {}
+  }, 650);
+}
+
+export function hydrateWorkspacePrefsFromCloud() {
+  try {
+    const rec = findCloudPrefRecord();
+    if (!rec?.body) return false;
+    const parsed = JSON.parse(rec.body);
+    if (!parsed || typeof parsed !== 'object') return false;
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(storageKey(), JSON.stringify(parsed));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function saveWorkspacePrefs(patch) {
   const next = { ...getWorkspacePrefs(), ...patch };
   try {
@@ -121,6 +162,7 @@ export function saveWorkspacePrefs(patch) {
       localStorage.setItem(storageKey(), JSON.stringify(next));
     }
   } catch {}
+  scheduleCloudSync(next);
   return next;
 }
 
@@ -131,6 +173,7 @@ export function resetWorkspacePrefs() {
       localStorage.removeItem(storageKey());
     }
   } catch {}
+  scheduleCloudSync(fresh);
   return fresh;
 }
 
@@ -269,6 +312,7 @@ export function renderCustomizerModalHtml(activeTab = 'widgets') {
     <div class="wsc-body">${body}</div>
     <div class="wsc-foot">
       <button type="button" class="btn outline small" data-action="wsc-reset">↺ Khôi phục mặc định</button>
+      <span class="wsc-sync-note">☁ Tự động đồng bộ đa thiết bị</span>
       <button type="button" class="btn primary small" data-action="close-modal">Xong</button>
     </div>
   </div>`;

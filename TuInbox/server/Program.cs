@@ -141,7 +141,7 @@ app.Use(async(ctx,next)=>{
  ctx.Response.Headers["X-XSS-Protection"]="0";
  var connectSrc=app.Environment.IsDevelopment()?"'self' http://localhost:* ws://localhost:* wss://localhost:*":"'self'";
  var isDownload=ctx.Request.Path.StartsWithSegments("/api/files")||ctx.Request.Path.StartsWithSegments("/api/drop/file");
- ctx.Response.Headers["Content-Security-Policy"]=isDownload?"sandbox; default-src 'none'":$"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https: blob: data:; connect-src {connectSrc}; frame-src https://open.spotify.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
+ ctx.Response.Headers["Content-Security-Policy"]=isDownload?"sandbox; default-src 'none'":$"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob: data:; connect-src {connectSrc}; frame-src https://open.spotify.com https://www.youtube-nocookie.com https://www.youtube.com https://w.soundcloud.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'";
  if(isDownload)ctx.Response.Headers["X-Download-Options"]="noopen";
  if(ctx.Request.Path.StartsWithSegments("/api")||ctx.Request.Path.StartsWithSegments("/files"))ctx.Response.Headers.CacheControl="no-store";
  try{await next();}catch(InboxFault e){if(!ctx.Response.HasStarted){ctx.Response.StatusCode=e.Status;await ctx.Response.WriteAsJsonAsync(new{error=e.Message});}}
@@ -163,7 +163,7 @@ app.UseStaticFiles(new StaticFileOptions{
  FileProvider=staticProvider,
  OnPrepareResponse=ctx=>{
   var name=ctx.File.Name;
-  var isHtmlOrManifest=name.EndsWith(".html",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webmanifest",StringComparison.OrdinalIgnoreCase);
+  var isHtmlOrManifest=name.EndsWith(".html",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webmanifest",StringComparison.OrdinalIgnoreCase)||name.Equals("sw.js",StringComparison.OrdinalIgnoreCase);
   if(isHtmlOrManifest){
    ctx.Context.Response.Headers.CacheControl="no-store, no-cache, must-revalidate, max-age=0";
    ctx.Context.Response.Headers.Pragma="no-cache";ctx.Context.Response.Headers.Expires="0";
@@ -171,6 +171,8 @@ app.UseStaticFiles(new StaticFileOptions{
    ctx.Context.Response.Headers.CacheControl="no-cache";
   }else if(ctx.Context.Request.Query.ContainsKey("v")||name.EndsWith(".woff2",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".ttf",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".webp",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".png",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".jpeg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".svg",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".ico",StringComparison.OrdinalIgnoreCase)){
    ctx.Context.Response.Headers.CacheControl="public, max-age=31536000, immutable";
+  }else if(name.EndsWith(".js",StringComparison.OrdinalIgnoreCase)||name.EndsWith(".css",StringComparison.OrdinalIgnoreCase)){
+   ctx.Context.Response.Headers.CacheControl="public, max-age=0, must-revalidate";
   }else{
    ctx.Context.Response.Headers.CacheControl="public, max-age=600, stale-while-revalidate=86400";
   }
@@ -310,6 +312,20 @@ app.MapGet("/api/events",async(HttpContext ctx,Tenant t,InboxDb db,ChangeBus bus
 }).RequireAuthorization();
 app.MapPersonalSite();app.MapAdmin();app.MapWebsiteChat();app.MapSpaceHub(storage);app.MapChannelConnections();app.MapSocialLogin();app.MapChannelHistory();
 app.MapPost("/api/chatbot/knowledge",async(JsonElement input,Tenant tenant,KnowledgeService knowledge)=>{await tenant.Member();return Results.Ok(knowledge.Answer(Text(input,"prompt",2000)));}).RequireAuthorization().RequireRateLimiting("assistant");
+app.Use(async(ctx,next)=>{
+ await next();
+ if(ctx.Response.StatusCode==404&&!ctx.Response.HasStarted&&HttpMethods.IsGet(ctx.Request.Method)){
+  var p=ctx.Request.Path.Value??"";
+  var accept=ctx.Request.Headers.Accept.ToString();
+  var isPage=!p.StartsWith("/api",StringComparison.OrdinalIgnoreCase)&&!p.StartsWith("/webhooks",StringComparison.OrdinalIgnoreCase)&&!p.StartsWith("/files",StringComparison.OrdinalIgnoreCase)&&(!Path.HasExtension(p)||p.EndsWith(".html",StringComparison.OrdinalIgnoreCase))&&(accept.Contains("text/html",StringComparison.OrdinalIgnoreCase)||string.IsNullOrEmpty(accept));
+  var notFoundPage=Path.Combine(staticRoot,"404.html");
+  if(isPage&&File.Exists(notFoundPage)){
+   ctx.Response.ContentType="text/html; charset=utf-8";
+   ctx.Response.Headers.CacheControl="no-store";
+   await ctx.Response.SendFileAsync(notFoundPage);
+  }
+ }
+});
 app.Run();
 
 static string Text(JsonElement input,string key,int max,bool trim=true){if(!input.TryGetProperty(key,out var v)||v.ValueKind!=JsonValueKind.String)throw new InboxFault("Thiếu trường: "+key);var s=v.GetString()??"";if(trim)s=s.Trim();if(s.Length==0||s.Length>max)throw new InboxFault($"{key} cần từ 1 đến {max} ký tự.");return s;}
@@ -320,5 +336,5 @@ static Task SignIn(HttpContext ctx,Account u,string shop,bool persistent=false)=
 static string NormalizeRecoveryCode(string code)=>new string(code.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
 static string GenerateRecoveryCode(){const string alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var raw=new char[12];for(var i=0;i<raw.Length;i++)raw[i]=alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)];return $"{new string(raw,0,4)}-{new string(raw,4,4)}-{new string(raw,8,4)}";}
 static void ApplyRecord(WorkspaceRecord r,JsonElement input){
- r.Kind=Text(input,"kind",20);if(!new[]{"task","note","event","finance","bookmark","habit","music","chat","focus","flashdeck","whiteboard","snippet","lifegit","capsule","mood","decision","vault","goal","automation"}.Contains(r.Kind))throw new InboxFault("Loại dữ liệu không hợp lệ.");r.Title=Text(input,"title",200);var bodyMax=r.Kind is "flashdeck" or "whiteboard" or "snippet" or "vault" or "lifegit" or "capsule"?120000:20000;r.Body=Optional(input,"body",bodyMax);if(r.Kind=="music"&&!MusicLinks.Valid(r.Body))throw new InboxFault("Chỉ hỗ trợ liên kết Spotify và YouTube hợp lệ.");r.Status=Optional(input,"status",30);if(!new[]{"todo","doing","done","income","expense","active","paused","locked","sealed",""}.Contains(r.Status))throw new InboxFault("Trạng thái không hợp lệ.");r.Tags=Optional(input,"tags",r.Kind=="habit"?20000:500);if(input.TryGetProperty("date",out var date))r.Date=date.ValueKind==JsonValueKind.Null?null:date.GetDateTime().ToUniversalTime();if(input.TryGetProperty("amount",out var amount)){r.Amount=amount.GetDecimal();if(r.Amount<0||r.Amount>1000000000000)throw new InboxFault("Số tiền không hợp lệ.");}if(r.Kind=="bookmark"&&(!Uri.TryCreate(r.Body,UriKind.Absolute,out var url)||url.Scheme is not ("http" or "https")))throw new InboxFault("Liên kết cần bắt đầu bằng http hoặc https.");r.UpdatedAt=DateTime.UtcNow;
+ r.Kind=Text(input,"kind",20);if(!new[]{"task","note","event","finance","bookmark","habit","music","chat","focus","flashdeck","whiteboard","snippet","lifegit","capsule","mood","decision","vault","goal","automation","wspref"}.Contains(r.Kind))throw new InboxFault("Loại dữ liệu không hợp lệ.");r.Title=Text(input,"title",200);var bodyMax=r.Kind is "flashdeck" or "whiteboard" or "snippet" or "vault" or "lifegit" or "capsule" or "wspref"?120000:20000;r.Body=Optional(input,"body",bodyMax);if(r.Kind=="music"&&!MusicLinks.Valid(r.Body))throw new InboxFault("Chỉ hỗ trợ liên kết Spotify và YouTube hợp lệ.");r.Status=Optional(input,"status",30);if(!new[]{"todo","doing","done","income","expense","active","paused","locked","sealed",""}.Contains(r.Status))throw new InboxFault("Trạng thái không hợp lệ.");r.Tags=Optional(input,"tags",r.Kind=="habit"?20000:500);if(input.TryGetProperty("date",out var date))r.Date=date.ValueKind==JsonValueKind.Null?null:date.GetDateTime().ToUniversalTime();if(input.TryGetProperty("amount",out var amount)){r.Amount=amount.GetDecimal();if(r.Amount<0||r.Amount>1000000000000)throw new InboxFault("Số tiền không hợp lệ.");}if(r.Kind=="bookmark"&&(!Uri.TryCreate(r.Body,UriKind.Absolute,out var url)||url.Scheme is not ("http" or "https")))throw new InboxFault("Liên kết cần bắt đầu bằng http hoặc https.");r.UpdatedAt=DateTime.UtcNow;
 }

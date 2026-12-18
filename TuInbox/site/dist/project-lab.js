@@ -636,6 +636,7 @@ export function createProjectLab(containerEl) {
     const activeNode = bp.archNodes.find(n => n.id === st.archNode) || bp.archNodes[0];
     const step = bp.flowSteps[st.flowStep] || bp.flowSteps[0];
 
+    const isEn = typeof document !== 'undefined' && document.documentElement.lang === 'en';
     let tabHtml = '';
     if (st.tab === 'sandbox') {
       tabHtml = bp.key === 'mri' ? renderMriSandbox(st)
@@ -656,7 +657,7 @@ export function createProjectLab(containerEl) {
               <code>${esc(activeNode.proto)}</code>
             </div>
             <p>${esc(activeNode.role)}</p>
-            <div class="plab-ins-sec">🔒 <b>Bảo mật &amp; Độ tin cậy:</b> ${esc(activeNode.security)}</div>
+            <div class="plab-ins-sec">🔒 <b>${isEn ? 'Security & Reliability:' : 'Bảo mật &amp; Độ tin cậy:'}</b> ${esc(activeNode.security)}</div>
           </div>
         </div>
       `;
@@ -671,11 +672,11 @@ export function createProjectLab(containerEl) {
                 </button>
               `).join('')}
             </div>
-            <button type="button" class="btn main plab-flow-play" data-plab-flow-play>${st.flowPlaying ? '⏸ Tạm dừng' : '▶ Chạy luồng dữ liệu'}</button>
+            <button type="button" class="btn main plab-flow-play" data-plab-flow-play>${st.flowPlaying ? (isEn ? '⏸ Pause' : '⏸ Tạm dừng') : (isEn ? '▶ Play Data Flow' : '▶ Chạy luồng dữ liệu')}</button>
           </div>
           <div class="plab-flow-detail">
             <div class="plab-flow-copy">
-              <span class="plab-ins-tier">BƯỚC ${st.flowStep + 1} / ${bp.flowSteps.length} · ${esc(step.actor)}</span>
+              <span class="plab-ins-tier">${isEn ? 'STEP' : 'BƯỚC'} ${st.flowStep + 1} / ${bp.flowSteps.length} · ${esc(step.actor)}</span>
               <h4>${esc(step.title)}</h4>
               <p>${esc(step.desc)}</p>
             </div>
@@ -710,7 +711,7 @@ export function createProjectLab(containerEl) {
             `).join('')}
           </div>
           <div class="plab-impact-box">
-            <h4>✦ Giá trị &amp; Kết quả thực tế đạt được</h4>
+            <h4>${isEn ? '✦ Verified Engineering Impact &amp; Results' : '✦ Giá trị &amp; Kết quả thực tế đạt được'}</h4>
             <ul>${bp.impact.map(im => `<li>${esc(im)}</li>`).join('')}</ul>
           </div>
         </div>
@@ -719,12 +720,12 @@ export function createProjectLab(containerEl) {
 
     containerEl.innerHTML = `
       <div class="plab-badge-row"><span class="plab-badge">${esc(bp.badge)}</span></div>
-      <div class="plab-tabs" role="tablist" aria-label="Khám phá chuyên sâu dự án">
-        <button type="button" class="plab-tab ${st.tab === 'sandbox' ? 'active' : ''}" data-plab-tab="sandbox">▶ Chạy thử trực tiếp</button>
-        <button type="button" class="plab-tab ${st.tab === 'arch' ? 'active' : ''}" data-plab-tab="arch">🏗 Kiến trúc hệ thống</button>
-        <button type="button" class="plab-tab ${st.tab === 'flow' ? 'active' : ''}" data-plab-tab="flow">⚡ Luồng dữ liệu</button>
-        <button type="button" class="plab-tab ${st.tab === 'tech' ? 'active' : ''}" data-plab-tab="tech">🧩 Công nghệ</button>
-        <button type="button" class="plab-tab ${st.tab === 'results' ? 'active' : ''}" data-plab-tab="results">📊 Kết quả thực tế</button>
+      <div class="plab-tabs" role="tablist" aria-label="${isEn ? 'Interactive Project Explorer' : 'Khám phá chuyên sâu dự án'}">
+        <button type="button" class="plab-tab ${st.tab === 'sandbox' ? 'active' : ''}" data-plab-tab="sandbox">${isEn ? '▶ Live Sandbox' : '▶ Chạy thử trực tiếp'}</button>
+        <button type="button" class="plab-tab ${st.tab === 'arch' ? 'active' : ''}" data-plab-tab="arch">${isEn ? '🏗 Architecture' : '🏗 Kiến trúc hệ thống'}</button>
+        <button type="button" class="plab-tab ${st.tab === 'flow' ? 'active' : ''}" data-plab-tab="flow">${isEn ? '⚡ Data Flow' : '⚡ Luồng dữ liệu'}</button>
+        <button type="button" class="plab-tab ${st.tab === 'tech' ? 'active' : ''}" data-plab-tab="tech">${isEn ? '🧩 Tech Stack' : '🧩 Công nghệ'}</button>
+        <button type="button" class="plab-tab ${st.tab === 'results' ? 'active' : ''}" data-plab-tab="results">${isEn ? '📊 Real Results' : '📊 Kết quả thực tế'}</button>
       </div>
       <div class="plab-stage">${tabHtml}</div>
     `;
@@ -895,6 +896,12 @@ export function createProjectLab(containerEl) {
       render();
     }
   });
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('tuspace:lang-changed', () => {
+      if (currentProject && currentBp) render();
+    });
+  }
 
   return {
     open(project, initialTab = 'sandbox') {

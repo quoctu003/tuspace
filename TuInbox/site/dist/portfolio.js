@@ -1,13 +1,13 @@
 import {applySiteSettings} from './site-appearance.js';
-import {startMotion} from './portfolio-motion.js?v=3d70';
-import {applyEventTheme} from './event-themes.js?v=3d70';
-import {startFx} from './portfolio-fx.js?v=3d70';
-import {initRoyalDeck} from './royal-deck.js?v=3d70';
-import {initPublicAiWidget} from './public-ai-widget.js?v=3d70';
-import {initVisitorToolkit} from './visitor-toolkit.js?v=3d70';
-import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d70';
-import {createSiteObservatory} from './site-observatory.js?v=3d70';
-import {createProjectLab} from './project-lab.js?v=3d70';
+import {startMotion} from './portfolio-motion.js?v=3d71';
+import {applyEventTheme} from './event-themes.js?v=3d71';
+import {startFx} from './portfolio-fx.js?v=3d71';
+import {initRoyalDeck} from './royal-deck.js?v=3d71';
+import {initPublicAiWidget} from './public-ai-widget.js?v=3d71';
+import {initVisitorToolkit} from './visitor-toolkit.js?v=3d71';
+import {initCommandPalette,setCommandPaletteAdmin,downloadCreatorVCard} from './command-palette.js?v=3d71';
+import {createSiteObservatory} from './site-observatory.js?v=3d71';
+import {createProjectLab} from './project-lab.js?v=3d71';
 let latestProfile={};
 let observatory=null,projectLab=null;
 // Start before any profile/settings request: slow or unavailable APIs cannot hold the scene still.
@@ -30,58 +30,110 @@ const I18N={
   heroHi:'Xin chào, mình là',heroBtnProjects:'Khám phá dự án',heroBtnCv:'CV ↗',heroBtnSocial:'Kết nối mạng xã hội',heroBtnWorkspace:'Đăng nhập không gian',heroBtnWorkspaceOpen:'Không gian làm việc',wsGateLocked:'🔒 Đăng nhập',wsGateOpen:'✓ Đã mở',
   deckKicker:'07 · SẢNH GIẢI TRÍ 3D',deckTitle:'Bộ Bài Bí Ẩn & Xúc Xắc 3D',deckSub:'Lật một lá bài bất kỳ hoặc chạm tung viên xúc xắc 3D để mở thử thách bí mật.',
   deckPlayBtn:'♠ Mở Bàn Bài',deckFlipBtn:'↺ Lật Bộ Bài',diceReady:'Chạm xúc xắc để tung lên!',diceRollBtn:'🎲 Tung Xúc Xắc',
-  cardMystery1:'Ẩn Số I',cardMystery2:'Ẩn Số II',cardMystery3:'Ẩn Số III',cardMystery4:'Ẩn Số IV',cardMystery5:'Ẩn Số V',cardMystery6:'Ẩn Số VI',cardRevealBtn:'Mở lá bài',
-  aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
-  val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
-  val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
-  statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
-  factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',btnDigitalTwin:'✦ Hỏi AI Tú (VI/EN)',
-  skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
-  projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Chạm vào dự án để chạy thử trực tiếp, xem kiến trúc hệ thống, luồng dữ liệu & kết quả thực tế.',
-  obsKicker:'04 · VẬN HÀNH & PHÁT HÀNH',obsTitle:'Trạng Thái Dự Án & Nhật Ký Cập Nhật',obsSub:'Kiểm tra tình trạng hoạt động thực tế của từng dự án, mở phòng chạy thử trực tiếp và theo dõi lịch sử nâng cấp website.',
-  journeyKicker:'05 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
-  wsKicker:'06 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
-  wsLoungeTitle:'Phòng chat',wsLoungeDesc:'Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.',
-  wsAiLabTitle:'AI Lab',wsAiLabDesc:'Tạo Flashcard 3D, phản biện 4 góc nhìn, luyện phỏng vấn & soát code.',
-  wsBrainTitle:'Bộ não số',wsBrainDesc:'Liên kết ghi chú thành sơ đồ trực quan và tổng hợp ý chính.',
-  wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Theo dõi cột mốc phát triển, cấp độ RPG và dự phóng tài chính.',
-  wsVaultTitle:'Két mật AES-256',wsVaultDesc:'Mã hóa đầu-cuối nhật ký và thông tin nhạy cảm bằng mật khẩu riêng.',
-  wsDropTitle:'Tú Drop',wsDropDesc:'Chuyển ảnh gốc, tệp và văn bản giữa các thiết bị qua PIN 6 số.',
-  wsStudioTitle:'Bảng trắng & Code',wsStudioDesc:'Vẽ sơ đồ xuất ảnh PNG và thử giao diện HTML/CSS trực tiếp.',
-  wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
-  wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'VietQR ngân hàng, đóng dấu ảnh bảo vệ, đổi tiền tệ, mật khẩu & Dev Studio.',
-  contactKicker:'06 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
-  footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',modalCopyLink:'Sao chép link',modalCopied:'✓ Đã chép link',allCat:'Tất cả',viewDetail:'▶ Chạy thử & Kiến trúc ↗'
+   cardMystery1:'Ẩn Số I',cardMystery2:'Ẩn Số II',cardMystery3:'Ẩn Số III',cardMystery4:'Ẩn Số IV',cardMystery5:'Ẩn Số V',cardMystery6:'Ẩn Số VI',cardRevealBtn:'Mở lá bài',
+   cardBadge1:'LÁ BÀI · I',cardBadge2:'LÁ BÀI · II',cardBadge3:'LÁ BÀI · III',cardBadge4:'LÁ BÀI · IV',cardBadge5:'LÁ BÀI · V',cardBadge6:'LÁ BÀI · VI',
+   aboutKicker:'01 · HỒ SƠ CÁ NHÂN',aboutTitle:'Giới thiệu & Định hướng',aboutSub:'Một góc nhìn trọn vẹn về con người, định hướng công nghệ và những giá trị mình theo đuổi.',
+   val1Title:'Tư duy Sản phẩm Thực tế',val1Desc:'Ưu tiên giải pháp giải quyết nhu cầu thật, vận hành ổn định mỗi ngày.',
+   val2Title:'Thẩm mỹ 3D & Tốc độ',val2Desc:'Giao diện sống động, sắc nét nhưng tối ưu nhẹ mượt trên mọi thiết bị.',
+   statProjects:'Dự án tiêu biểu',statSkills:'Kỹ năng & công nghệ',statMilestones:'Dấu mốc hành trình',
+   factName:'Họ tên',factHeadline:'Định hướng',factLocation:'Địa điểm',factLang:'Ngôn ngữ',factStatus:'Trạng thái',factStatusVal:'Sẵn sàng kết nối & hợp tác',btnFullCv:'CV ↗',btnSaveVcard:'Lưu danh bạ',btnDigitalTwin:'✦ Hỏi AI Tú (VI/EN)',
+   skillsKicker:'02 · NĂNG LỰC CỐT LÕI',skillsTitle:'Kỹ năng & Công nghệ',skillsSub:'Những ngôn ngữ, nền tảng và công cụ mình sử dụng để tạo ra sản phẩm thực tế.',
+   projectsKicker:'03 · SẢN PHẨM TIÊU BIỂU',projectsTitle:'Dự án nổi bật',projectsSub:'Chạm vào dự án để chạy thử trực tiếp, xem kiến trúc hệ thống, luồng dữ liệu & kết quả thực tế.',
+   obsKicker:'04 · VẬN HÀNH & PHÁT HÀNH',obsTitle:'Trạng Thái Dự Án & Nhật Ký Cập Nhật',obsSub:'Kiểm tra tình trạng hoạt động thực tế của từng dự án, mở phòng chạy thử trực tiếp và theo dõi lịch sử nâng cấp website.',
+   journeyKicker:'05 · HÀNH TRÌNH & KINH NGHIỆM',journeyTitle:'Dấu ấn phát triển',journeySub:'Các cột mốc học tập, nghiên cứu và xây dựng sản phẩm đáng nhớ.',eduTitle:'Học vấn',expTitle:'Kinh nghiệm',
+   wsKicker:'06 · KHÔNG GIAN CÁ NHÂN',wsTitle:'Tiện ích & Không gian làm việc',wsSub:'Đăng nhập để dùng trọn bộ công cụ học tập, công việc và bảo mật cá nhân.',
+   wsLoungeTitle:'Phòng chat',wsLoungeDesc:'Trò chuyện chung, nhắn riêng 1-1 và gửi đoạn code nhanh.',
+   wsAiLabTitle:'AI Lab',wsAiLabDesc:'Tạo Flashcard 3D, phản biện 4 góc nhìn, luyện phỏng vấn & soát code.',
+   wsBrainTitle:'Bộ não số',wsBrainDesc:'Liên kết ghi chú thành sơ đồ trực quan và tổng hợp ý chính.',
+   wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Theo dõi cột mốc phát triển, cấp độ RPG và dự phóng tài chính.',
+   wsVaultTitle:'Két mật AES-256',wsVaultDesc:'Mã hóa đầu-cuối nhật ký và thông tin nhạy cảm bằng mật khẩu riêng.',
+   wsDropTitle:'Tú Drop',wsDropDesc:'Chuyển ảnh gốc, tệp và văn bản giữa các thiết bị qua PIN 6 số.',
+   wsStudioTitle:'Bảng trắng & Code',wsStudioDesc:'Vẽ sơ đồ xuất ảnh PNG và thử giao diện HTML/CSS trực tiếp.',
+   wsConnectTitle:'Lịch hẹn & Lưu bút',wsConnectDesc:'Đặt hẹn xuất tệp lịch .ICS và viết lời nhắn kỷ niệm.',
+   wsToolsTitle:'Công cụ nhanh',wsToolsDesc:'VietQR ngân hàng, đóng dấu ảnh bảo vệ, đổi tiền tệ, mật khẩu & Dev Studio.',
+   contactKicker:'08 · KẾT NỐI',contactTitle:'Mạng xã hội cá nhân',
+   footerTop:'↑ Lên đầu trang',footerCv:'CV',footerWs:'Không gian làm việc',modalOpen:'Mở dự án',modalSource:'Mã nguồn',modalCopyLink:'Sao chép link',modalCopied:'✓ Đã chép link',allCat:'Tất cả',viewDetail:'▶ Chạy thử & Kiến trúc ↗'
+  },
+  en:{
+   navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
+   heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
+   deckKicker:'07 · 3D ROYAL ARCADE',deckTitle:'Mystery Royal Deck & 3D Destiny Dice',deckSub:'Flip any collector card or toss the 3D die to unlock a hidden mini-game.',
+   deckPlayBtn:'♠ Royal Cards',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
+   cardMystery1:'Arcana I',cardMystery2:'Arcana II',cardMystery3:'Arcana III',cardMystery4:'Arcana IV',cardMystery5:'Arcana V',cardMystery6:'Arcana VI',cardRevealBtn:'Reveal Card',
+   cardBadge1:'CARD · I',cardBadge2:'CARD · II',cardBadge3:'CARD · III',cardBadge4:'CARD · IV',cardBadge5:'CARD · V',cardBadge6:'CARD · VI',
+   aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
+   val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
+   val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
+   statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
+   factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',btnDigitalTwin:'✦ Ask AI Twin (VI/EN)',
+   skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
+   projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Click any project to run its live sandbox, explore system architecture, data flow & real benchmarks.',
+   obsKicker:'04 · LIVE STATUS & RELEASES',obsTitle:'Project Health & Website Changelog',obsSub:'Track live operational health of every project, launch interactive sandboxes, and browse the release changelog.',
+   journeyKicker:'05 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
+   wsKicker:'06 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
+   wsLoungeTitle:'Live Lounge',wsLoungeDesc:'Community channels, 1-on-1 direct chat, and quick code sharing.',
+   wsAiLabTitle:'AI Lab',wsAiLabDesc:'3D flashcards, 4-angle analysis, mock interviews & code review.',
+   wsBrainTitle:'Digital Brain',wsBrainDesc:'Visual note graph with automatic topic links and summaries.',
+   wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Milestone commits, RPG progress, and 10-year financial projection.',
+   wsVaultTitle:'AES-256 Vault',wsVaultDesc:'Client-side encrypted diary and private notes protected by passphrase.',
+   wsDropTitle:'Tú Drop',wsDropDesc:'Send original photos, files, and snippets across devices via 6-digit PIN.',
+   wsStudioTitle:'Whiteboard & Code',wsStudioDesc:'Draw diagrams with PNG export and preview HTML/CSS live.',
+   wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
+   wsToolsTitle:'Quick Tools',wsToolsDesc:'Bank VietQR, ID photo watermark, currency/world clock, passwords & Dev Studio.',
+   contactKicker:'08 · CONNECT',contactTitle:'Personal Socials',
+   footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',modalCopyLink:'Copy Link',modalCopied:'✓ Link Copied',allCat:'All',viewDetail:'▶ Live Demo & Architecture ↗'
+  }
+ };
+const EN_PROFILE_COPY={
+ bio:'I focus on engineering high-impact software with real technical depth — from 3D Deep Learning models for brain MRI segmentation and decentralized Blockchain smart contracts to an AI-powered spatial Personal OS.',
+ roles:['Full-Stack Software, AI & Web3 Developer','3D Deep Learning (3D U-Net) & Generative AI','ASP.NET Core 10 Systems & 3D Web Graphics','Solidity Smart Contracts & Web3 DApps'],
+ education:'Major in Data Science, Artificial Intelligence & Software Engineering\nCore focus: 3D Medical Computer Vision (Deep Learning MRI), Blockchain & Smart Contracts (EVM/Solidity), and Modern Full-Stack Architecture (.NET 10 / FastAPI / React).',
+ experience:'• Full-Stack & Real-Time Systems: Architecting web platforms with ASP.NET Core 10, FastAPI, React/TypeScript, hardened cookie/CSRF auth, real-time SSE, and Webhook/OAuth integrations.\n• Applied AI & 3D Deep Learning: Training, optimizing and shipping 3D U-Net inference pipelines (PyTorch/MONAI, Mean Dice 0.8937) for NIfTI brain MRI and integrating LLMs (Google Gemini API) into daily workflows.\n• Blockchain & Web3 Engineering: Designing, testing and gas-optimizing 17+ Solidity smart contracts (ERC-20, Multisig, Staking, Access Control) connected with MetaMask via Hardhat & Ethers.js.',
+ skillGroupTitles:{
+  'AI, Deep Learning & Thị giác 3D':'AI, Deep Learning & 3D Vision',
+  'Frontend, Đồ họa 3D & Vận hành':'Frontend, 3D Graphics & DevOps'
  },
- en:{
-  navHome:'Home',navAbout:'About',navSkills:'Expertise',navProjects:'Projects',navJourney:'Journey',navContact:'Connect',navToolkit:'Quick Tools',navResume:'CV',navLogin:'Sign In',navRegister:'Sign Up',navLogout:'Sign Out',navMySpace:'My Workspace',navInbox:'Lounge & Hub',
-  heroHi:'Hello, I am',heroBtnProjects:'Explore Projects',heroBtnCv:'CV ↗',heroBtnSocial:'Connect',heroBtnWorkspace:'Sign In to Workspace',heroBtnWorkspaceOpen:'Workspace',wsGateLocked:'🔒 Sign in',wsGateOpen:'✓ Unlocked',
-  deckKicker:'07 · 3D ROYAL ARCADE',deckTitle:'Mystery Royal Deck & 3D Destiny Dice',deckSub:'Flip any collector card or toss the 3D die to unlock a hidden mini-game.',
-  deckPlayBtn:'♠ Royal Cards',deckFlipBtn:'↺ Flip Deck',diceReady:'Tap the die to toss!',diceRollBtn:'🎲 Toss 3D Die',
-  cardMystery1:'Arcana I',cardMystery2:'Arcana II',cardMystery3:'Arcana III',cardMystery4:'Arcana IV',cardMystery5:'Arcana V',cardMystery6:'Arcana VI',cardRevealBtn:'Reveal Card',
-  aboutKicker:'01 · PERSONAL PROFILE',aboutTitle:'About & Vision',aboutSub:'A complete view of who I am, what I build, and the engineering standards I care about.',
-  val1Title:'Product-First Mindset',val1Desc:'Crafting practical software built for real daily workflows and reliability.',
-  val2Title:'3D Aesthetics & Speed',val2Desc:'Immersive spatial visuals engineered to run silky-smooth on every device.',
-  statProjects:'Featured Projects',statSkills:'Skills & Tech',statMilestones:'Milestones',
-  factName:'Full Name',factHeadline:'Focus',factLocation:'Location',factLang:'Languages',factStatus:'Availability',factStatusVal:'Open to connect & collaborate',btnFullCv:'CV ↗',btnSaveVcard:'Save Contact',btnDigitalTwin:'✦ Ask AI Twin (VI/EN)',
-  skillsKicker:'02 · CORE EXPERTISE',skillsTitle:'Skills & Technologies',skillsSub:'Languages, frameworks, and tools powering real-world applications.',
-  projectsKicker:'03 · SELECTED WORK',projectsTitle:'Featured Projects',projectsSub:'Click any project to run its live sandbox, explore system architecture, data flow & real benchmarks.',
-  obsKicker:'04 · LIVE STATUS & RELEASES',obsTitle:'Project Health & Website Changelog',obsSub:'Track live operational health of every project, launch interactive sandboxes, and browse the release changelog.',
-  journeyKicker:'05 · TIMELINE & EXPERIENCE',journeyTitle:'Journey & Milestones',journeySub:'Key learning, research, and product-building milestones along the way.',eduTitle:'Education',expTitle:'Experience',
-  wsKicker:'06 · WORKSPACE',wsTitle:'Personal Workspace & Tools',wsSub:'Sign in to access study tools, personal productivity, and encrypted notes.',
-  wsLoungeTitle:'Live Lounge',wsLoungeDesc:'Community channels, 1-on-1 direct chat, and quick code sharing.',
-  wsAiLabTitle:'AI Lab',wsAiLabDesc:'3D flashcards, 4-angle analysis, mock interviews & code review.',
-  wsBrainTitle:'Digital Brain',wsBrainDesc:'Visual note graph with automatic topic links and summaries.',
-  wsLifeOsTitle:'Life OS',wsLifeOsDesc:'Milestone commits, RPG progress, and 10-year financial projection.',
-  wsVaultTitle:'AES-256 Vault',wsVaultDesc:'Client-side encrypted diary and private notes protected by passphrase.',
-  wsDropTitle:'Tú Drop',wsDropDesc:'Send original photos, files, and snippets across devices via 6-digit PIN.',
-  wsStudioTitle:'Whiteboard & Code',wsStudioDesc:'Draw diagrams with PNG export and preview HTML/CSS live.',
-  wsConnectTitle:'Booking & Guestbook',wsConnectDesc:'Book meetings with .ICS export and leave a guestbook card.',
-  wsToolsTitle:'Quick Tools',wsToolsDesc:'Bank VietQR, ID photo watermark, currency/world clock, passwords & Dev Studio.',
-  contactKicker:'06 · CONNECT',contactTitle:'Personal Socials',
-  footerTop:'↑ Back to Top',footerCv:'CV',footerWs:'Workspace',modalOpen:'Open Project',modalSource:'Source Code',modalCopyLink:'Copy Link',modalCopied:'✓ Link Copied',allCat:'All',viewDetail:'▶ Live Demo & Architecture ↗'
- }
+ projects:[
+  {match:/BrainTumor AI/i,title:'BrainTumor AI · 3D MRI Tumor Segmentation',desc:'Medical imaging AI platform segmenting multi-modal brain MRI tumors (T1n, T1c, T2w, FLAIR) using a 3D U-Net architecture (Mean Dice 0.8937). Integrates NiiVue 3D viewer and automated 24-slice A4 Vector PDF diagnostic reports.'},
+  {match:/Tú Space/i,title:'Tú Space · 3D Universe & Personal OS',desc:'Unified 3D portfolio and Personal OS built on ASP.NET Core 10: 60 FPS seasonal 3D card & dice universe, 4-expert AI Council, Digital Brain graph, zero-knowledge AES-256-GCM Vault, Life Git RPG, 6-digit PIN Tú Drop & real-time Lounge.'},
+  {match:/ERC-20 Campus/i,title:'ERC-20 Campus Rewards · Web3 Token Ecosystem',desc:'Decentralized university rewards platform issuing a capped ERC-20 token (1,000,000 CRT) and on-chain redemption store — engineered end-to-end from gas-optimized Solidity contracts to MetaMask DApp UI.'},
+  {match:/On-Chain Room/i,title:'On-Chain Room Access · EVM Access Control DApp',desc:'Decentralized identity and lab access control DApp powered by immutable EVM smart contracts (Solidity 0.8.34), enabling real-time wallet-based permission grants, revocation and 0-gas verification without central servers.'},
+  {match:/Solidity Protocol/i,title:'Solidity Protocol Suite · 15 DeFi & DAO Contracts',desc:'Curated suite of 15 core DeFi & governance smart contracts — Staking Rewards, Multisig Wallet, English Auction, TimeLock, Escrow, Crowdfunding, NFTs & DAO Voting — passing 100% automated tests.'},
+  {match:/Thương mại Điện tử/i,title:'Full-Stack E-Commerce & Live Advisory Platform',desc:'End-to-end e-commerce web application built with ASP.NET, C# and SQL Server (T-SQL), featuring product catalog management, shopping cart, order admin dashboard and real-time customer chat.'}
+ ],
+ milestones:[
+  {match:/Tú Space/i,period:'2026 — Present',title:'Architect & Creator of Tú Space 3D · Personal OS',desc:'Designed and engineered an all-in-one personal platform on ASP.NET Core 10 combining a 4-season 3D Royal Deck portfolio, AI Council, Digital Brain, AES-256 Vault, Life Git RPG and live Gemini AI model switching.'},
+  {match:/Blockchain/i,period:'11/2026 — 12/2026',title:'Blockchain & Smart Contracts Ecosystem (Web3)',desc:'Built a suite of decentralized EVM applications: ERC-20 Campus Rewards (1,000,000 CRT), On-Chain Lab Room Access DApp and 15 Solidity smart contracts covering DeFi, Multisig, Staking & DAO.'},
+  {match:/BrainTumor/i,period:'11/2026',title:'Research & Deployment of BrainTumor AI (3D U-Net MRI)',desc:'Trained a 3D U-Net deep learning model in PyTorch/MONAI achieving 0.8937 Mean Dice on multi-modal brain MRI segmentation; integrated FastAPI, React, NiiVue 3D viewer and automated A4 PDF reporting.'},
+  {match:/Thương mại/i,period:'05/2026',title:'Full-Stack E-Commerce Platform Engineering',desc:'Developed a complete e-commerce web system using ASP.NET, C# and SQL Server (T-SQL) with cart workflows, order management and live customer support chat.'}
+ ]
 };
+function localizeProfileForLang(raw,lang){
+ if(lang!=='en'||!raw)return raw;
+ const isDefaultBio=/triết lý xây dựng những sản phẩm công nghệ/i.test(raw.bio||'');
+ const isDefaultEdu=/Khoa học Dữ liệu/i.test(raw.education||'');
+ const isDefaultExp=/Phát triển Full-Stack|pipeline suy luận/i.test(raw.experience||'');
+ const locLocation=/Đà Nẵng/i.test(raw.location||'')?'Da Nang, Vietnam':/Việt Nam/i.test(raw.location||'')?'Vietnam':raw.location;
+ return {
+  ...raw,
+  bio:isDefaultBio?EN_PROFILE_COPY.bio:raw.bio,
+  location:locLocation,
+  languages:/Tiếng Việt/i.test(raw.languages||'')?'Vietnamese · English':raw.languages,
+  roles:/Ứng dụng Deep Learning/i.test(raw.roles||'')?EN_PROFILE_COPY.roles.join('\n'):raw.roles,
+  education:isDefaultEdu?EN_PROFILE_COPY.education:raw.education,
+  experience:isDefaultExp?EN_PROFILE_COPY.experience:raw.experience,
+  skillGroups:(raw.skillGroups||[]).map(g=>({...g,title:EN_PROFILE_COPY.skillGroupTitles[g.title]||g.title})),
+  featuredProjects:(raw.featuredProjects||[]).map(pr=>{
+   const hit=EN_PROFILE_COPY.projects.find(e=>e.match.test(pr.title||''));
+   return hit?{...pr,title:hit.title,description:hit.desc}:pr;
+  }),
+  milestones:(raw.milestones||[]).map(ms=>{
+   const hit=EN_PROFILE_COPY.milestones.find(e=>e.match.test(ms.title||''));
+   return hit?{...ms,period:hit.period,title:hit.title,description:hit.desc}:ms;
+  })
+ };
+}
+let rawProfileCache=null;
 let currentLang='vi',signedInUser=false,sessionCsrf='',cachedSettings=null,typeTimer=null;
 try{if(localStorage.getItem('tuspace-home-lang')==='en')currentLang='en';}catch{}
 function applyLang(lang){
@@ -100,6 +152,7 @@ function applyLang(lang){
  all('.proj-cta-label').forEach(el=>el.textContent=dict.viewDetail);
  const openBtn=$('#project-open');
  if(openBtn&&!openBtn.hidden){const isGh=/^https:\/\/(www\.)?github\.com\//i.test(openBtn.href||'');openBtn.textContent=isGh?(currentLang==='en'?'View on GitHub ↗':'Xem trên GitHub ↗'):dict.modalOpen;}
+ try{window.dispatchEvent(new Event('tuspace:lang-changed'));}catch{}
 }
 function syncAuthNav(session){
  signedInUser=Boolean(session?.user);
@@ -123,7 +176,10 @@ $('[data-logout-btn]')?.addEventListener('click',async e=>{
 $('#lang-toggle')?.addEventListener('click',()=>{
  const next=currentLang==='vi'?'en':'vi';
  try{localStorage.setItem('tuspace-home-lang',next);}catch{}
- applyLang(next);
+ currentLang=next;
+ document.documentElement.lang=next;
+ if(rawProfileCache)renderProfile(rawProfileCache);
+ else applyLang(next);
 });
 
 const SKILL_ICONS=[
@@ -168,7 +224,9 @@ let projectRows=[],lastFocus=null;
 function fixMojibake(s){if(typeof s!=='string'||!/[\u2500-\u257f]/.test(s))return s;const cp437={'\u00c7':128,'\u00fc':129,'\u00e9':130,'\u00e2':131,'\u00e4':132,'\u00e0':133,'\u00e5':134,'\u00e7':135,'\u00ea':136,'\u00eb':137,'\u00e8':138,'\u00ef':139,'\u00ee':140,'\u00ec':141,'\u00c4':142,'\u00c5':143,'\u00c9':144,'\u00e6':145,'\u00c6':146,'\u00f4':147,'\u00f6':148,'\u00f2':149,'\u00fb':150,'\u00f9':151,'\u00ff':152,'\u00d6':153,'\u00dc':154,'\u00a2':155,'\u00a3':156,'\u00a5':157,'\u20a7':158,'\u0192':159,'\u00e1':160,'\u00ed':161,'\u00f3':162,'\u00fa':163,'\u00f1':164,'\u00d1':165,'\u00aa':166,'\u00ba':167,'\u00bf':168,'\u2310':169,'\u00ac':170,'\u00bd':171,'\u00bc':172,'\u00a1':173,'\u00ab':174,'\u00bb':175,'\u2591':176,'\u2592':177,'\u2593':178,'\u2502':179,'\u2524':180,'\u2561':181,'\u2562':182,'\u2556':183,'\u2555':184,'\u2563':185,'\u2551':186,'\u2557':187,'\u255d':188,'\u255c':189,'\u255b':190,'\u2510':191,'\u2514':192,'\u2534':193,'\u252c':194,'\u251c':195,'\u2500':196,'\u253c':197,'\u255e':198,'\u255f':199,'\u255a':200,'\u2554':201,'\u2569':202,'\u2566':203,'\u2560':204,'\u2550':205,'\u256c':206,'\u2567':207,'\u2568':208,'\u2564':209,'\u2565':210,'\u2559':211,'\u2558':212,'\u2552':213,'\u2553':214,'\u256b':215,'\u256a':216,'\u2518':217,'\u250c':218,'\u2588':219,'\u2584':220,'\u258c':221,'\u2590':222,'\u2580':223,'\u03b1':224,'\u00df':225,'\u0393':226,'\u03c0':227,'\u03a3':228,'\u03c3':229,'\u00b5':230,'\u03c4':231,'\u03a6':232,'\u0398':233,'\u03a9':234,'\u03b4':235,'\u221e':236,'\u03c6':237,'\u03b5':238,'\u2229':239,'\u2261':240,'\u00b1':241,'\u2265':242,'\u2264':243,'\u2320':244,'\u2321':245,'\u00f7':246,'\u2248':247,'\u00b0':248,'\u2219':249,'\u00b7':250,'\u221a':251,'\u207f':252,'\u00b2':253,'\u25a0':254,'\u00a0':255};try{const bytes=new Uint8Array([...s].map(ch=>{const code=ch.charCodeAt(0);if(code<128)return code;if(cp437[ch]!==undefined)return cp437[ch];throw 0;}));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return s;}}
 
 export function renderProfile(rawProfile){
- const p={...rawProfile,name:fixMojibake(rawProfile.name),headline:fixMojibake(rawProfile.headline),bio:fixMojibake(rawProfile.bio)};
+ rawProfileCache=rawProfile;
+ const cleanRaw={...rawProfile,name:fixMojibake(rawProfile.name),headline:fixMojibake(rawProfile.headline),bio:fixMojibake(rawProfile.bio)};
+ const p=localizeProfileForLang(cleanRaw,currentLang);
  latestProfile=p;
  put('[data-profile-name],[data-profile-name-all]',p.name);put('[data-profile-bio],[data-profile-bio-all]',p.bio);put('[data-profile-headline]',p.headline);document.title=p.name+' | Tú Space';
  for(const key of ['headline','location','languages']){const row=$('[data-fact="'+key+'"]');if(row){row.hidden=!p[key];put('[data-fact-value="'+key+'"]',p[key]);}}
@@ -399,3 +457,6 @@ try{
  await sessionTask;
 }
 catch(error){const status=$('#profile-status');if(status){status.hidden=false;status.textContent=error.message;}}
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+ try{navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch{}
+}

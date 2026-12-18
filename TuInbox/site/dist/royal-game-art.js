@@ -673,7 +673,7 @@ export function renderWonderSvg(artKey) {
 // ---------- Painted stage banner (uses a real painting when the file exists, else a rich CSS/SVG gradient) ----------
 export const SCENE_IMAGES = { king: true, ace: true, mind: true, detective: true, riddle: true, legend: true };
 export function renderStageBanner(kind, caption = '') {
-  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d50" alt="" width="760" height="240" decoding="async">` : '';
+  const img = SCENE_IMAGES[kind] ? `<img src="games/scene-${kind}.webp?v=3d71" alt="" width="760" height="240" decoding="async">` : '';
   return `<div class="rg-scene-backdrop scene-${kind}" aria-hidden="true">${img}<span class="rg-scene-vignette"></span>${caption ? `<b class="rg-scene-caption">${esc(caption)}</b>` : ''}</div>`;
 }
 

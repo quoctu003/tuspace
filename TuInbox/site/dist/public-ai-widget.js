@@ -18,10 +18,33 @@ function formatRichMd(raw) {
   const lines = text.split('\n');
   const out = [];
   let listOpen = false;
-  const inline = s => escHtml(s)
-    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  const safeLinkHtml = (label, rawUrl) => {
+    const cleanUrl = String(rawUrl || '').trim();
+    if (!/^(https?:\/\/|\/(?!\/))/i.test(cleanUrl) || /[\s"'<>]/.test(cleanUrl)) return escHtml(label);
+    const isExt = /^https?:\/\//i.test(cleanUrl);
+    return `<a class="pai-link" href="${escHtml(cleanUrl)}"${isExt ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escHtml(label)} ↗</a>`;
+  };
+  const inline = s => {
+    const links = [];
+    let work = String(s || '').replace(/\[([^\]\n]{1,120})\]\(([^)\s]+)\)/g, (_, lbl, href) => {
+      const idx = links.length;
+      links.push(safeLinkHtml(lbl, href));
+      return `\u0000LNK${idx}\u0000`;
+    });
+    work = work.replace(/(^|[\s(])(https?:\/\/[^\s)<>"']{6,240})/g, (_, pre, href) => {
+      const trimmed = href.replace(/[.,;:!?]+$/, '');
+      const trail = href.slice(trimmed.length);
+      const idx = links.length;
+      const shortLbl = trimmed.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+      links.push(safeLinkHtml(shortLbl.length > 42 ? shortLbl.slice(0, 39) + '…' : shortLbl, trimmed));
+      return `${pre}\u0000LNK${idx}\u0000${trail}`;
+    });
+    return escHtml(work)
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+      .replace(/\u0000LNK(\d+)\u0000/g, (_, i) => links[Number(i)] || '');
+  };
 
   for (const line of lines) {
     const codeMatch = line.trim().match(/^\u0000CODE(\d+)\u0000$/);

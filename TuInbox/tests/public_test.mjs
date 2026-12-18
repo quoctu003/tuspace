@@ -6,7 +6,7 @@ import {WONDER_QUIZ,OPTICAL_ILLUSIONS,SPOT_DIFF_PUZZLES,renderSpotDiffPairSvg} f
 import {TRIVIA_BANK} from '../site/dist/royal-mind-games.js';
 import {resolveEventTheme} from '../site/dist/portfolio-motion.js';
 import {applyEventTheme} from '../site/dist/event-themes.js';
-import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d70';
+import {setCommandPaletteAdmin} from '../site/dist/command-palette.js?v=3d71';
 let checks=0;const check=(ok,label)=>{assert.ok(ok,label);checks++;console.log('PASS '+label);};
 check(resolveEventTheme('auto',new Date(2026,11,24))==='noel'&&resolveEventTheme('auto',new Date(2026,0,28))==='tet'&&resolveEventTheme('default')==='default','event theme resolver maps calendar holidays and preserves default Royal Cosmic theme');
 check(new Set(WONDER_QUIZ.map(q=>q.ans)).size===4&&new Set(OPTICAL_ILLUSIONS.map(q=>q.ans)).size===3,'quiz answer positions are evenly distributed across options');
@@ -140,6 +140,11 @@ for(const page of ['index.html','cv.html']){
   document.querySelector('[data-vtk-close]').click();
   check(document.querySelector('[data-profile-tiktok]')?.href===profile.tikTok&&document.querySelector('[data-profile-instagram]')?.href===profile.instagram&&document.querySelector('[data-profile-facebook]')?.href===profile.facebook,'homepage binds TikTok, Instagram and Facebook profile buttons');
   check(!document.querySelector('.cv-banner')&&document.querySelector('#back-top'),'homepage removes verbose CV text banner and provides compact scroll-top orb');
+  check(Boolean(document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.includes('og-image.jpg'))&&Boolean(document.querySelector('script[type="application/ld+json"]'))&&Boolean(document.querySelector('link[rel="manifest"]')),'homepage includes 1200x630 Open Graph banner, JSON-LD schema and PWA manifest');
+  document.querySelector('#lang-toggle').click();
+  check(document.documentElement.lang==='en'&&document.querySelector('#he-sinh-thai')?.textContent.includes('Live Project Operational Status')&&document.querySelector('#bo-bai .rdeck-back-kicker')?.textContent==='CARD · I','EN language toggle translates Observatory, Royal Deck card badges and profile sections cleanly');
+  document.querySelector('#lang-toggle').click();
+  check(document.documentElement.lang==='vi'&&document.querySelector('#bo-bai .rdeck-back-kicker')?.textContent==='LÁ BÀI · I','VI language toggle restores Vietnamese labels cleanly');
   check(![...document.querySelectorAll('a')].some(a=>a.href.includes('demo=1')),'homepage offers no demo entry point');
  }else{
   document.querySelector('[data-theme-toggle]').click();check(document.body.classList.contains('light'),'CV can change theme');

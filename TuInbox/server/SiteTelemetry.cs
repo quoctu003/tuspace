@@ -68,6 +68,21 @@ public sealed class TelemetryService
     [
         new()
         {
+            Id = "rel-390",
+            Version = "v3.9",
+            Date = "2026-12-18",
+            Category = "feature",
+            Title = "Đồng bộ Đám mây Personal OS, Song ngữ VI/EN 100%, SEO Rich Preview & PWA",
+            Summary = "Nâng cấp Personal OS đồng bộ bố cục widget/hình nền/phím tắt đa thiết bị lên đám mây, hoàn thiện song ngữ Việt/Anh toàn trang, thẻ ảnh Open Graph 1200×630 + JSON-LD, cài đặt PWA và trang 404 vũ trụ.",
+            Highlights =
+            [
+                "Cloud Sync cho Personal OS Workspace Customizer (đồng bộ đa thiết bị qua SQLite/PostgreSQL) + mở khóa ảnh nền HTTPS",
+                "Song ngữ VI / EN toàn diện cho Dự án, Trạng thái Vận hành, Phòng Thí Nghiệm 5-Tab, Hành trình & Bộ bài 3D",
+                "Thẻ chia sẻ mạng xã hội OG 1200×630, dữ liệu cấu trúc JSON-LD, PWA Service Worker & tối ưu tốc độ tải di động"
+            ]
+        },
+        new()
+        {
             Id = "rel-380",
             Version = "v3.8",
             Date = "2026-12-13",

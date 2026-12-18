@@ -11,7 +11,7 @@ import {
   mountRiddleGame,
   mountLegendGame,
   copyChallengeLink
-} from './royal-mind-games.js?v=3d70';
+} from './royal-mind-games.js?v=3d71';
 import {
   BAU_CUA_MASCOTS,
   ROYAL_SEAL_META,
@@ -21,8 +21,8 @@ import {
   renderStageBanner,
   renderVictoryBurstSvg,
   esc
-} from './royal-game-art.js?v=3d70';
-import { getEventCardArtUrl } from './event-themes.js?v=3d70';
+} from './royal-game-art.js?v=3d71';
+import { getEventCardArtUrl } from './event-themes.js?v=3d71';
 
 export const SUIT_SVG = {
   spade: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C8.6 6.5 3.5 10.3 3.5 14.6c0 2.8 2.1 4.7 4.6 4.7 1.5 0 2.6-.6 3.3-1.8-.2 2-.9 3.6-2.4 5h6c-1.5-1.4-2.2-3-2.4-5 .7 1.2 1.8 1.8 3.3 1.8 2.5 0 4.6-1.9 4.6-4.7C20.5 10.3 15.4 6.5 12 2z"/></svg>',
@@ -1376,7 +1376,7 @@ function mountMemory(modal) {
             ${cards.map((em, i) => {
               const isOpen = peeking || matched.has(i) || flipped.includes(i);
               const face = em.img
-                ? `<img class="mem-art-img" src="${em.img}?v=3d50" alt="${esc(em.name)}" width="120" height="184" decoding="async">`
+                ? `<img class="mem-art-img" src="${em.img}?v=3d71" alt="${esc(em.name)}" width="120" height="184" decoding="async">`
                 : `<small class="mem-corner top">${em.code}</small><span class="mem-emblem">${em.svg}</span><small class="mem-corner bot">${em.code}</small>`;
               return `<button type="button" class="mem-card ${isOpen ? 'is-open' : ''} ${matched.has(i) ? 'is-matched' : ''}" data-mem-idx="${i}" aria-label="Lá ${i + 1}">
                 <span class="mem-card-inner">
